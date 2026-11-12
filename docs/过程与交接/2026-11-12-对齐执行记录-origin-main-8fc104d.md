@@ -26,7 +26,7 @@
 
 1. `HEAD`、双亲、结果树、说明与上表一致。用 `git merge-tree --write-tree` 对两个亲提交重算，得到的树仍是 `c26c2ef785c8ba8833382781a05e42078ec249b1`，与合并提交的树一致。该命令只在对象库中算出结果树，不改引用或工作树。
 2. 下列全名都是新 `HEAD` 的祖先：`41b61b40da290a138948e020548d5c60ddb3a52d`、`48f705eff1ab91e0fc4a553b25070e529ca09f38`、`01ae05973ef52cd998aa5abed31720d2f5ed0aa0`、`2e1316076ac7d6510cdff6d7290f841f6d2bd412`、`a6f37aadb7c4390722df5134e7c65e6f715605ec`、`5418671b9ae4820c341d251a4dce1c2765b4821a`、`e089804d6b95308d9bb50f05c5416fa56f40bfe4`，以及 `8fc104d883d93a878ae28a686e3de7bb93c0cb9c`。不得用合并提交全名顶替这七笔本机文档提交全名。
-3. `git rev-list --left-right --count HEAD...origin/main` 为 **ahead 8 / behind 0**。八笔是上述七笔文档提交加上本合并提交。未 push。
+3. `git rev-list --left-right --count HEAD...origin/main` 在合并提交当时为 **ahead 8 / behind 0**。八笔是上述七笔文档提交加上本合并提交。该计数是合并提交 `3c39e43ad9b490f7ecef496e75bf04c8d42dfcc8` 为 HEAD 时的结果。本执行记录所在提交 `5de6e4f47e34b85cb0c1d2444d7ffcb7460bcecc` 落档后为 ahead 9 / behind 0。未 push。
 4. 本树 `pyproject.toml` 现为 `version = "2.2.1"`。`strata_memory/pipeline/forget.py`、`strata_memory/pipeline/export_json.py`、`strata_memory/storage/sqlite_vectors.py` **现已在树中**；`strata_memory/storage/chroma.py` **已不在**。这些在对齐后才成立，不是对齐前本树已有。
 5. 工作区仅 `doc-review/` 未跟踪；已跟踪文件与 `HEAD` 一致。本地 `git tag -l` 仍为空；2.2.1 仍是包版本，不是本机可见的 Git 标签。
 6. 未改 `strata_memory/` 或测试，未安装依赖，未跑测试套件。
