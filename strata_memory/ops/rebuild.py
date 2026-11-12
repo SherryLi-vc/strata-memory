@@ -2,13 +2,50 @@
 
 from __future__ import annotations
 
-import shutil
 from typing import Any
 
 from ..config import Config
+from ..embedder_stamp import identity_for, incompatibility, read_stamp, stamp_path, write_stamp
 from ..embedding import EmbeddingProvider
-from ..storage.chroma import ChromaStore
+from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
+
+# The vector store and embedding providers both accept lists; cap each request to keep
+# memory use bounded during large rebuilds.
+REBUILD_BATCH_SIZE = 128
+
+
+def _rebuild_item(row: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
+    claim = row["fact_claim"]
+    text = f"[{row['user_id']}/{row.get('room', 'general')}] {claim[:2000]}"
+    metadata = {
+        "memory_id": row["id"],
+        "tenant_id": row.get("tenant_id") or "",
+        "user_id": row["user_id"],
+        "session_id": row.get("session_id") or "",
+        "memory_type": row["memory_type"],
+        "layer": row["layer"],
+        "room": row.get("room") or "general",
+        "wing": f"users/{row['user_id']}",
+        "category": {
+            "factual_truth": "fact",
+            "user_preference": "preference",
+            "procedure_rule": "procedure",
+            "episodic_event": "event",
+        }.get(row["memory_type"], "fact"),
+        "date": (row.get("created_at") or "")[:10],
+        "is_negative_schema": False,
+        "context_tags": "",
+        "confidence": row.get("confidence") or 0.5,
+        "importance": row.get("importance") or 0.5,
+    }
+    return text, metadata, row["id"]
+
+
+async def _write_row(row: dict[str, Any], embed_provider: EmbeddingProvider, chroma: SqliteVectorStore) -> None:
+    text, metadata, row_id = _rebuild_item(row)
+    vec = await embed_provider.embed(text)
+    chroma.add(documents=[text], metadatas=[metadata], ids=[row_id], embeddings=[vec])
 
 
 async def strata_rebuild_index(
@@ -16,12 +53,17 @@ async def strata_rebuild_index(
     config: Config,
     store: TruthStore,
     embed_provider: EmbeddingProvider,
-    chroma: ChromaStore,
+    chroma: SqliteVectorStore,
     confirm: bool = False,
     tenant_id: str = "",
 ) -> dict[str, Any]:
     """
-    Wipe Chroma persist dir and re-embed all active durable memories from SoT.
+    Re-embed active durable memories from SoT into the chroma.
+
+    Without a tenant: replace the whole collection. With a tenant (argument or
+    config): delete and re-add only that tenant's vectors, keeping the rest.
+    If the existing index is unstamped or stamped by another embedder, a
+    tenant-scoped request is escalated to a full rebuild (``scope="all"``).
 
     Requires confirm=true as a confirmation gate (destructive to index only;
     SQLite SoT is never touched).
@@ -30,82 +72,132 @@ async def strata_rebuild_index(
         return {
             "status": "error",
             "error_code": "CONFIRMATION_REQUIRED",
-            "message": "Rebuild is destructive to the vector index.",
+            "message": "Rebuild is destructive to the chroma.",
             "how_to_fix": "Re-call with confirm=true. SQLite Truth Store is NOT deleted.",
             "retry_safe": True,
         }
 
-    tenant_id = tenant_id or config.tenant_id or ""
-    rows = store.iter_for_index(tenant_id=tenant_id)
+    requested_tenant = tenant_id or config.tenant_id or ""
     persist = chroma.persist_dir
+    stamp = stamp_path(persist)
+    ident = identity_for(config.embedding, embed_provider)
 
-    # Close / wipe companion
+    # A tenant-scoped rebuild may only touch that tenant's vectors. It is only
+    # safe when every other vector was built by the current embedder (matching
+    # stamp, or an empty index). Otherwise the other tenants' vectors are
+    # unusable anyway, so rebuild everything instead of silently dropping them.
+    scope = "all"
+    escalated_from = ""
+    if requested_tenant:
+        try:
+            total_before = chroma.count()
+        except Exception:
+            total_before = 0
+        if total_before == 0 or (
+            read_stamp(persist) is not None and incompatibility(persist, ident, vector_count=total_before) is None
+        ):
+            scope = "tenant"
+        else:
+            escalated_from = requested_tenant
+
+    index_tenant = requested_tenant if scope == "tenant" else ""
+    rows = store.iter_for_index(tenant_id=index_tenant)
+    others_before: int | None = None
+
     try:
-        # Drop collection by wiping directory
-        if persist.exists():
-            shutil.rmtree(persist)
-        persist.mkdir(parents=True, exist_ok=True)
+        if scope == "tenant":
+            # Keep the stamp: the vectors that stay were built by this embedder.
+            chroma.delete_where({"tenant_id": requested_tenant})
+            # Legacy vectors may lack tenant metadata; drop this tenant's ids too.
+            row_ids = [row["id"] for row in rows]
+            if row_ids:
+                chroma.delete_by_ids(row_ids)
+            others_before = chroma.count()
+        else:
+            # Invalidate the old identity before replacing vectors. Keep the persistent
+            # client alive and replace its collection instead of deleting its open DB.
+            stamp.unlink(missing_ok=True)
+            chroma.reset()
     except Exception as e:
         return {
             "status": "error",
-            "error_code": "WIPE_FAILED",
+            "error_code": "RESET_FAILED",
             "message": str(e),
-            "how_to_fix": "Ensure no other process holds the Chroma lock; retry.",
+            "how_to_fix": "Ensure no other process is writing to the chroma, then retry.",
             "retry_safe": True,
         }
 
-    # Re-open store on clean dir
-    new_chroma = ChromaStore(persist)
     ok = 0
     failed = 0
     errors: list[str] = []
 
-    for row in rows:
-        if row.get("is_negative_schema"):
-            continue  # keep negative schemas out of hot index
+    eligible_rows = [row for row in rows if not row.get("is_negative_schema")]
+    for start in range(0, len(eligible_rows), REBUILD_BATCH_SIZE):
+        chunk = eligible_rows[start : start + REBUILD_BATCH_SIZE]
         try:
-            claim = row["fact_claim"]
-            text = f"[{row['user_id']}/{row.get('room', 'general')}] {claim[:2000]}"
-            vec = await embed_provider.embed(text)
-            new_chroma.add(
-                documents=[text],
-                metadatas=[
-                    {
-                        "memory_id": row["id"],
-                        "tenant_id": row.get("tenant_id") or "",
-                        "user_id": row["user_id"],
-                        "session_id": row.get("session_id") or "",
-                        "memory_type": row["memory_type"],
-                        "layer": row["layer"],
-                        "room": row.get("room") or "general",
-                        "wing": f"users/{row['user_id']}",
-                        "category": {
-                            "factual_truth": "fact",
-                            "user_preference": "preference",
-                            "procedure_rule": "procedure",
-                            "episodic_event": "event",
-                        }.get(row["memory_type"], "fact"),
-                        "date": (row.get("created_at") or "")[:10],
-                        "is_negative_schema": False,
-                        "context_tags": "",
-                        "confidence": row.get("confidence") or 0.5,
-                        "importance": row.get("importance") or 0.5,
-                    }
-                ],
-                ids=[row["id"]],
-                embeddings=[vec],
+            items = [_rebuild_item(row) for row in chunk]
+            texts = [item[0] for item in items]
+            metadatas = [item[1] for item in items]
+            ids = [item[2] for item in items]
+            embeddings = await embed_provider.embed_batch(texts)
+            chroma.add(
+                documents=texts,
+                metadatas=metadatas,
+                ids=ids,
+                embeddings=embeddings,
             )
-            ok += 1
-        except Exception as e:
-            failed += 1
-            if len(errors) < 5:
-                errors.append(f"{row['id']}: {e}")
+            ok += len(chunk)
+        except Exception:
+            # Retry only the affected chunk individually so one bad record does
+            # not prevent healthy records elsewhere from using the batch path.
+            for row in chunk:
+                try:
+                    await _write_row(row, embed_provider, chroma)
+                    ok += 1
+                except Exception as e:
+                    failed += 1
+                    if len(errors) < 5:
+                        errors.append(f"{row['id']}: {e}")
 
     store.audit(
         "strata_rebuild_index",
-        tenant_id=tenant_id,
-        summary=f"rebuilt ok={ok} failed={failed} source_rows={len(rows)}",
+        tenant_id=requested_tenant,
+        summary=f"rebuilt scope={scope} ok={ok} failed={failed} source_rows={len(rows)}",
     )
+    try:
+        vector_count = chroma.count()
+    except Exception:
+        vector_count = None
+
+    expected = sum(1 for row in rows if not row.get("is_negative_schema"))
+    if scope == "tenant":
+        # Others must be untouched; this tenant's vectors must equal its SoT rows.
+        expected_total = None if others_before is None else others_before + expected
+    else:
+        expected_total = expected
+    scope_info: dict[str, Any] = {"scope": scope, "tenant_id": requested_tenant}
+    if escalated_from:
+        scope_info["escalated_from_tenant"] = escalated_from
+        scope_info["escalation_reason"] = (
+            "Vectors of other tenants were missing a matching embedder stamp, so all tenants were rebuilt."
+        )
+    if failed or ok != expected or vector_count != expected_total:
+        return {
+            "status": "error",
+            "error_code": "REBUILD_INCOMPLETE",
+            "message": f"Vector index rebuild incomplete: {ok} indexed, {failed} failed (expected {expected}).",
+            "source_rows": len(rows),
+            "indexed": ok,
+            "failed": failed,
+            "errors_sample": errors,
+            "vector_count": vector_count,
+            "embedder": ident,
+            "persist_dir": str(persist),
+            "retry_safe": True,
+            **scope_info,
+        }
+
+    write_stamp(persist, ident)
 
     return {
         "status": "ok",
@@ -114,6 +206,8 @@ async def strata_rebuild_index(
         "indexed": ok,
         "failed": failed,
         "errors_sample": errors,
-        "vector_count": new_chroma.count(),
+        "vector_count": vector_count,
+        "embedder": ident,
         "persist_dir": str(persist),
+        **scope_info,
     }
