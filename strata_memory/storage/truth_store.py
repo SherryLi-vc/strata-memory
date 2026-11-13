@@ -280,20 +280,28 @@ class TruthStore:
         validator_kind: str = "quality_kernel",
         provenance: Optional[dict] = None,
         status: str = "active",
+        force_no_ttl: bool = False,
+        apply_supersede_archive: bool = True,
+        supersede_scope: Optional[dict[str, str]] = None,
     ) -> dict[str, Any]:
         """Insert a new memory row. Caller must run Quality Kernel first."""
         now = _utcnow()
         mid = _new_id()
         tags = context_tags or []
-        if ttl_seconds is None:
-            ttl_seconds = DEFAULT_TTL.get(memory_type)
-        if ttl_days is None and ttl_seconds is not None:
-            ttl_days = max(1, int(ttl_seconds // 86400))
-        expires_at = None
-        if ttl_seconds is not None:
-            expires_at = (
-                (datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).replace(microsecond=0).isoformat()
-            )
+        if force_no_ttl:
+            ttl_seconds = None
+            ttl_days = None
+            expires_at = None
+        else:
+            if ttl_seconds is None:
+                ttl_seconds = DEFAULT_TTL.get(memory_type)
+            if ttl_days is None and ttl_seconds is not None:
+                ttl_days = max(1, int(ttl_seconds // 86400))
+            expires_at = None
+            if ttl_seconds is not None:
+                expires_at = (
+                    (datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).replace(microsecond=0).isoformat()
+                )
         layer = layer or ("scratch" if is_scratch else LAYER_DEFAULT.get(memory_type, "L2"))
         if is_scratch:
             layer = "scratch"
@@ -349,14 +357,35 @@ class TruthStore:
                     prov,
                 ),
             )
-            if supersedes_id:
-                conn.execute(
-                    """UPDATE memories
-                       SET status='archived', valid_to=?, updated_at=?,
-                           superseded_by=?
-                       WHERE id=? AND status='active'""",
-                    (now, now, mid, supersedes_id),
-                )
+            if supersedes_id and apply_supersede_archive:
+                if supersede_scope is not None:
+                    cur = conn.execute(
+                        """UPDATE memories
+                           SET status='archived', valid_to=?, updated_at=?,
+                               superseded_by=?
+                           WHERE id=? AND status='active'
+                             AND tenant_id=? AND user_id=?""",
+                        (
+                            now,
+                            now,
+                            mid,
+                            supersedes_id,
+                            supersede_scope.get("tenant_id") or "",
+                            supersede_scope.get("user_id") or "",
+                        ),
+                    )
+                    if cur.rowcount != 1:
+                        raise ValueError(
+                            "supersede target is missing, not active, or outside tenant/user scope"
+                        )
+                else:
+                    conn.execute(
+                        """UPDATE memories
+                           SET status='archived', valid_to=?, updated_at=?,
+                               superseded_by=?
+                           WHERE id=? AND status='active'""",
+                        (now, now, mid, supersedes_id),
+                    )
         return self.get_by_id(mid)  # type: ignore[return-value]
 
     def find_near_duplicates(
@@ -470,6 +499,39 @@ class TruthStore:
                 (tenant_id or "", user_id, content_hash),
             ).fetchone()
         return dict(row) if row else None
+
+    def find_pointer_logic_matches(
+        self,
+        *,
+        tenant_id: str,
+        user_id: str,
+        memory_type: str,
+        source_repo: str,
+        source_path: str,
+        source_logic_key: str,
+    ) -> list[dict[str, Any]]:
+        """Active rows sharing repo, path, and a non-empty source_logic_key."""
+        if not (source_repo and source_path and source_logic_key):
+            return []
+        with self._conn() as conn:
+            rows = conn.execute(
+                """SELECT * FROM memories
+                   WHERE tenant_id=? AND user_id=? AND memory_type=?
+                     AND status='active' AND valid_to IS NULL
+                     AND json_extract(provenance, '$.source_repo') = ?
+                     AND json_extract(provenance, '$.source_path') = ?
+                     AND json_extract(provenance, '$.source_logic_key') = ?
+                   ORDER BY created_at ASC""",
+                (
+                    tenant_id or "",
+                    user_id,
+                    memory_type,
+                    source_repo,
+                    source_path,
+                    source_logic_key,
+                ),
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     def get_by_id(self, memory_id: str) -> Optional[dict[str, Any]]:
         with self._conn() as conn:

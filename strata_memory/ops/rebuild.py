@@ -7,6 +7,7 @@ from typing import Any
 from ..config import Config
 from ..embedder_stamp import identity_for, incompatibility, read_stamp, stamp_path, write_stamp
 from ..embedding import EmbeddingProvider
+from ..governance.source_pointer import pointer_metadata, row_provenance
 from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
 
@@ -39,6 +40,7 @@ def _rebuild_item(row: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
         "confidence": row.get("confidence") or 0.5,
         "importance": row.get("importance") or 0.5,
     }
+    metadata.update(pointer_metadata(row_provenance(row)))
     return text, metadata, row["id"]
 
 

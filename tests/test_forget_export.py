@@ -332,6 +332,9 @@ def test_export_cli_writes_file(env, tmp_path: Path, monkeypatch):
         user_id="user_a",
         memory_type="decision_record",
         fact_claim="On 2026-08-10 the team decided SQLite is the memory source of truth.",
+        source_repo="https://example.com/strata-memory",
+        source_path="docs/design/sot.md",
+        source_rev="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     )
     monkeypatch.setenv("STRATA_PALACE", cfg.palace_path)
     out = tmp_path / "memories.json"

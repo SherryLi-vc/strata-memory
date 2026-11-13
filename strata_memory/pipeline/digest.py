@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ..config import Config
+from ..governance.source_pointer import is_complete_pointer, row_provenance
 from ..pipeline.scoring import compute_score, promotion_decision
 from ..storage.truth_store import TruthStore
 
@@ -35,6 +36,11 @@ def run_digest(
         by_id[c["id"]] = c
 
     for row in by_id.values():
+        # Complete-pointer decision_record: no auto archive, no auto L3 demote, do not clear pointers.
+        if _exempt_pointed_decision(row):
+            kept += 1
+            continue
+
         # TTL expiry → archive
         exp = row.get("expires_at")
         if exp:
@@ -106,6 +112,10 @@ def run_digest(
         "kept": kept,
         "actions_sample": actions[:30],
     }
+
+
+def _exempt_pointed_decision(row: dict[str, Any]) -> bool:
+    return row.get("memory_type") == "decision_record" and is_complete_pointer(row_provenance(row))
 
 
 def _legacy_category(memory_type: str) -> str:

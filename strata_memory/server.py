@@ -82,6 +82,14 @@ def _d(action: str, trigger: str, forbid: str) -> str:
     return f"作用：{action}\n触发：{trigger}\n禁忌：{forbid}"
 
 
+def _opt_tool_str(args: dict, key: str) -> str | None:
+    value = args.get(key)
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
 def _embed_signature(cfg: Config) -> tuple:
     key = cfg.embedding.api_key or ""
     digest = hashlib.sha256(key.encode()).hexdigest()[:12] if key else ""
@@ -350,7 +358,43 @@ async def handle_list_tools() -> list[Tool]:
                     "supersede": {
                         "type": "boolean",
                         "default": True,
-                        "description": "近重复时归档旧行并写 supersedes_id 版本链。",
+                        "description": "近重复时归档旧行并写版本链。有完整文档指针的写入不会走自动 Jaccard。",
+                    },
+                    "source_repo": {
+                        "type": "string",
+                        "description": (
+                            "可定位的仓库（远程 URL 或约定的本地仓名）。"
+                            "决策/规程新写入须同时填 path 与 rev。"
+                        ),
+                    },
+                    "source_path": {
+                        "type": "string",
+                        "description": "相对仓库根的文档路径。",
+                    },
+                    "source_rev": {
+                        "type": "string",
+                        "description": "40 位十六进制 Git commit，或显式标签前缀（如 tag:v1.0）。",
+                    },
+                    "source_anchor": {
+                        "type": "string",
+                        "description": "可选。标题或节锚点。不计入完整指针。",
+                    },
+                    "source_kind": {
+                        "type": "string",
+                        "description": "可选。文档性质，不是必填枚举。",
+                    },
+                    "source_logic_key": {
+                        "type": "string",
+                        "description": "可选。同一逻辑决策或规格条目的稳定键；不计入完整指针。",
+                    },
+                    "confirm_supersede": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "确认按仓库、路径与 source_logic_key 取代唯一匹配旧行。默认 false。",
+                    },
+                    "supersedes_id": {
+                        "type": "string",
+                        "description": "显式指定要取代的旧记忆 id。有完整指针时须先校验再归档。",
                     },
                 },
                 "required": ["user_id", "memory_type", "fact_claim", "confidence_score"],
@@ -875,6 +919,16 @@ async def _handle_commit(args: dict) -> dict:
             ),
             fields={"missing": missing},
         )
+    if "provenance" in args and args.get("provenance") is not None:
+        return error_payload(
+            "PROVENANCE_OBJECT_NOT_ALLOWED",
+            "Unpartitioned provenance objects cannot be used to write document pointers.",
+            fix=(
+                "Pass source_repo, source_path, source_rev (and optional source_anchor, "
+                "source_kind, source_logic_key) as dedicated parameters. Do not send a "
+                "free provenance object."
+            ),
+        )
     result = await pipeline_commit(
         config=config,
         store=store,
@@ -891,6 +945,14 @@ async def _handle_commit(args: dict) -> dict:
         is_scratch=bool(args.get("is_scratch", False)),
         entity=str(args.get("entity") or ""),
         supersede=bool(args.get("supersede", True)),
+        source_repo=_opt_tool_str(args, "source_repo"),
+        source_path=_opt_tool_str(args, "source_path"),
+        source_rev=_opt_tool_str(args, "source_rev"),
+        source_anchor=_opt_tool_str(args, "source_anchor"),
+        source_kind=_opt_tool_str(args, "source_kind"),
+        source_logic_key=_opt_tool_str(args, "source_logic_key"),
+        confirm_supersede=bool(args.get("confirm_supersede", False)),
+        supersedes_id=_opt_tool_str(args, "supersedes_id"),
     )
     if embed_warning:
         result["vector_index_warning"] = embed_warning
