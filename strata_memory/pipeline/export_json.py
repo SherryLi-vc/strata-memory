@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ..governance import ToolError, success_payload
+from ..governance.source_pointer import extract_pointer_fields, parse_provenance
 from ..storage.truth_store import TruthStore
 
 EXPORT_FORMAT = "strata-memory-export-v1"
@@ -36,6 +37,21 @@ _COLUMNS = (
     "valid_from",
     "valid_to",
 )
+
+
+def _export_memory(row: dict[str, Any]) -> dict[str, Any]:
+    item = {key: _cell(row, key) for key in _COLUMNS}
+    fields = extract_pointer_fields(parse_provenance(item.get("provenance")))
+    for key in (
+        "source_repo",
+        "source_path",
+        "source_rev",
+        "source_anchor",
+        "source_kind",
+        "source_logic_key",
+    ):
+        item[key] = fields.get(key)
+    return item
 
 
 def _cell(row: dict[str, Any], key: str) -> Any:
@@ -78,7 +94,7 @@ def export_memories(
     }
     total = store.count_for_export(**scope)
     rows = store.list_for_export(**scope, limit=page, offset=start)
-    memories = [{key: _cell(row, key) for key in _COLUMNS} for row in rows]
+    memories = [_export_memory(row) for row in rows]
     remaining = max(0, total - start - len(memories))
     store.audit(
         "export_memories",

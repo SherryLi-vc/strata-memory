@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Optional
 
+from ..governance.source_pointer import extract_pointer_fields, row_provenance
 from ..storage.truth_store import TruthStore
 
 
@@ -55,12 +56,19 @@ def dump_markdown_projection(
             for m in l0:
                 lines.append(f"- **[{m['memory_type']}]** {m['fact_claim']}  ")
                 lines.append(f"  `id={m['id']}` conf={m.get('confidence')}")
+                lines.extend(_pointer_lines(m, indent="  "))
             fp = user_dir / "L0_profile.md"
             fp.write_text("\n".join(lines), encoding="utf-8")
             files += 1
 
         # Per-type dumps
-        for mtype in ("factual_truth", "user_preference", "procedure_rule", "episodic_event"):
+        for mtype in (
+            "factual_truth",
+            "user_preference",
+            "procedure_rule",
+            "episodic_event",
+            "decision_record",
+        ):
             subset = [m for m in mems if m.get("memory_type") == mtype]
             if not subset:
                 continue
@@ -81,6 +89,7 @@ def dump_markdown_projection(
                 lines.append(f"- layer: {m.get('layer')}")
                 lines.append(f"- confidence: {m.get('confidence')}")
                 lines.append(f"- created: {m.get('created_at')}")
+                lines.extend(_pointer_lines(m))
                 lines.append("")
                 lines.append(m["fact_claim"])
                 lines.append("")
@@ -106,3 +115,20 @@ def dump_markdown_projection(
         "projection_dir": str(proj),
         "memory_count": len(rows),
     }
+
+
+def _pointer_lines(row: dict, *, indent: str = "") -> list[str]:
+    fields = extract_pointer_fields(row_provenance(row))
+    lines = []
+    for key in (
+        "source_repo",
+        "source_path",
+        "source_rev",
+        "source_anchor",
+        "source_kind",
+        "source_logic_key",
+    ):
+        if fields.get(key):
+            lines.append(f"{indent}- {key}: {fields[key]}")
+    return lines
+
