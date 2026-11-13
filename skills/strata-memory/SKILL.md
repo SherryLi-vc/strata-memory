@@ -30,7 +30,16 @@ strata-memory is an open-source MCP memory server (v2.2.1, MIT) for one agent or
 - Chroma is a companion vector index. Rebuild it from SQLite; do not treat it as authoritative.
 - Markdown from `strata_project` is a read-only human view.
 - Writes go through a Quality Kernel and CBT middleware.
-- Recall is two-step: `recall_context` returns short cards (`id`, `summary`, `score`). `expand_memory_detail` loads full text for one id.
+- Recall is two-step: `recall_context` returns short cards (`id`, `summary`, `score`) and must also show the document pointer (`source_path`, `source_rev_short`, whether the pointer is missing). `source_rev_short` follows the implementation conventions below: first 7 characters of a 40-character hex commit; a `tag:` form is left as written. When you need the full repository id and full revision, call `expand_memory_detail`. Do not treat the card short form as the complete pointer. A memory is not the specification text; open that revision of the document before acting.
+
+### Implementation conventions (this tree's code; not already-decided sentences from the approved specs)
+
+These four items turn the approved implementation note's `source_rev` format check, card short form, and "an implementation may define a read-only local mapping" into testable behavior. The implementation note does not hard-code "store as lowercase" or "short form is the first 7 characters". Do not treat this block as language that was already decided in the approved requirements, design, or interface notes.
+
+1. A full 40-character hexadecimal `source_rev` is stored lowercase. A `tag:` form is not case-normalized that way.
+2. Card short form (`source_rev_short`): the first 7 characters of a 40-character hex commit; a `tag:` form is left as written. The short form must not replace the full `source_repo` / `source_rev` in `expand_memory_detail`.
+3. For local, read-only expiry checks, a `tag:` prefix is stripped before looking up the object; this does not fetch over the network.
+4. This tree's actual resolver is: `source_repo` resolves to an already-present local work tree if the path itself is a local repo, or if the current working directory's path or remotes match it. If it does not resolve, draw no expiry conclusion and do not treat that as expired. This is an implementation convention, not a complete mapping already decided in the approved specs. Step 1 of section 6 of the approved implementation note still leaves room for a preconfigured read-only local mapping.
 
 Repository: https://github.com/SherryLi-vc/strata-memory
 
@@ -177,17 +186,17 @@ The wrapper's later fallbacks are `SILICONFLOW_API_KEY`, a one-line key in `~/.s
 | Tool | Use for |
 |------|---------|
 | `strata_init` | Create the palace, SQLite store, and config. Once per deployment. |
-| `commit_memory` | Write one vetted fact. Requires `user_id`, `memory_type`, `fact_claim`, `confidence_score`. |
+| `commit_memory` | Write one vetted fact. Requires `user_id`, `memory_type`, `fact_claim`, `confidence_score`. Also exposes pointer parameters: `source_repo`, `source_path`, `source_rev`, optional `source_anchor` / `source_kind` / `source_logic_key`, `confirm_supersede` (default false), `supersedes_id`. New `decision_record` / `procedure_rule` writes require a complete pointer; other types must supply all three fields if any is set. Do not send a free `provenance` object. A complete pointer does not use automatic Jaccard even when `supersede` defaults to true; use a validated `supersedes_id` or `confirm_supersede=true` plus `source_logic_key`. If both (a) `supersedes_id` and (b) are supplied, (a) wins; a disagreeing logic key is rejected. Writes without a complete pointer must not take path (b). |
 | `promote_session` | Move that session's scratch rows to durable memory. Requires `user_id` and `session_id`. |
-| `recall_context` | Ranks every tier, including L0, by relevance to `query`. Honours `limit`. `include_l0` (default true) drops L0 when false. Returns cards, not full text. Requires `user_id` and `query`. |
-| `expand_memory_detail` | Full text for one id from a card. Scope-checked. Requires `user_id` and `memory_id`. |
-| `forget_memory` | Delete by `memory_id`, or by filter (`memory_type`, `layer`, `session_id`, `query`, or `match_all`) with `confirm=true`. Stays inside `user_id` / `tenant_id`. Removes the SQLite row and the vector id so a rebuild cannot restore it. |
-| `export_memories` | JSON export for one `user_id` and tenant. CLI: `strata-memory export --user USER --out memories.json`. |
+| `recall_context` | Ranks every tier, including L0, by relevance to `query`. Honours `limit`. `include_l0` (default true) drops L0 when false. Returns cards, not full text, and must show the pointer (path, short revision, missing-pointer flag). A `pointer_warning` of `指针可能过期` is only for local, read-only, decidable cases; if it cannot be decided, draw no conclusion; do not refuse recall; do not access remotes by default. See section 6 of `docs/设计/2026-11-13-记忆指针实现稿.md` for steps 2–4 and misjudgment handling (missing object including shallow clone: no conclusion; warn only if the object exists but the path is missing or not a file; tip-ahead / dirty worktree / unfetched remote are not warnings; after a false warning, treat as cannot-judge and drop the warning). Implementation conventions: strip `tag:` before a local object lookup; `source_repo` only resolves to an already-present local work tree, otherwise no conclusion (the approved note still reserves a preconfigured read-only local mapping). Requires `user_id` and `query`. |
+| `expand_memory_detail` | Full text for one id from a card, including parsed full `source_repo` / `source_rev` (a short form must not be the only revision or repository field). Same expiry-warning rules as recall; does not refuse expand. Scope-checked. Requires `user_id` and `memory_id`. |
+| `forget_memory` | Delete by `memory_id`, or by filter (`memory_type`, `layer`, `session_id`, `query`, or `match_all`) with `confirm=true`. Stays inside `user_id` / `tenant_id`. Removes the SQLite row and the vector id so a rebuild cannot restore it. Default is a hard delete; `include_chain=true` deletes the supersede chain. For a pointed memory, pass `include_chain=false` to delete only the current row. Do not use forget as a substitute for supersede. |
+| `export_memories` | JSON export for one `user_id` and tenant. Defaults to omitting archived rows. Exported objects list pointer fields explicitly and still include `provenance`. CLI: `strata-memory export --user USER --out memories.json`. |
 | `strata_doctor` | SQLite vs index consistency, plus whether the embedding key is usable. No arguments. |
 | `strata_rebuild_index` | Wipe and rebuild vectors from SQLite. Requires `confirm=true`. Does not delete SQLite. |
 | `strata_stats` | L0–L3 token watermarks. Optional `user_id`. |
-| `strata_project` | Write the read-only Markdown projection. Optional `user_id`. |
-| `strata_digest` | Demote or archive by TTL and score. Default `dry_run=true`. |
+| `strata_project` | Write the read-only Markdown projection, including a `decision_record` grouping and pointer fields. Optional `user_id`. |
+| `strata_digest` | Demote or archive by TTL and score. Default `dry_run=true`. Must not auto-archive or automatically demote to L3 a `decision_record` that has a complete pointer because of a low score or long time unaccessed, and must not clear pointers. |
 | `strata_hygiene` | Expired rows, hash duplicates, secret-residue scan. Default `dry_run=true`. Optional FTS rebuild. |
 
 `memory_type` is one of `factual_truth`, `user_preference`, `procedure_rule`, `episodic_event`, `decision_record`.
@@ -207,6 +216,22 @@ Errors look like `{"status":"error","error_code":"...","message":"...","how_to_f
   "fact_claim": "User prefers dark mode in VS Code with Monokai Pro theme.",
   "confidence_score": 0.92,
   "session_id": "sess_2026-08-04"
+}
+```
+
+`user_preference` does not require a pointer. New `decision_record` / `procedure_rule` writes do. Example:
+
+```json
+{
+  "user_id": "user_001",
+  "memory_type": "decision_record",
+  "fact_claim": "On 2026-08-10 the team adopted SQLite as the memory source of truth.",
+  "confidence_score": 0.95,
+  "source_repo": "https://example.com/strata-memory",
+  "source_path": "docs/design/decision.md",
+  "source_rev": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_logic_key": "sot",
+  "confirm_supersede": false
 }
 ```
 
@@ -253,6 +278,11 @@ Hard rejects:
 - `strata_hygiene` and `strata_digest` stay on `dry_run=true` until the user wants the archive applied.
 - Do not copy `secret_hits` text into public logs or chat.
 - If `strata_doctor` reports a bad key, stop and tell the user to fix the environment. Do not ask them to send the key.
+- Do not treat a memory without a pointer as a specification, and do not classify claims by whether the text "looks like" a spec.
+- Do not treat `source_kind` or fixed four-layer directory names as a required enum.
+- On pointer validation failure, follow `how_to_fix`. Do not replace the check with "the model should remember to fill this in".
+- If a card has `pointer_warning`, it only means `指针可能过期`, not a finding that it has expired, and it is not a reason to rewrite the pointer or change it to tip. After a false warning, treat the case as cannot-judge and do not keep the warning (implementation-note section 6).
+- Short form and local expiry checks follow the implementation conventions above (7-character hex short form; `tag:` left as written and stripped only when looking up the object; if no local repo resolves, draw no conclusion). These are not already-decided sentences from the approved specs. The approved implementation note still reserves a preconfigured read-only local mapping.
 
 ## Validation
 
@@ -261,6 +291,7 @@ Hard rejects:
 - No command in the transcript contains the raw API key.
 - `strata_doctor` reports the SQLite store and `summary.api_key.usable` true, and does not print the key.
 - A recall result is a card list. Full text was loaded only through `expand_memory_detail` for a returned id.
+- A new `decision_record` / `procedure_rule` write includes a complete pointer. The expand result includes full `source_repo` / `source_rev`, not only the short form.
 - A committed `fact_claim` has no secret pattern and no fuzzy time word.
 
 ## Further reading

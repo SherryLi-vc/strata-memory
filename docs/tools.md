@@ -68,7 +68,45 @@ Success:
 
 Secrets: with the default `on_secret: "redact"` a detected secret is replaced by `[redacted:<kind>]` before the row is stored or embedded, and the response carries `secrets_redacted` (kind → count; empty when nothing was masked). With `on_secret: "reject"` (config or `STRATA_ON_SECRET`) the write fails with `SECRET_DETECTED`.
 
-Common errors: `SECRET_DETECTED` (only with `on_secret: "reject"`), `FUZZY_TIME`, `SPECULATION_AS_TRUTH`, `CLAIM_TOO_SHORT`, `LOW_CONFIDENCE` (→ scratch).
+### Implementation conventions (this tree's code; not already-decided sentences from the approved specs)
+
+These four items turn the approved implementation note's `source_rev` format check, card short form, and "an implementation may define a read-only local mapping" into testable behavior. The implementation note does not hard-code "store as lowercase" or "short form is the first 7 characters". Do not treat this block as language that was already decided in the approved requirements, design, or interface notes.
+
+1. A full 40-character hexadecimal `source_rev` is stored lowercase. A `tag:` form is not case-normalized that way.
+2. Card short form (`source_rev_short`): the first 7 characters of a 40-character hex commit; a `tag:` form is left as written. The short form must not replace the full `source_repo` / `source_rev` in `expand_memory_detail`.
+3. For local, read-only expiry checks, a `tag:` prefix is stripped before looking up the object; this does not fetch over the network.
+4. This tree's actual resolver is: `source_repo` resolves to an already-present local work tree if the path itself is a local repo, or if the current working directory's path or remotes match it. If it does not resolve, draw no expiry conclusion and do not treat that as expired. This is an implementation convention, not a complete mapping already decided in the approved specs. Step 1 of section 6 of the approved implementation note still leaves room for a preconfigured read-only local mapping.
+
+
+Document pointers (optional parameters unless noted): `source_repo`, `source_path`, `source_rev`, `source_anchor`, `source_kind`, `source_logic_key`, `confirm_supersede` (boolean, default `false`), `supersedes_id`. Do not send an unpartitioned free `provenance` object as a way to write pointers (`PROVENANCE_OBJECT_NOT_ALLOWED`). Do not treat `journal_id` or `extractor` as required MCP parameters.
+
+A complete pointer means `source_repo`, `source_path`, and `source_rev` are all non-empty and `source_rev` passes the format check (40-character hexadecimal commit, or a `tag:` prefix). `source_anchor`, `source_kind`, and `source_logic_key` are optional and do not count toward completeness. `source_kind` is not a required enum. Per the implementation conventions above, a 40-character hex `source_rev` is stored lowercase.
+
+New writes of `decision_record` and `procedure_rule` require a complete pointer; missing any of the three is rejected with `how_to_fix` (for example `INCOMPLETE_SOURCE_POINTER`, `INVALID_SOURCE_REV`). Other types do not require a pointer; if any of the three is set, all three must be present. The write path does not fail because a Git object is missing locally or remotely, and does not access remote repositories by default.
+
+Example with a complete pointer:
+
+```json
+{
+  "user_id": "user_001",
+  "memory_type": "decision_record",
+  "fact_claim": "On 2026-08-10 the team adopted SQLite as the memory source of truth.",
+  "confidence_score": 0.95,
+  "source_repo": "https://example.com/strata-memory",
+  "source_path": "docs/design/decision.md",
+  "source_rev": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_logic_key": "sot",
+  "confirm_supersede": false
+}
+```
+
+Writes with a complete pointer do not use automatic Jaccard near-duplicate supersede, even when `supersede` defaults to true. They may only: (a) pass a validated `supersedes_id`, or (b) set `confirm_supersede=true` with a non-empty `source_logic_key` that uniquely matches the same `tenant_id`, `user_id`, `memory_type`, `source_repo`, and `source_path` among `active` rows. Matching on repo and path alone is not enough. Zero or several matches are rejected. If both (a) `supersedes_id` and (b) are supplied, (a) wins: validate that id first; if a non-empty `source_logic_key` on the old row disagrees with the new write, reject. Writes without a complete pointer must not take path (b), and must not use `confirm_supersede` to trigger Jaccard.
+
+If the claim-text hash and all three pointer fields are identical to an existing active row, treat it as a duplicate submit and do not write a second row. If the hash matches but any of the three pointer fields differs (including only `source_rev` moving forward), the write must take (a) or a confirmed (b); otherwise it is rejected (`POINTER_VERSION_REQUIRES_SUPERSEDE`) and must not silently drop the new revision.
+
+A `decision_record` with a complete pointer is stored with `ttl_days`, `ttl_seconds`, and `expires_at` empty / non-expiring. A `decision_record` without a pointer keeps the 365-day default. `procedure_rule` and other no-pointer TTL rules are unchanged.
+
+Common errors: `SECRET_DETECTED` (only with `on_secret: "reject"`), `FUZZY_TIME`, `SPECULATION_AS_TRUTH`, `CLAIM_TOO_SHORT`, `LOW_CONFIDENCE` (→ scratch), `INCOMPLETE_SOURCE_POINTER`, `INVALID_SOURCE_REV`, `PROVENANCE_OBJECT_NOT_ALLOWED`, `POINTER_VERSION_REQUIRES_SUPERSEDE`, `SUPERSEDE_TARGET_INVALID`, `SUPERSEDE_LOGIC_NOT_FOUND`, `SUPERSEDE_LOGIC_AMBIGUOUS`, `CONFIRM_SUPERSEDE_REQUIRES_LOGIC_KEY`, `CONFIRM_SUPERSEDE_REQUIRES_POINTER`.
 
 ---
 
@@ -77,6 +115,8 @@ Common errors: `SECRET_DETECTED` (only with `on_secret: "reject"`), `FUZZY_TIME`
 ```json
 { "user_id": "user_001", "session_id": "sess_1" }
 ```
+
+Default: does not clear document pointers.
 
 ---
 
@@ -106,7 +146,10 @@ Response shape:
       "memory_type": "user_preference",
       "layer": "L0",
       "score": 0.62,
-      "summary_truncated": false
+      "summary_truncated": false,
+      "source_path": "docs/design/decision.md",
+      "source_rev_short": "aaaaaaa",
+      "pointer_missing": false
     }
   ],
   "token_estimate": 120,
@@ -123,6 +166,17 @@ Response shape:
 
 A summary that was cut short ends with ` …[truncated]` and has `summary_truncated: true`; `expand_memory_detail` returns the full text. `truncated` is true when any summary was cut, when the token budget dropped cards (`token_waterline_dropped`), or when the scan reached the newest `scan_limit` active rows, so older rows were not considered.
 
+Cards must show the document pointer: `source_path`, `source_rev_short`, and `pointer_missing` (true when the row has no complete pointer). Per the implementation conventions under `commit_memory`, `source_rev_short` is the first 7 characters of a 40-character hex commit, and a `tag:` form is left as written. The short form on the card must not replace the full `source_repo` / `source_rev` from `expand_memory_detail`. When the check is local, read-only, and decidable, the card may also include `pointer_warning` with the exact text `指针可能过期`.
+
+Detection is best-effort when assembling cards; on failure or timeout, draw no conclusion and do not block recall. The only warning wording is `指针可能过期`, and only when the check is local, read-only, and decidable. If it cannot be decided, draw no conclusion. Do not refuse recall or expand because the pointer may be stale. Do not access remote repositories by default on the write or recall path. Do not treat the memory as a substitute for that revision of the document. A warning is not a finding that the pointer "has expired". Do not rewrite the card's revision to the local tip. See also section 6 of [`设计/2026-11-13-记忆指针实现稿.md`](设计/2026-11-13-记忆指针实现稿.md):
+
+1. Only if `source_repo` resolves to a local repository that already exists. If it does not resolve: no conclusion. The approved note allows an implementation to use a path that matches the current work tree, or a preconfigured read-only local mapping. This tree's actual resolver is the implementation convention above; the approved note still reserves that preconfigured-mapping option.
+2. Read-only: does the local object database already have that `source_rev`? If the object is missing (including a shallow clone that did not fetch it): no conclusion, do not treat as expired, and do not fetch over the network to decide.
+3. When the revision object is present locally, read-only check whether `source_path` is a file in that tree. If the path is missing or is not a file: warn `指针可能过期` (the document at that revision cannot be opened).
+4. Explicitly not warning conditions: the local default-branch tip has moved on; the same path differs on tip; the worktree has uncommitted changes; the remote has not been fetched. Pointing at a historical revision is allowed and required to be displayed; do not mark a correctly pinned old revision as stale.
+
+Misjudgment: if a warning was issued and it is later confirmed that `source_rev:source_path` can be opened locally (race or detection error), treat the case as "cannot judge" and do not keep the warning. A warning must not be escalated to a refusal, an automatic supersede, an automatic pointer rewrite, or a rewrite to tip. A missing Git environment must not cause recall to fail.
+
 ---
 
 ## expand_memory_detail
@@ -132,6 +186,8 @@ A summary that was cut short ends with ` …[truncated]` and has `summary_trunca
 ```
 
 `SCOPE_VIOLATION` if user_id / tenant mismatch.
+
+The response includes the parsed full `source_repo`, `source_path`, and `source_rev`, plus optional `source_anchor`, `source_kind`, and `source_logic_key` when present. If a short form is also returned, it must not be the only revision or repository field. Expiry detection uses the same rules as `recall_context` and does not refuse expand.
 
 ---
 
@@ -159,7 +215,7 @@ Optional `{ "user_id": "user_001" }`. Returns waterlines, alerts, trajectory.
 
 ## strata_project
 
-Optional `{ "user_id": "user_001" }`. Writes `palace/projection/**`.
+Optional `{ "user_id": "user_001" }`. Writes `palace/projection/**`. The projection includes a `decision_record` grouping and pointer fields, and is read-only.
 
 ---
 
@@ -170,6 +226,8 @@ Optional `{ "user_id": "user_001" }`. Writes `palace/projection/**`.
 ```
 
 Set `dry_run: false` to apply demotions/archives.
+
+Must not auto-archive or automatically demote to L3 a `decision_record` that has a complete pointer because of a low score or long time unaccessed, and must not clear pointer fields. A `decision_record` without a pointer still follows the existing digest rules.
 
 ---
 
@@ -183,7 +241,16 @@ Set `dry_run: false` to apply demotions/archives.
 }
 ```
 
-Default `dry_run=true`. Set `dry_run=false` to archive expired rows. Do not paste `secret_hits` text into public logs. Optional `user_id` limits the scan.
+Default `dry_run=true`. Set `dry_run=false` to archive expired rows. Do not paste `secret_hits` text into public logs. Optional `user_id` limits the scan. Default: does not clear document pointers.
+
+---
+
+## forget_memory and export_memories
+
+These tools appear in the Quick matrix. Pointer and version-chain rules:
+
+- `export_memories` still defaults to `include_archived=false`. That must not be read as "export the full version chain by default". Each exported object lists parsed `source_repo`, `source_path`, `source_rev`, and optional `source_anchor`, `source_kind`, `source_logic_key` in addition to `provenance`, and still includes `provenance`.
+- `forget_memory` is unchanged in this round: the default is a hard delete, and `include_chain=true` physically deletes along the supersede chain. For a pointed memory with `include_chain=true`, the memory-side version chain is removed; to delete only the current row, pass `include_chain=false`. The document itself remains the Git path and revision. Do not use forget as a substitute for a supersede version chain.
 
 ---
 
