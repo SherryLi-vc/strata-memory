@@ -14,6 +14,14 @@ from ..config import Config
 from ..embedder_stamp import identity_for, incompatibility, mismatch_fix, mismatch_message
 from ..embedding import EmbeddingProvider
 from ..governance import CBTMiddleware, ToolError, success_payload
+from ..governance.source_pointer import (
+    COMPLETE_POINTER_WARNING,
+    detect_pointer_staleness,
+    extract_pointer_fields,
+    is_complete_pointer,
+    row_provenance,
+    source_rev_short,
+)
 from ..pipeline.lexical import fts_or_query, lexical_scores, squash_lexical
 from ..pipeline.scoring_signals import multi_signal_score
 from ..storage.sqlite_vectors import SqliteVectorStore
@@ -252,6 +260,7 @@ async def recall_context(
             "entity": row.get("entity") or None,
             "supersedes_id": row.get("supersedes_id") or None,
         }
+        card.update(_pointer_card_fields(row))
         ranked.append((final, card))
 
     ranked.sort(key=lambda item: (-item[0], item[1]["id"]))
@@ -402,29 +411,84 @@ def expand_memory_detail(
         summary=f"expanded chars={len(detail)}",
     )
 
+    payload = {
+        "memory_id": memory_id,
+        "memory_type": row["memory_type"],
+        "layer": row["layer"],
+        "fact_claim": row["fact_claim"],
+        "detail": detail,
+        "summary": row.get("summary"),
+        "confidence": row.get("confidence"),
+        "importance": row.get("importance"),
+        "is_negative_schema": bool(row.get("is_negative_schema")),
+        "context_tags": row.get("context_tags"),
+        "entity": row.get("entity"),
+        "supersedes_id": row.get("supersedes_id"),
+        "superseded_by": row.get("superseded_by"),
+        "authority": row.get("authority"),
+        "sensitivity": row.get("sensitivity"),
+        "ttl_days": row.get("ttl_days"),
+        "validator_kind": row.get("validator_kind"),
+        "provenance": row.get("provenance"),
+        "created_at": row.get("created_at"),
+        "truncated": truncated,
+        "tokens_approx": _estimate_tokens(detail),
+    }
+    payload.update(_pointer_expand_fields(row))
     return success_payload(
-        {
-            "memory_id": memory_id,
-            "memory_type": row["memory_type"],
-            "layer": row["layer"],
-            "fact_claim": row["fact_claim"],
-            "detail": detail,
-            "summary": row.get("summary"),
-            "confidence": row.get("confidence"),
-            "importance": row.get("importance"),
-            "is_negative_schema": bool(row.get("is_negative_schema")),
-            "context_tags": row.get("context_tags"),
-            "entity": row.get("entity"),
-            "supersedes_id": row.get("supersedes_id"),
-            "superseded_by": row.get("superseded_by"),
-            "authority": row.get("authority"),
-            "sensitivity": row.get("sensitivity"),
-            "ttl_days": row.get("ttl_days"),
-            "validator_kind": row.get("validator_kind"),
-            "provenance": row.get("provenance"),
-            "created_at": row.get("created_at"),
-            "truncated": truncated,
-            "tokens_approx": _estimate_tokens(detail),
-        },
+        payload,
         message="Full detail loaded under progressive disclosure.",
     )
+
+
+def _pointer_card_fields(row: dict[str, Any]) -> dict[str, Any]:
+    fields = extract_pointer_fields(row_provenance(row))
+    complete = is_complete_pointer(fields)
+    warning = None
+    if complete:
+        try:
+            warning = detect_pointer_staleness(
+                source_repo=fields.get("source_repo"),
+                source_path=fields.get("source_path"),
+                source_rev=fields.get("source_rev"),
+            )
+        except Exception:
+            warning = None
+        if warning and warning != COMPLETE_POINTER_WARNING:
+            warning = None
+    out: dict[str, Any] = {
+        "source_path": fields.get("source_path"),
+        "source_rev_short": source_rev_short(fields.get("source_rev")),
+        "pointer_missing": not complete,
+    }
+    if warning:
+        out["pointer_warning"] = warning
+    return out
+
+
+def _pointer_expand_fields(row: dict[str, Any]) -> dict[str, Any]:
+    fields = extract_pointer_fields(row_provenance(row))
+    complete = is_complete_pointer(fields)
+    out: dict[str, Any] = {
+        "source_repo": fields.get("source_repo"),
+        "source_path": fields.get("source_path"),
+        "source_rev": fields.get("source_rev"),
+        "source_anchor": fields.get("source_anchor"),
+        "source_kind": fields.get("source_kind"),
+        "source_logic_key": fields.get("source_logic_key"),
+        "source_rev_short": source_rev_short(fields.get("source_rev")),
+        "pointer_missing": not complete,
+    }
+    if complete:
+        try:
+            warning = detect_pointer_staleness(
+                source_repo=fields.get("source_repo"),
+                source_path=fields.get("source_path"),
+                source_rev=fields.get("source_rev"),
+            )
+        except Exception:
+            warning = None
+        if warning == COMPLETE_POINTER_WARNING:
+            out["pointer_warning"] = warning
+    return out
+

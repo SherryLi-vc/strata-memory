@@ -34,6 +34,13 @@ def _commit_probe(cfg, store) -> dict[str, str]:
 
     async def run():
         for fact in FACTS:
+            pointer = {}
+            if fact["memory_type"] in {"decision_record", "procedure_rule"}:
+                pointer = {
+                    "source_repo": "https://example.com/strata-memory",
+                    "source_path": f"docs/probe/{fact['marker']}.md",
+                    "source_rev": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                }
             result = await commit_memory(
                 config=cfg,
                 store=store,
@@ -43,6 +50,7 @@ def _commit_probe(cfg, store) -> dict[str, str]:
                 memory_type=fact["memory_type"],
                 fact_claim=fact["fact_claim"],
                 confidence_score=0.95,
+                **pointer,
             )
             assert result["status"] == "ok"
             ids[fact["marker"]] = result["memory_id"]
