@@ -97,7 +97,15 @@ async def _run(palace: Path) -> dict:
     )
     save_config(cfg)
     store = TruthStore(truth_db_path(palace))
-    for fact in FACTS:
+    for index, fact in enumerate(FACTS):
+        pointer = {}
+        if fact["memory_type"] in {"decision_record", "procedure_rule"}:
+            # Synthetic fixture provenance, not an assertion of verified evidence.
+            pointer = {
+                "source_repo": "https://example.com/strata-memory",
+                "source_path": f"docs/benchmark/fact-{index}.md",
+                "source_rev": "a" * 40,
+            }
         result = await commit_memory(
             config=cfg,
             store=store,
@@ -107,6 +115,7 @@ async def _run(palace: Path) -> dict:
             memory_type=fact["memory_type"],
             fact_claim=fact["fact_claim"],
             confidence_score=0.95,
+            **pointer,
         )
         if result.get("status") != "ok":
             raise SystemExit(f"commit failed: {result}")

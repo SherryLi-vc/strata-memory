@@ -17,7 +17,16 @@ from __future__ import annotations
 import math
 import re
 
-_WORD = re.compile(r"[a-z0-9]+")
+_HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+"
+_RUN = re.compile(r"[a-z0-9]+|" + _HAN)
+
+
+def _content_runs(text: str) -> list[str]:
+    """Keep whole Han runs for unicode61 FTS; preserve English stop rules."""
+    return [
+        run for run in _RUN.findall((text or "").lower()) if not run.isascii() or (len(run) >= 2 and run not in _STOP)
+    ]
+
 
 # Function words that would make an OR query match almost every card.
 _STOP = frozenset(
@@ -63,13 +72,22 @@ _STOP = frozenset(
 
 
 def tokenize(text: str) -> list[str]:
-    """Lowercase alphanumeric tokens with function words removed."""
-    return [tok for tok in _WORD.findall((text or "").lower()) if len(tok) >= 2 and tok not in _STOP]
+    """English content words and Han unigrams/bigrams within each run."""
+    tokens: list[str] = []
+    for run in _content_runs(text):
+        if run.isascii():
+            tokens.append(run)
+        else:
+            tokens.extend(run)
+            tokens.extend(run[i : i + 2] for i in range(len(run) - 1))
+    return tokens
 
 
 def fts_or_query(text: str, limit: int = 12) -> str:
     """FTS5 ``OR`` query. Empty when the question has no content words."""
-    terms = list(dict.fromkeys(tokenize(text)))[: max(1, limit)]
+    # SQLite unicode61 does not index our Han unigrams/bigrams. Whole-run
+    # matches can extend the bounded candidate pool; partial matches cannot.
+    terms = list(dict.fromkeys(_content_runs(text)))[: max(1, limit)]
     if not terms:
         return ""
     return " OR ".join(f'"{term}"' for term in terms)
