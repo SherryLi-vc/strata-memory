@@ -281,7 +281,8 @@ async def commit_memory(
         raise ToolError(
             "SUPERSEDE_TARGET_INVALID",
             str(exc),
-            fix="Re-check supersedes_id: it must exist, be active, and belong to the same tenant_id and user_id.",
+            fix=("Re-read supersedes_id: it must be active with no valid_to, and belong to the same "
+                 "tenant_id, user_id, and memory_type. A concurrent replacement may have invalidated it."),
         ) from exc
 
     try:

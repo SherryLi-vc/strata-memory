@@ -358,33 +358,22 @@ class TruthStore:
                 ),
             )
             if supersedes_id and apply_supersede_archive:
-                if supersede_scope is not None:
-                    cur = conn.execute(
-                        """UPDATE memories
-                           SET status='archived', valid_to=?, updated_at=?,
-                               superseded_by=?
-                           WHERE id=? AND status='active'
-                             AND tenant_id=? AND user_id=?""",
-                        (
-                            now,
-                            now,
-                            mid,
-                            supersedes_id,
-                            supersede_scope.get("tenant_id") or "",
-                            supersede_scope.get("user_id") or "",
-                        ),
-                    )
-                    if cur.rowcount != 1:
-                        raise ValueError(
-                            "supersede target is missing, not active, or outside tenant/user scope"
-                        )
-                else:
-                    conn.execute(
-                        """UPDATE memories
-                           SET status='archived', valid_to=?, updated_at=?,
-                               superseded_by=?
-                           WHERE id=? AND status='active'""",
-                        (now, now, mid, supersedes_id),
+                if supersede_scope is not None and (
+                    (supersede_scope.get("tenant_id") or "") != (tenant_id or "")
+                    or supersede_scope.get("user_id") != user_id
+                ):
+                    raise ValueError("supersede scope must match the new memory scope")
+                cur = conn.execute(
+                    """UPDATE memories
+                       SET status='archived', valid_to=?, updated_at=?,
+                           superseded_by=?
+                       WHERE id=? AND status='active' AND valid_to IS NULL
+                         AND tenant_id=? AND user_id=? AND memory_type=?""",
+                    (now, now, mid, supersedes_id, tenant_id or "", user_id, memory_type),
+                )
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        "supersede target is missing, no longer valid, or outside tenant/user/type scope"
                     )
         return self.get_by_id(mid)  # type: ignore[return-value]
 
