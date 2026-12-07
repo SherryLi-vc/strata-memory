@@ -1,0 +1,108 @@
+{
+  "facts": 6,
+  "limit": 3,
+  "note": "Do not quote a single 4/4 without naming the suite and backend.",
+  "literal_overlap": {
+    "backend": "lexical-bm25 (no embedding model; hashing is not used)",
+    "condition": "Queries reuse surface tokens from the claims. This is not paraphrase quality.",
+    "top1_hits": 4,
+    "top1_of": 4,
+    "limit_honoured": true,
+    "results": [
+      {
+        "marker": "port 8017",
+        "top1_ok": true,
+        "hit_count": 1,
+        "scores": [
+          0.63
+        ],
+        "top_summary": "The API gateway listens on port 8017 in the production environment.",
+        "limit_ok": true,
+        "query": "API gateway listens on port 8017"
+      },
+      {
+        "marker": "Monokai Pro",
+        "top1_ok": true,
+        "hit_count": 1,
+        "scores": [
+          0.6724
+        ],
+        "top_summary": "User prefers the Monokai Pro theme with dark mode in VS Code.",
+        "limit_ok": true,
+        "query": "Monokai Pro theme dark mode"
+      },
+      {
+        "marker": "uv sync",
+        "top1_ok": true,
+        "hit_count": 2,
+        "scores": [
+          0.712,
+          0.4367
+        ],
+        "top_summary": "Deploy procedure runs uv sync and then restarts the worker process.",
+        "limit_ok": true,
+        "query": "Deploy procedure uv sync worker"
+      },
+      {
+        "marker": "Mochi",
+        "top1_ok": true,
+        "hit_count": 1,
+        "scores": [
+          0.63
+        ],
+        "top_summary": "The dog named Mochi enjoys morning walks in the park.",
+        "limit_ok": true,
+        "query": "dog named Mochi morning walks"
+      }
+    ]
+  },
+  "paraphrase": {
+    "backend": "lexical-bm25 (no embedding model; hashing is not used)",
+    "condition": "Queries do not reuse distinctive claim tokens. Hashing and this lexical ranker can miss them.",
+    "top1_hits": 0,
+    "top1_of": 4,
+    "limit_honoured": true,
+    "results": [
+      {
+        "marker": "port 8017",
+        "top1_ok": false,
+        "hit_count": 0,
+        "scores": [],
+        "top_summary": "",
+        "limit_ok": true,
+        "query": "Where does the HTTP entrypoint bind"
+      },
+      {
+        "marker": "Monokai Pro",
+        "top1_ok": false,
+        "hit_count": 0,
+        "scores": [],
+        "top_summary": "",
+        "limit_ok": true,
+        "query": "What colour scheme does the editor use"
+      },
+      {
+        "marker": "uv sync",
+        "top1_ok": false,
+        "hit_count": 0,
+        "scores": [],
+        "top_summary": "",
+        "limit_ok": true,
+        "query": "How do we release an update"
+      },
+      {
+        "marker": "Mochi",
+        "top1_ok": false,
+        "hit_count": 0,
+        "scores": [],
+        "top_summary": "",
+        "limit_ok": true,
+        "query": "What is the pet called"
+      }
+    ]
+  },
+  "semantic": {
+    "status": "not_run",
+    "reason": "fastembed is not installed. The default install uses hashing, which matches tokens, not paraphrases."
+  }
+}

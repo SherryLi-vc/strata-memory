@@ -1,0 +1,242 @@
+FFFFFFFF.F                                                               [100%]
+=================================== FAILURES ===================================
+______________ test_supersede_rejects_ineligible_target[missing] _______________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x10616ca10>
+condition = 'missing'
+
+    @pytest.mark.parametrize("condition", ["missing", "archived", "ended", "tenant", "user", "type"])
+    def test_supersede_rejects_ineligible_target(store, condition):
+        old = insert(store)
+        target = old["id"]
+        kwargs = {}
+        if condition == "missing":
+            target = "not-present"
+        elif condition == "archived":
+            store.archive(target)
+        elif condition == "ended":
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET valid_to='2026-01-01T00:00:00Z' WHERE id=?", (target,))
+        elif condition == "tenant":
+            kwargs["tenant_id"] = "tenant-b"
+        elif condition == "user":
+            kwargs["user_id"] = "user-b"
+        else:
+            kwargs["memory_type"] = "user_preference"
+        before = store.get_by_id(old["id"])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:53: Failed
+______________ test_supersede_rejects_ineligible_target[archived] ______________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x10616ecf0>
+condition = 'archived'
+
+    @pytest.mark.parametrize("condition", ["missing", "archived", "ended", "tenant", "user", "type"])
+    def test_supersede_rejects_ineligible_target(store, condition):
+        old = insert(store)
+        target = old["id"]
+        kwargs = {}
+        if condition == "missing":
+            target = "not-present"
+        elif condition == "archived":
+            store.archive(target)
+        elif condition == "ended":
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET valid_to='2026-01-01T00:00:00Z' WHERE id=?", (target,))
+        elif condition == "tenant":
+            kwargs["tenant_id"] = "tenant-b"
+        elif condition == "user":
+            kwargs["user_id"] = "user-b"
+        else:
+            kwargs["memory_type"] = "user_preference"
+        before = store.get_by_id(old["id"])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:53: Failed
+_______________ test_supersede_rejects_ineligible_target[ended] ________________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x10616fda0>
+condition = 'ended'
+
+    @pytest.mark.parametrize("condition", ["missing", "archived", "ended", "tenant", "user", "type"])
+    def test_supersede_rejects_ineligible_target(store, condition):
+        old = insert(store)
+        target = old["id"]
+        kwargs = {}
+        if condition == "missing":
+            target = "not-present"
+        elif condition == "archived":
+            store.archive(target)
+        elif condition == "ended":
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET valid_to='2026-01-01T00:00:00Z' WHERE id=?", (target,))
+        elif condition == "tenant":
+            kwargs["tenant_id"] = "tenant-b"
+        elif condition == "user":
+            kwargs["user_id"] = "user-b"
+        else:
+            kwargs["memory_type"] = "user_preference"
+        before = store.get_by_id(old["id"])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:53: Failed
+_______________ test_supersede_rejects_ineligible_target[tenant] _______________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x1061ab3e0>
+condition = 'tenant'
+
+    @pytest.mark.parametrize("condition", ["missing", "archived", "ended", "tenant", "user", "type"])
+    def test_supersede_rejects_ineligible_target(store, condition):
+        old = insert(store)
+        target = old["id"]
+        kwargs = {}
+        if condition == "missing":
+            target = "not-present"
+        elif condition == "archived":
+            store.archive(target)
+        elif condition == "ended":
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET valid_to='2026-01-01T00:00:00Z' WHERE id=?", (target,))
+        elif condition == "tenant":
+            kwargs["tenant_id"] = "tenant-b"
+        elif condition == "user":
+            kwargs["user_id"] = "user-b"
+        else:
+            kwargs["memory_type"] = "user_preference"
+        before = store.get_by_id(old["id"])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:53: Failed
+________________ test_supersede_rejects_ineligible_target[user] ________________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x1061a9760>
+condition = 'user'
+
+    @pytest.mark.parametrize("condition", ["missing", "archived", "ended", "tenant", "user", "type"])
+    def test_supersede_rejects_ineligible_target(store, condition):
+        old = insert(store)
+        target = old["id"]
+        kwargs = {}
+        if condition == "missing":
+            target = "not-present"
+        elif condition == "archived":
+            store.archive(target)
+        elif condition == "ended":
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET valid_to='2026-01-01T00:00:00Z' WHERE id=?", (target,))
+        elif condition == "tenant":
+            kwargs["tenant_id"] = "tenant-b"
+        elif condition == "user":
+            kwargs["user_id"] = "user-b"
+        else:
+            kwargs["memory_type"] = "user_preference"
+        before = store.get_by_id(old["id"])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:53: Failed
+________________ test_supersede_rejects_ineligible_target[type] ________________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x1061aa8d0>
+condition = 'type'
+
+    @pytest.mark.parametrize("condition", ["missing", "archived", "ended", "tenant", "user", "type"])
+    def test_supersede_rejects_ineligible_target(store, condition):
+        old = insert(store)
+        target = old["id"]
+        kwargs = {}
+        if condition == "missing":
+            target = "not-present"
+        elif condition == "archived":
+            store.archive(target)
+        elif condition == "ended":
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET valid_to='2026-01-01T00:00:00Z' WHERE id=?", (target,))
+        elif condition == "tenant":
+            kwargs["tenant_id"] = "tenant-b"
+        elif condition == "user":
+            kwargs["user_id"] = "user-b"
+        else:
+            kwargs["memory_type"] = "user_preference"
+        before = store.get_by_id(old["id"])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:53: Failed
+___________________ test_scope_cannot_override_new_principal ___________________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x105810140>
+
+    def test_scope_cannot_override_new_principal(store):
+        old = insert(store)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_supersede_atomic.py:61: Failed
+__________ test_concurrent_replacements_have_one_winner_and_no_orphan __________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x10616fec0>
+
+    def test_concurrent_replacements_have_one_winner_and_no_orphan(store):
+        old = insert(store)
+        # Distinct stores use independent connections; both already hold the same target ID.
+        stores = [TruthStore(store.db_path), TruthStore(store.db_path)]
+        barrier = Barrier(2)
+    
+        def replace(index):
+            barrier.wait(timeout=5)
+            try:
+                return insert(stores[index], f"candidate replacement {index}", supersedes_id=old["id"])
+            except ValueError:
+                return None
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(replace, range(2)))
+        winners = [row for row in outcomes if row]
+>       assert len(winners) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'authority': 'agent', 'confidence': 0.9, 'content_hash': 'candidate replacement 0', 'context_tags': '[]', ...}, {'authority': 'agent', 'confidence': 0.9, 'content_hash': 'candidate replacement 1', 'context_tags': '[]', ...}])
+
+tests/test_supersede_atomic.py:84: AssertionError
+________________ test_pipeline_stale_near_duplicate_rolls_back _________________
+
+store = <strata_memory.storage.truth_store.TruthStore object at 0x1061aa120>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1061a9c40>
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-0/test_pipeline_stale_near_dupli0')
+
+    @pytest.mark.asyncio
+    async def test_pipeline_stale_near_duplicate_rolls_back(store, monkeypatch, tmp_path):
+        old = insert(store)
+        cfg = Config(palace_path=str(tmp_path))
+        # Reproduce a candidate selected before a competing transaction archived it.
+        stale_candidate = dict(old, jaccard=0.8)
+        store.archive(old["id"])
+        monkeypatch.setattr(store, "find_near_duplicates", lambda *args, **kwargs: [stale_candidate])
+>       with pytest.raises(ToolError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'strata_memory.governance.errors.ToolError'>
+
+tests/test_supersede_atomic.py:113: Failed
+=========================== short test summary info ============================
+FAILED tests/test_supersede_atomic.py::test_supersede_rejects_ineligible_target[missing]
+FAILED tests/test_supersede_atomic.py::test_supersede_rejects_ineligible_target[archived]
+FAILED tests/test_supersede_atomic.py::test_supersede_rejects_ineligible_target[ended]
+FAILED tests/test_supersede_atomic.py::test_supersede_rejects_ineligible_target[tenant]
+FAILED tests/test_supersede_atomic.py::test_supersede_rejects_ineligible_target[user]
+FAILED tests/test_supersede_atomic.py::test_supersede_rejects_ineligible_target[type]
+FAILED tests/test_supersede_atomic.py::test_scope_cannot_override_new_principal
+FAILED tests/test_supersede_atomic.py::test_concurrent_replacements_have_one_winner_and_no_orphan
+FAILED tests/test_supersede_atomic.py::test_pipeline_stale_near_duplicate_rolls_back
+9 failed, 1 passed in 0.24s

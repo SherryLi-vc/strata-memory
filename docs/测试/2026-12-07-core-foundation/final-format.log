@@ -1,0 +1,9 @@
+Would reformat: strata_memory/ops/projection.py
+Would reformat: strata_memory/pipeline/commit.py
+Would reformat: strata_memory/pipeline/recall.py
+Would reformat: strata_memory/server.py
+Would reformat: strata_memory/storage/truth_store.py
+Would reformat: tests/test_source_pointer_commit.py
+Would reformat: tests/test_source_pointer_export_projection.py
+Would reformat: tests/test_source_pointer_recall.py
+8 files would be reformatted, 75 files already formatted

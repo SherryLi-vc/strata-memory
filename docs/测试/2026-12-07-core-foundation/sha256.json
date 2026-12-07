@@ -1,0 +1,13 @@
+{
+  "atomic-full.log": "169b16aef4b2af08a148a430ee645abed01645e96af8ee4663bdb9fcfccc6502",
+  "atomic-red.log": "9891e858480f5c913e17fd32c3b47c548699ddfca5e60077d66eb69284a6f9fa",
+  "baseline-benchmark.log": "04735b8a8da74ff4aedd55948051aed15bc25f9f998ec850ed05d7fb07ac1274",
+  "baseline-format.log": "2d326f3e08215cdc8c7f7162b0fb092fc37ea31d2d5e94ede4fb4be16fbf0d5c",
+  "baseline-pytest.log": "1100c881ea95c772dbb86f8788105b854030c2814b5fb15bb662d8c1e00de0c0",
+  "benchmark.json": "10c6d362bb81ce72d97c956d5391d4a6a16dfe654a9f30f1bde9ebcd877e769a",
+  "checks.log": "066ae89b143fbb3061ad45e82408669c3e07fe547fb7d4037ca6ddc26f4496f4",
+  "final-format.log": "4b08968b97ff53a2cd66301a50e8f6b602efc5426cbab25f0e8ed5538152a500",
+  "final-pytest.log": "349eaacc2dac4fce6b951baace155b5b60684ac25b73e289ae9f5456e7779cf9",
+  "han-red.log": "77ab0d9db629b18d349cc16fef291cf7580a9ee44ea32e63468244d482e9f05c",
+  "mcp-smoke.log": "eb2b181c3479a2e7d10f1fd9a3548ffbdbdd1f9270bcbce5fe712af6e2113426"
+}

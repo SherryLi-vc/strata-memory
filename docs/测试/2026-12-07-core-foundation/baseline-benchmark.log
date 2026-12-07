@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev/scripts/recall_benchmark.py", line 139, in <module>
+    main()
+  File "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev/scripts/recall_benchmark.py", line 133, in main
+    report = asyncio.run(_run(Path(tmp) / "palace"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev/scripts/recall_benchmark.py", line 101, in _run
+    result = await commit_memory(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev/strata_memory/pipeline/commit.py", line 100, in commit_memory
+    pointer = validate_write_pointers(memory_type=verdict.memory_type, pointer=pointer)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev/strata_memory/governance/source_pointer.py", line 183, in validate_write_pointers
+    raise ToolError(
+strata_memory.governance.errors.ToolError: procedure_rule new writes require a complete document pointer.

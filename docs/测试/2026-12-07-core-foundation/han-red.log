@@ -1,0 +1,51 @@
+.FFF.                                                                    [100%]
+=================================== FAILURES ===================================
+________________________ test_han_tokens_and_boundaries ________________________
+
+    def test_han_tokens_and_boundaries():
+>       assert tokenize("中文") == ["中", "文", "中文"]
+E       AssertionError: assert [] == ['中', '文', '中文']
+E         
+E         Right contains 3 more items, first extra item: '中'
+E         Use -v to get more diff
+
+tests/test_multilingual_recall.py:17: AssertionError
+_____________ test_fts_keeps_whole_han_runs_and_quotes_safe_terms ______________
+
+    def test_fts_keeps_whole_han_runs_and_quotes_safe_terms():
+>       assert fts_or_query('深色主题 API " OR *') == '"深色主题" OR "api"'
+E       assert '"api"' == '"深色主题" OR "api"'
+E         
+E         - "深色主题" OR "api"
+E         + "api"
+
+tests/test_multilingual_recall.py:24: AssertionError
+____________ test_chinese_commit_recall_is_ranked_scoped_and_valid _____________
+
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-3/test_chines...e_backend='sqlite', require_session_scope=False), <strata_memory.storage.truth_store.TruthStore object at 0x107790f50>)
+
+    @pytest.mark.asyncio
+    async def test_chinese_commit_recall_is_ranked_scoped_and_valid(env):
+        cfg, store = env
+        claim = "用户喜欢深色主题并使用等宽字体。"
+        target = await commit(cfg, store, claim)
+        distractor = await commit(cfg, store, "用户喜欢浅色字体并使用白色背景。")
+        await commit(cfg, store, claim, tenant_id="tenant-b")
+        await commit(cfg, store, claim, user_id="user-b")
+        archived = await commit(cfg, store, "此用户在旧设备上喜欢深色主题。")
+        store.archive(archived)
+        expired = await commit(cfg, store, "此用户在临时设备上喜欢深色主题。")
+        with store._conn() as conn:
+            conn.execute("UPDATE memories SET expires_at='2000-01-01T00:00:00+00:00' WHERE id=?", (expired,))
+        for depth in ("shallow", "deep"):
+            result = await recall(cfg, store, "深色主题", context_depth=depth)
+>           assert result["hits"][0]["memory_id"] == target
+                   ^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+tests/test_multilingual_recall.py:66: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_multilingual_recall.py::test_han_tokens_and_boundaries - As...
+FAILED tests/test_multilingual_recall.py::test_fts_keeps_whole_han_runs_and_quotes_safe_terms
+FAILED tests/test_multilingual_recall.py::test_chinese_commit_recall_is_ranked_scoped_and_valid
+3 failed, 2 passed in 0.70s
