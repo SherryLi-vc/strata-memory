@@ -603,3 +603,62 @@ def test_partial_control_marker_blocks_all_legacy_entrypoints(tmp_path, marker):
     with pytest.raises(ValueError, match="Controlled registry"):
         with legacy._conn():
             pytest.fail("old live registry reached writable connection")
+
+
+def test_fork_rejects_inherited_service_before_acl_read_and_allows_fresh_child(deployed):
+    import select
+    import signal
+
+    service, _, deployment, scope, use, token, _ = deployed
+    opened = begin(deployed)
+    assert isinstance(opened, svc.ContextOpened)
+    read_fd, write_fd = os.pipe()
+    child = os.fork()
+    if child == 0:
+        os.close(read_fd)
+        try:
+            reads = []
+
+            def forbidden_read(**kwargs):
+                reads.append(True)
+                raise RuntimeError("inherited service reached ACL read")
+
+            service._read = forbidden_read
+            snap = service.snapshot(context=opened.context)
+            check = service.revalidate(context=opened.context, expected=opened.snapshot.versions, phase="read")
+            close = service.close_context(context=opened.context)
+            inherited_begin = begin(deployed)
+            fresh = svc.ControlService.for_experiment(deployment=deployment)
+            fresh_open = fresh.begin_context(credential_token=token, operation="get", requested_scope=scope, use=use)
+            fresh_check = fresh.revalidate(
+                context=fresh_open.context, expected=fresh_open.snapshot.versions, phase="read"
+            )
+            report = {
+                "pid": os.getpid(),
+                "reads": len(reads),
+                "reasons": [x.reason for x in (snap, check, close, inherited_begin)],
+                "fresh_status": fresh_check.status,
+            }
+        except BaseException as exc:
+            report = {"error": type(exc).__name__}
+        os.write(write_fd, json.dumps(report).encode())
+        os.close(write_fd)
+        os._exit(0)
+    os.close(write_fd)
+    try:
+        assert select.select([read_fd], [], [], 10)[0], "owned fork child timed out"
+        report = json.loads(os.read(read_fd, 4096))
+    finally:
+        os.close(read_fd)
+        done, _ = os.waitpid(child, os.WNOHANG)
+        if done == 0:
+            try:
+                os.kill(child, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            os.waitpid(child, 0)
+    assert report == {"pid": child, "reads": 0, "reasons": ["INVALID_HANDLE"] * 4, "fresh_status": "allowed"}
+    assert isinstance(service.snapshot(context=opened.context), c.ControlSnapshot)
+    assert (
+        service.revalidate(context=opened.context, expected=opened.snapshot.versions, phase="read").status == "allowed"
+    )

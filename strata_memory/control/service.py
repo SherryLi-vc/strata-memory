@@ -227,6 +227,7 @@ class ControlService:
                 if not authority or authority["authority_id"] != fixtures[0].authority_id:
                     raise _Failure("INSTANCE_MISMATCH")
             obj = object.__new__(cls)
+            obj._process_id = os.getpid()
             obj._store = store
             obj._fixtures = {f.binding_id: f for f in fixtures}
             obj._identities = identities
@@ -360,6 +361,10 @@ class ControlService:
         requested_scope: c.ScopeKey,
         use: c.UseRequest,
     ) -> BeginResult:
+        # Fork inherits Python object identity and thread IDs; process ownership
+        # must be checked before any parsing, ACL read, or new handle issuance.
+        if getattr(self, "_process_id", None) != os.getpid():
+            return c.ControlFailure("INVALID_HANDLE")
         try:
             if type(credential_token) is not str or not 1 <= len(credential_token) <= 256:
                 return c.ControlFailure("INVALID_INPUT")
@@ -424,6 +429,8 @@ class ControlService:
             return self._failure(exc)
 
     def _owned(self, context, *, closing=False):
+        if getattr(self, "_process_id", None) != os.getpid():
+            raise _Failure("INVALID_HANDLE")
         if type(context) is not ContextHandle or context not in self._requests:
             raise _Failure("INVALID_HANDLE")
         request = self._requests[context]
