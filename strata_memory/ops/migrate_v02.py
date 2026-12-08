@@ -24,7 +24,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import sqlite3
+from contextlib import closing
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -249,6 +252,47 @@ def _load_post(path: Path) -> tuple[dict, str]:
         return {}, text.strip()
 
 
+class _PreviewDatabaseError(Exception):
+    """A fixed public reason; never expose SQLite errors or stored content."""
+
+
+def _preview_hashes(db_path: Path) -> dict[tuple[str, str, str], str]:
+    """Read dedup keys from an offline database without creating SQLite sidecars.
+
+    immutable must never silently ignore a WAL. Writers must be stopped before
+    previewing; the checks detect observed changes, not arbitrary concurrent IO.
+    Resolve aliases first so the journal checks cover the database's real path.
+    """
+    try:
+        path = Path(db_path).expanduser().resolve()
+
+        def signature():
+            if any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal')):
+                raise _PreviewDatabaseError('DRY_RUN_REQUIRES_QUIESCENT_DB')
+            try:
+                st = path.stat()
+            except FileNotFoundError:
+                return None
+            return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+        before = signature()
+        if before is None:
+            return {}
+        hashes = {}
+        with closing(sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True)) as conn:
+            rows = conn.execute(
+                "SELECT id, tenant_id, user_id, content_hash FROM memories "
+                "WHERE status='active' AND valid_to IS NULL ORDER BY created_at DESC"
+            )
+            for ident, tenant, user, content_hash in rows:
+                hashes.setdefault((tenant, user, content_hash), ident)
+        if signature() != before:
+            raise _PreviewDatabaseError('DRY_RUN_REQUIRES_QUIESCENT_DB')
+        return hashes
+    except (OSError, sqlite3.Error) as exc:
+        raise _PreviewDatabaseError('DRY_RUN_DATABASE_UNREADABLE') from exc
+
+
 def migrate_palace(
     palace: Path | str,
     *,
@@ -290,13 +334,21 @@ def migrate_palace(
             config = load_config(str(palace))
         else:
             config = Config(palace_path=str(palace))
-            ensure_palace(palace)
+            if not dry_run:
+                ensure_palace(palace)
 
-    if store is None and not dry_run:
-        ensure_palace(palace)
-        store = TruthStore(truth_db_path(palace))
-    elif store is None and dry_run:
-        # ephemeral in-memory-ish: still open real path but we won't write if dry_run
+    preview_hashes = {}
+    if dry_run:
+        try:
+            preview_hashes = _preview_hashes(store.db_path if store is not None else truth_db_path(palace))
+        except _PreviewDatabaseError as exc:
+            report.errors = 1
+            report.items.append(MigratedItem(
+                source_path=str(palace), user_id="", tenant_id="", room="",
+                memory_type="", fact_claim="", content_hash="", status="error", reason=str(exc),
+            ))
+            return report
+    elif store is None:
         ensure_palace(palace)
         store = TruthStore(truth_db_path(palace))
 
@@ -462,7 +514,11 @@ def migrate_palace(
                     layer = "L2"
 
             # Dedup
-            existing = store.find_by_hash(tenant_id, user_id, chash) if store else None
+            if dry_run:
+                preview_id = preview_hashes.get((tenant_id or "", user_id, chash))
+                existing = {"id": preview_id} if preview_id is not None else None
+            else:
+                existing = store.find_by_hash(tenant_id, user_id, chash) if store else None
             if existing:
                 report.deduped += 1
                 if not dry_run and store:
@@ -610,7 +666,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--apply",
         action="store_true",
-        help="Actually write to SQLite. Default is dry-run preview.",
+        help="Actually write to SQLite. Default: offline preview; close database writers first.",
     )
     parser.add_argument("--tenant-id", default="", help="Force tenant_id on all rows")
     parser.add_argument("--user-id", default="", help="Only migrate this user_id")
@@ -695,7 +751,8 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if not args.apply:
         print(
-            "\n[dry-run] No writes performed. Re-run with --apply to import into SQLite.",
+            "\n[dry-run] Preview performs no migration writes; --report writes its specified path. "
+            "Re-run with --apply to import into SQLite.",
             flush=True,
         )
     return 1 if report.errors else 0
