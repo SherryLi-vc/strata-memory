@@ -8,6 +8,7 @@ drops the L0 layer from the candidate pool when false.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Optional
 
 from ..config import Config
@@ -23,7 +24,7 @@ from ..governance.source_pointer import (
     source_rev_short,
 )
 from ..pipeline.lexical import fts_or_query, lexical_scores, squash_lexical
-from ..pipeline.scoring_signals import multi_signal_score
+from ..pipeline.scoring_signals import _recall_rank_key, multi_signal_score
 from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
 
@@ -90,6 +91,14 @@ async def recall_context(
     current_turn_only: bool = False,
     verify_source: bool = True,
 ) -> dict[str, Any]:
+    # Deep responses expose these weights even if no candidate survives.
+    # Reject invalid configuration before retrieval/touch, rather than emitting NaN.
+    if not all(math.isfinite(w) for w in (config.fusion.lexical_weight, config.fusion.vector_weight)):
+        raise ToolError(
+            "NONFINITE_RANKING_CONFIG",
+            "Recall fusion weights must be finite.",
+            fix="Set finite lexical_weight and vector_weight values.",
+        )
     if not user_id or not str(user_id).strip():
         raise ToolError(
             "MISSING_USER_ID",
@@ -186,7 +195,11 @@ async def recall_context(
                             continue
                         vector_ids.append(mid)
                         distance = float(hit.get("distance") or 0.0)
-                        vector_sim[mid] = max(0.0, min(1.0, 1.0 - distance))
+                        # Preserve invalid numeric provenance until candidate exclusion;
+                        # min/max would otherwise turn NaN into a plausible similarity.
+                        vector_sim[mid] = (
+                            max(0.0, min(1.0, 1.0 - distance)) if math.isfinite(distance) else float("nan")
+                        )
                         if mid not in by_id:
                             row = store.get_by_id(mid)
                             if row:
@@ -231,12 +244,19 @@ async def recall_context(
         [(row["id"], f"{row.get('fact_claim') or ''} {row.get('summary') or ''}") for row in candidates],
     )
 
-    ranked: list[tuple[float, dict[str, Any]]] = []
+    ranked: list[tuple[tuple[float, float, str], dict[str, Any]]] = []
     for row in candidates:
         raw_lex = float(lexical.get(row["id"], 0.0))
+        if not math.isfinite(raw_lex):
+            filter_log.append({"id": row["id"], "reason": "nonfinite_score"})
+            continue
         lex_norm = squash_lexical(raw_lex)
         vsim = vector_sim.get(row["id"])
         relevance = _hybrid_relevance(lex_norm, vsim, config)
+        # Reject before the legacy scorer's clamp can conceal NaN/Infinity.
+        if not math.isfinite(relevance):
+            filter_log.append({"id": row["id"], "reason": "nonfinite_score"})
+            continue
         if relevance < _RELEVANCE_FLOOR:
             filter_log.append({"id": row["id"], "reason": "below_relevance"})
             continue
@@ -245,9 +265,16 @@ async def recall_context(
         if session_id and row.get("session_id") == session_id and not row.get("is_scratch"):
             final *= 1.15
             breakdown["session_boost"] = 1.15
+        if not math.isfinite(final):
+            filter_log.append({"id": row["id"], "reason": "nonfinite_score"})
+            continue
+        rank_key = _recall_rank_key(relevance, final, row["id"])
+        breakdown["ranking_policy"] = "relevance_first_v1"
+        breakdown["secondary_score"] = round(final, 4)
+        breakdown["relevance"] = round(relevance, 4)
         breakdown["lexical"] = round(raw_lex, 4)
         breakdown["why"] = _why_selected(breakdown, row)
-        breakdown["final"] = round(final, 4)
+        breakdown["final"] = round(relevance, 4)
         summary, summary_truncated = _card_summary(row, cbt, config)
         card = {
             "id": row["id"],
@@ -255,16 +282,16 @@ async def recall_context(
             "summary_truncated": summary_truncated,
             "memory_type": row["memory_type"],
             "layer": row["layer"],
-            "score": round(final, 4),
+            "score": round(relevance, 4),
             "score_breakdown": breakdown,
             "is_negative_schema": bool(row.get("is_negative_schema")),
             "entity": row.get("entity") or None,
             "supersedes_id": row.get("supersedes_id") or None,
         }
         card.update(_pointer_card_fields(row, verify_source=verify_source))
-        ranked.append((final, card))
+        ranked.append((rank_key, card))
 
-    ranked.sort(key=lambda item: (-item[0], item[1]["id"]))
+    ranked.sort(key=lambda item: item[0])
     for _score, card in ranked[limit:]:
         filter_log.append({"id": card["id"], "reason": "below_top_k"})
     selected = [card for _score, card in ranked[:limit]]
@@ -323,7 +350,7 @@ async def recall_context(
             "fts_hits": len(fts_ids),
             "lexical_weight": config.fusion.lexical_weight,
             "vector_weight": config.fusion.vector_weight,
-            "rerank": "lexical_bm25+multi_signal_v3",
+            "rerank": "relevance_first_v1",
         }
         if vector_skipped:
             payload["fusion"]["vector_skipped"] = vector_skipped
@@ -342,11 +369,11 @@ def _why_selected(breakdown: dict[str, Any], row: dict[str, Any]) -> str:
     if breakdown.get("relevance", 0) >= 0.5:
         parts.append("high relevance")
     if breakdown.get("recency", 0) >= 0.7:
-        parts.append("recent")
+        parts.append("recent (secondary tie-break)")
     if breakdown.get("importance", 0) >= 0.7:
-        parts.append("important")
+        parts.append("important (secondary tie-break)")
     if breakdown.get("usage_boost", 0) >= 0.3:
-        parts.append("frequently used")
+        parts.append("frequently accessed (secondary tie-break)")
     if row.get("layer") == "L0" and breakdown.get("relevance", 0) >= 0.5:
         parts.append("core layer")
     if not parts:

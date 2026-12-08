@@ -134,6 +134,10 @@ Default: does not clear document pointers.
 
 `limit` caps the merged list. L0 is ranked with the other tiers. `include_l0: false` omits L0.
 
+Ranking policy `relevance_first_v1` sorts unrounded relevance descending, then the old composite score (including session boost) for exact ties, then ID ascending. Both shallow and deep cards carry the policy in `score_breakdown`. `score`, `score_breakdown.relevance` and `score_breakdown.final` now display relevance rounded to four decimals; `secondary_score` displays the legacy composite. This changes the meaning of `score`; do not mix it with older composite scores or reconstruct tie order from rounded display values. Usage and recency only break relevance ties. Returned cards and detail access still touch usage/last-access time.
+
+Nonfinite fusion weights raise `NONFINITE_RANKING_CONFIG` before retrieval/touch. A candidate with nonfinite lexical, relevance or secondary score is excluded with `nonfinite_score`; it is not assigned zero. Finite fusion weights are not renormalized and can yield relevance above 1. The local MCP JSON serializer and project service preserve the breakdown. Under approved R2-REMOTE-01, the separate remote `strata_recall` facade exposes only `ranking_policy` and `secondary_score` in its closed breakdown projection; see [remote output contract](remote-memory-service.md). It rejects unknown or invalid score metadata and counts the projection within its existing 6000-character card budget.
+
 Response shape:
 
 ```json
@@ -146,6 +150,12 @@ Response shape:
       "memory_type": "user_preference",
       "layer": "L0",
       "score": 0.62,
+      "score_breakdown": {
+        "ranking_policy": "relevance_first_v1",
+        "relevance": 0.62,
+        "final": 0.62,
+        "secondary_score": 0.31
+      },
       "summary_truncated": false,
       "source_path": "docs/design/decision.md",
       "source_rev_short": "aaaaaaa",

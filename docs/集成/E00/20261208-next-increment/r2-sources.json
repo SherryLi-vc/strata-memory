@@ -1,0 +1,29 @@
+{
+  "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+  "imports": [
+    {
+      "source_sha": "91d5b798c15345fff04ff39f781f5e1ed6dc59f5",
+      "files": {
+        "docs/architecture.md": "5d2460c78e2a5ec7b415e9a3e55e2667ea8a58e4ef0759f2e3456b205192618e",
+        "docs/tools.md": "d6e88921087f00e847d0551760f8c3b734255b1a505c46afc80a894cbe021c62",
+        "strata_memory/pipeline/recall.py": "1367924d6f652edcffb8fb9943961d58b71384f47d2df1bde97418851385d924",
+        "strata_memory/pipeline/scoring_signals.py": "f400a977bae6c72c785eed8d855a8f4f45c7f08c7171eb1593e9299a855e5183",
+        "tests/test_recall_ranking_r2.py": "e373ad983c8a9911d952b6164b9557239fa3303cdb676d94caeeb27e84e8e3f6"
+      }
+    },
+    {
+      "source_sha": "93402cc2191152f6bdbee72ad88a25b2fd9a8f2d",
+      "files": {
+        "docs/remote-memory-service.md": "5447e82b95474e7e4b9c428d935ff4acab58134b8946796866325037baafe877",
+        "docs/tools.md": "4ef5ce9243ffb634eab3003f713c85e0a89a6a2d02754951125a6d37b498270d",
+        "strata_memory/remote/facade.py": "eed05591affc1de7d8e3c021634ce87f85c4b91acda5d4492386235b7edc7736",
+        "tests/test_remote_facade.py": "13b7529e6ac4d167eb32aa8d977225f0224a6ebd40bd81d61b091b20c9806eb9"
+      }
+    }
+  ],
+  "local_review_sha": "98e5ab737b482c6905cc49f78f13aa1425b63b04",
+  "remote_review_sha": "8f578171d7961710c7f34e9914a670199414c841",
+  "source_parent_equal_before_each_import": true,
+  "S2B1_implementation_included": false,
+  "promotion": false
+}

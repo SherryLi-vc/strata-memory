@@ -69,7 +69,7 @@ The write path does not access remote repositories by default and does not fail 
 recall_context
   → candidates: L0 (unless include_l0=false) + this session's scratch + other layers
   → lexical BM25 over that pool, optionally blended with vector similarity
-  → multi-signal score, then limit, then token budget
+  → raw relevance descending, legacy multi-signal tie-break, stable ID, then limit and token budget
   → return cards: id, summary, score, layer, type, plus pointer display (source_path, source_rev_short, pointer_missing; pointer_warning when decidable)
 
 expand_memory_detail(id)
@@ -95,7 +95,9 @@ score(d) = Σ 1 / (k + rank_i(d) + 1)   for each ranked list i
 k = 60 (standard)
 ```
 
-FTS5 `OR` queries still propose candidates. The score that orders cards is Okapi BM25 over the candidate pool (lexical), blended with vector similarity when an embedding is available, then the multi-signal factors (recency, importance, freshness). A missing vector branch leaves lexical ranking in place.
+FTS5 `OR` queries still propose candidates. Under `relevance_first_v1`, cards sort by unrounded query relevance descending (squashed Okapi BM25 blended with vector similarity when available), then the legacy multi-signal product descending only for exact relevance ties, then stable ID ascending. The legacy product includes recency, importance, usage, freshness and the existing session boost. A missing vector branch leaves lexical ranking in place. The relevance floor, filters, limits, token budget and returned-card touch behavior remain unchanged.
+
+Card `score` and `score_breakdown.final` now mean relevance rounded to four decimals; `secondary_score` retains the old composite value. Each shallow/deep breakdown carries `ranking_policy=relevance_first_v1`; deep `fusion.rerank` matches. Display rounding does not define ties. Finite non-normalized fusion weights are not renormalized, so relevance need not lie in [0,1]. Nonfinite lexical/relevance/secondary scores exclude that candidate with `nonfinite_score` before sorting or touch. This is an approved score compatibility change: clients must not compare old composite scores with new relevance scores. See [R2 design](设计/E10/ranking-r2/design.md), approved by E11 `c5d26103ea15f74e6239e1e0eb7a90095a534442`.
 
 ## CBT & cooling
 

@@ -12,6 +12,13 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 
+def _recall_rank_key(relevance: float, secondary_score: float, memory_id: str) -> tuple[float, float, str]:
+    """Strict raw relevance first; legacy signals only break exact ties."""
+    if not math.isfinite(relevance) or not math.isfinite(secondary_score):
+        raise ValueError("Recall ranking requires finite scores")
+    return -relevance, -secondary_score, memory_id
+
+
 def _parse_dt(value: Optional[str]) -> Optional[datetime]:
     if not value:
         return None

@@ -68,12 +68,24 @@ class MemoryFacade:
                 raw = await self.service.recall(token, {k: v for k, v in arguments.items() if k != "include_history"})
                 cards = []
                 for hit in raw["hits"]:
+                    breakdown = hit.get("score_breakdown")
+                    if not isinstance(breakdown, dict) or breakdown.get("ranking_policy") != "relevance_first_v1":
+                        return failure("TEMPORARY_UNAVAILABLE", request_id)
+                    # Validate provenance; never label an old/unknown score with the new policy.
+                    secondary = breakdown.get("secondary_score")
+                    score = hit.get("score")
+                    if not all(type(value) in (int, float) and math.isfinite(value) for value in (score, secondary)):
+                        return failure("TEMPORARY_UNAVAILABLE", request_id)
                     card = {
                         "memory_id": hit["id"],
                         "summary": hit["summary"],
                         "memory_type": hit["memory_type"],
                         "validity": "current",
-                        "score": hit["score"],
+                        "score": score,
+                        "score_breakdown": {
+                            "ranking_policy": breakdown["ranking_policy"],
+                            "secondary_score": secondary,
+                        },
                         "source_trust": "caller_asserted" if hit.get("source_repo") else "unknown",
                     }
                     if len(json.dumps([*cards, card], ensure_ascii=False)) > 6000:
