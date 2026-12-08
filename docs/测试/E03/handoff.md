@@ -1,0 +1,21 @@
+# E03 工程师交回（设计包）
+
+- task_id / batch_id / kind：E03 / 20261208-01-design / design
+- 仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`；分支：engineer/e03。
+- 任务书版本：fec6c49e8c5622aab75c1220130600be36c62018。
+- 集成协议版本：10d79789581a734ec4b5e55292afac7e968d4ef1。
+- base_sha：125ea91c624671170fc87e308d307ae5e78c56a2；最终 head_sha 见仓外 READY.json。
+- 设计：docs/设计/E03/install-compatibility.md；独立审核：docs/设计/E03/design-review.md；均在 3ca2bb56b57b0659d0023c08d73c101ca87e9a0c。
+- 审核人：用户授权独立子代理 /root/e11_design_review；结论设计通过，不代表实现验收。
+- 提交顺序：3ca2bb56b57b0659d0023c08d73c101ca87e9a0c（设计及审查）；交回文档提交见 READY。
+- 公共契约：只依赖代码基线，无新契约依赖。
+- 覆盖：SM-004/007、PC-10 U01/U14/U16 的安装兼容；不覆盖完整 UAT/Gate B、真实语义模型/宿主。
+- 变更：两份设计审核文档及本报告。公共修改建议：暂无。
+- 验收矩阵：I01–I10 见设计；当前产品验证全部 not_tested，I06 缺真实权重及 native 出站证据为 blocked。
+- 已做核验：派工 HANDOFF.json 全文件及 E00-READY.json 全文件 SHA256 匹配；独立 clone 无 alternates；制度版本匹配。尚无产品测试日志或实现 SHA。
+- 环境预检：macOS 15.7.3 arm64；本机 Python 3.11.11、3.12.8；其他 >=3.11 版本 not_tested。首次测试依赖安装在沙箱 DNS 失败，原日志位于仓外 ../test-environment-install.log，不作为干净安装验收；正在准备独立环境。
+- 无真实 HTTP/Gateway/模型测试；无 mock 结果替代验收。
+- 风险/回滚：仅新增设计文档，撤销文档提交即可；不触真实数据、不下载模型、不调用付费服务。
+- E00 决定：登记设计审核与后续安装矩阵；最终集成及 E01 复核另行进行。
+- 单项进度：已验收 0/10（0%）；设计通过，实施待交付，未集成。
+- 总体路线 31.8%、PC-M1 83.3%（Gate B 未通过）、MM 12.5%，本批不改变计分。
