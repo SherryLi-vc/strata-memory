@@ -1,6 +1,8 @@
 """Exercise the installed distribution from outside the repository, without network."""
 import argparse
 import asyncio
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import hashlib
 import importlib.metadata as metadata
 import importlib.util
@@ -58,9 +60,33 @@ def dry_run_cli(executable, env, palace):
     drawer.parent.mkdir(parents=True)
     drawer.write_text('---\ncategory: fact\n---\nSynthetic violet endpoint uses port 9019.\n')
     before = tree_snapshot(palace)
-    cp = subprocess.run([sys.executable, '-c', WRAPPER, str(executable), '--palace', str(palace)],
-                        env=env, capture_output=True, text=True, timeout=30)
+    argv = [sys.executable, '-c', WRAPPER, str(executable), '--palace', str(palace)]
+    started = datetime.now(timezone.utc)
+    cp = None
+    try:
+        cp = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=30)
+        code, stdout, stderr = cp.returncode, cp.stdout, cp.stderr
+    except subprocess.TimeoutExpired as exc:
+        code = 124
+        stdout = exc.stdout or ''
+        stderr = exc.stderr or ''
+        stdout = stdout.decode(errors='replace') if isinstance(stdout, bytes) else stdout
+        stderr = stderr.decode(errors='replace') if isinstance(stderr, bytes) else stderr
+    except OSError as exc:
+        code, stdout, stderr = 127, '', type(exc).__name__
     after = tree_snapshot(palace)
+    ended = datetime.now(timezone.utc)
+    # Save child evidence before assertions: a contract violation must not erase
+    # the exact successful child output that revealed it. This file is outside palace.
+    evidence = {'argv':argv, 'exit_code':code, 'stdout':stdout, 'stderr':stderr,
+                'before':before, 'after':after,
+                'started_at_utc':started.isoformat(), 'finished_at_utc':ended.isoformat(),
+                'started_at_shanghai':started.astimezone(ZoneInfo('Asia/Shanghai')).isoformat(),
+                'finished_at_shanghai':ended.astimezone(ZoneInfo('Asia/Shanghai')).isoformat()}
+    (palace.parent/'dry-run-command.json').write_text(json.dumps(evidence,indent=2)+'\n')
+    assert code == 0, stderr + stdout
+    assert cp is not None
+
     assert cp.returncode == 0, cp.stderr + cp.stdout
     data, _ = json.JSONDecoder().raw_decode(cp.stdout.lstrip())
     assert data['dry_run'] is True and data['imported'] == 1 and data['errors'] == 0, cp.stdout

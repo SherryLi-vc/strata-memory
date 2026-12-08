@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -54,9 +55,31 @@ def source_snapshot(root=ROOT):
             continue
         meta, name = entry.split(b'\t', 1)
         mode = meta.split()[0].decode()
-        path = root / os.fsdecode(name)
-        data = os.fsencode(os.readlink(path)) if mode == '120000' else path.read_bytes()
-        files[os.fsdecode(name)] = {'mode': mode, 'sha256': hashlib.sha256(data).hexdigest()}
+        relative = Path(os.fsdecode(name))
+        path = root / relative
+        entry = {'mode': mode}
+        try:
+            # Inspect the current filesystem, not just the recorded index mode.
+            # Never follow a replaced parent directory into an unrelated tree.
+            linked_parent = next((parent for parent in reversed(relative.parents)
+                                  if parent != Path('.') and stat.S_ISLNK((root/parent).lstat().st_mode)), None)
+            if linked_parent is not None:
+                entry.update(kind='ancestor-symlink', parent=str(linked_parent),
+                             target=os.readlink(root/linked_parent))
+            else:
+                actual_mode = path.lstat().st_mode
+                if stat.S_ISLNK(actual_mode):
+                    data = os.fsencode(os.readlink(path))
+                    entry.update(kind='symlink', sha256=hashlib.sha256(data).hexdigest())
+                elif stat.S_ISREG(actual_mode):
+                    entry.update(kind='file', sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                else:
+                    entry.update(kind='non-file', actual_mode=actual_mode)
+        except FileNotFoundError:
+            entry['kind'] = 'missing'
+        except OSError as exc:
+            entry.update(kind='unreadable', error=type(exc).__name__)
+        files[os.fsdecode(name)] = entry
     return {'sha': git('rev-parse', 'HEAD').decode().strip(),
             'tree': git('rev-parse', 'HEAD^{tree}').decode().strip(),
             'dirty': bool(git('status', '--porcelain')),

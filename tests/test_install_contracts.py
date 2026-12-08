@@ -276,3 +276,74 @@ def test_source_fingerprint_detects_edits_without_following_directory_symlink(tm
     assert first['content_sha256'] != second['content_sha256']
     assert first['dirty'] is False and second['dirty'] is True
     assert first['files']['link']['mode'] == '120000'
+
+
+@pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
+def test_source_fingerprint_records_missing_and_replaced_links(tmp_path, change):
+    from accept_install.run import source_snapshot
+    def git(*args):
+        subprocess.run(['git',*args],cwd=tmp_path,check=True,capture_output=True)
+    git('init')
+    folder = tmp_path/'folder'
+    folder.mkdir()
+    tracked = folder/'tracked.txt'
+    tracked.write_text('synthetic original')
+    git('add','folder/tracked.txt')
+    git('-c','user.name=E03','-c','user.email=e03@example.invalid','commit','-m','synthetic')
+    before = source_snapshot(tmp_path)
+    tracked.unlink()
+    if change == 'symlink':
+        tracked.symlink_to('nonexistent-target')
+    elif change == 'ancestor-symlink':
+        folder.rmdir()
+        folder.symlink_to('nonexistent-directory')
+    after = source_snapshot(tmp_path)
+    assert before['content_sha256'] != after['content_sha256']
+    assert after['dirty'] is True
+    assert after['files']['folder/tracked.txt']['kind'] == {
+        'missing':'missing','symlink':'symlink','ancestor-symlink':'ancestor-symlink'}[change]
+
+
+def test_dry_run_failure_preserves_child_streams_and_snapshots(tmp_path):
+    from accept_install.run import guarded_env
+    from accept_install.probe import dry_run_cli
+    executable = tmp_path/'synthetic-migrate.py'
+    executable.write_text('''import sys,json
+from pathlib import Path
+palace=Path(sys.argv[sys.argv.index('--palace')+1])
+(palace/'unexpected').write_text('synthetic side effect')
+print(json.dumps(dict(dry_run=True,imported=1,errors=0)))
+print('[dry-run] synthetic output after JSON')
+print('synthetic stderr evidence',file=sys.stderr)
+''')
+    with pytest.raises(AssertionError, match='E03_DRY_RUN_MUTATED'):
+        dry_run_cli(executable,guarded_env(tmp_path,tmp_path/'events.jsonl'),tmp_path/'legacy')
+    evidence = json.loads((tmp_path/'dry-run-command.json').read_text())
+    assert evidence['exit_code'] == 0
+    assert 'synthetic output after JSON' in evidence['stdout']
+    assert 'synthetic stderr evidence' in evidence['stderr']
+    assert 'unexpected' not in evidence['before'] and 'unexpected' in evidence['after']
+    assert evidence['started_at_utc'] <= evidence['finished_at_utc']
+
+
+def test_runner_preserves_report_when_a_tracked_file_disappears(tmp_path):
+    import shutil
+    root = tmp_path/'source'
+    scripts = root/'scripts/accept_install'
+    scripts.mkdir(parents=True)
+    shutil.copy2(ROOT/'scripts/accept_install/run.py', scripts/'run.py')
+    tracked = root/'tracked.txt'
+    tracked.write_text('synthetic')
+    for args in [('init',),('add','.'),('-c','user.name=E03','-c','user.email=e03@example.invalid','commit','-m','synthetic')]:
+        subprocess.run(['git',*args],cwd=root,check=True,capture_output=True)
+    breaker = tmp_path/'synthetic-python'
+    breaker.write_text('#!/usr/bin/env python3\nfrom pathlib import Path\n'
+                       f'Path({str(tracked)!r}).unlink()\nraise SystemExit(1)\n')
+    breaker.chmod(0o700)
+    cp = subprocess.run([sys.executable,str(scripts/'run.py'),'--python',str(breaker),
+                         '--output',str(tmp_path/'run')],cwd=root,capture_output=True,text=True)
+    assert cp.returncode == 1
+    report = json.loads((tmp_path/'run/report.json').read_text())
+    assert report['checks']['source-unchanged'] == 'fail'
+    assert report['source_after']['files']['tracked.txt']['kind'] == 'missing'
+    assert report['commands'][0]['exit_code'] == 1
