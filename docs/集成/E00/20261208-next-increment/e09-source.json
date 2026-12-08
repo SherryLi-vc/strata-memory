@@ -1,0 +1,13 @@
+{
+  "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
+  "source_sha": "5b4dbd14fc9efdd49d361f77b372752816241e48",
+  "review_sha": "f45691d025b75ff925a89f04cbd2b6dab9c408dd",
+  "files": {
+    "strata_memory/algorithms/temporal.py": "8a47873279d05867a417fbb0e020612d442930813b3b114fe7e9f16ffa4a7eb5",
+    "strata_memory/algorithms/graph.py": "36f21f207b78f83a416197abeb8f857ce9343095abaa19f5d237b836a36a76cd",
+    "tests/test_temporal_graph.py": "71dbb46944b3afc062fa58ebb086ef29ba483b0453209631089ac4388e0a746a"
+  },
+  "interval_function_ast_unchanged": true,
+  "validation": "source fingerprints only; await S2-A grouped validation",
+  "production": false
+}
