@@ -1,0 +1,18 @@
+{
+  "source_sha": "adbf741640712e4f2149d7aa17cefc4ef2bde9c7",
+  "argv": [
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E06/strata-memory-dev/.venv-e06/bin/python",
+    "-m",
+    "pip",
+    "install",
+    "--no-index",
+    "--no-deps",
+    "--target",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-02/installed",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-02/wheel/strata_memory_mcp-2.2.1-py3-none-any.whl"
+  ],
+  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-02",
+  "started_at": "2026-12-08T13:44:43.322122+00:00",
+  "ended_at": "2026-12-08T13:44:43.669468+00:00",
+  "exit_code": 0
+}

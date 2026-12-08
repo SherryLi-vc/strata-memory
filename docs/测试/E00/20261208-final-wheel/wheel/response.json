@@ -1,0 +1,5 @@
+{"model":"typesafe/jev-1.14","provider":"TypeSafe","answers":{
+"m_score":{"type":"score","score":1.7,"probabilities":{"2":0.8,"1":0.1,"0":0.1}},
+"a_choice":{"type":"choice","choice":"z_last","probabilities":{"a_first":0.2,"z_last":0.8}},
+"z_check":{"type":"noul","noul":0.9}},
+"usage":{"input_tokens":100,"output_tokens":0,"cost":0.10}}
