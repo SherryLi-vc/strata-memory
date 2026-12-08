@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_project_reads_never_probe_caller_source_repository ____________
+
+[fixture credential context omitted]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1021bc3b0>
+
+    @pytest.mark.asyncio
+    async def test_project_reads_never_probe_caller_source_repository(env, monkeypatch):
+        import strata_memory.pipeline.recall as recall_module
+        service, _, tokens, _ = env
+        calls = []
+        def probe(**kwargs):
+            calls.append(kwargs)
+            return None
+        monkeypatch.setattr(recall_module, 'detect_pointer_staleness', probe)
+        pointer = dict(source_repo='/synthetic/private/repository', source_path='docs/private.md', source_rev='a'*40)
+        result = await service.remember(tokens['a'], payload(**pointer))
+        recalled = await service.recall(tokens['a'], {'query':'amber'})
+        expanded = service.get(tokens['a'], {'memory_id':result['memory_id']})
+>       assert calls == []
+E       AssertionError: assert [{'source_pat...aaaaaaaaaaa'}] == []
+E         
+E         Left contains 2 more items, first extra item: {'source_path': 'docs/private.md', 'source_repo': '/synthetic/private/repository', 'source_rev': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}
+E         Use -v to get more diff
+
+tests/test_project_memory.py:245: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_project_memory.py::test_project_reads_never_probe_caller_source_repository
+1 failed in 0.15s

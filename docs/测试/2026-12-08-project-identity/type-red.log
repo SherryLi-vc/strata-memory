@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_deduplicated_result_reports_actual_stored_type ______________
+
+[fixture credential context omitted]
+
+    @pytest.mark.asyncio
+    async def test_deduplicated_result_reports_actual_stored_type(env):
+        service, _, tokens, _ = env
+        original = await service.remember(tokens['a'], payload())
+        request = payload('same-text-other-type', memory_type='user_preference')
+        result = await service.remember(tokens['a'], request)
+        assert result['memory_id'] == original['memory_id']
+        assert result['deduplicated']
+>       assert result['memory_type'] == service.get(tokens['a'], {'memory_id':original['memory_id']})['memory_type']
+E       AssertionError: assert 'user_preference' == 'factual_truth'
+E         
+E         - factual_truth
+E         + user_preference
+
+tests/test_project_memory.py:258: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_project_memory.py::test_deduplicated_result_reports_actual_stored_type
+1 failed in 0.16s

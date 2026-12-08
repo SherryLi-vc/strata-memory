@@ -1,0 +1,46 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_source_metadata_secrets_are_rejected_without_echo_or_storage[source_repo-https://user:syntheticPassword123@example.test/repo] _
+
+[fixture credential context omitted]
+field = 'source_repo'
+value = 'https://user:syntheticPassword123@example.test/repo'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize('field,value', [('source_repo','https://user:syntheticPassword123@example.test/repo'),
+                                            ('source_rev','sk-'+'abcdef1234567890'*3)])
+    async def test_source_metadata_secrets_are_rejected_without_echo_or_storage(env, field, value):
+        service, _, tokens, _ = env
+        pointer = dict(source_repo='https://example.com/repo', source_path='docs/design.md', source_rev='a'*40)
+        pointer[field] = value
+>       with pytest.raises(ToolError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'strata_memory.governance.errors.ToolError'>
+
+tests/test_project_memory.py:272: Failed
+_ test_source_metadata_secrets_are_rejected_without_echo_or_storage[source_rev-sk-abcdef1234567890abcdef1234567890abcdef1234567890] _
+
+[fixture credential context omitted]
+field = 'source_rev'
+value = 'sk-abcdef1234567890abcdef1234567890abcdef1234567890'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize('field,value', [('source_repo','https://user:syntheticPassword123@example.test/repo'),
+                                            ('source_rev','sk-'+'abcdef1234567890'*3)])
+    async def test_source_metadata_secrets_are_rejected_without_echo_or_storage(env, field, value):
+        service, _, tokens, _ = env
+        pointer = dict(source_repo='https://example.com/repo', source_path='docs/design.md', source_rev='a'*40)
+        pointer[field] = value
+        with pytest.raises(ToolError) as exc:
+            await service.remember(tokens['a'], payload(**pointer))
+>       assert exc.value.code == 'SECRET_DETECTED'
+E       AssertionError: assert 'INVALID_SOURCE_REV' == 'SECRET_DETECTED'
+E         
+E         - SECRET_DETECTED
+E         + INVALID_SOURCE_REV
+
+tests/test_project_memory.py:274: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_project_memory.py::test_source_metadata_secrets_are_rejected_without_echo_or_storage[source_repo-https://user:syntheticPassword123@example.test/repo]
+FAILED tests/test_project_memory.py::test_source_metadata_secrets_are_rejected_without_echo_or_storage[source_rev-sk-abcdef1234567890abcdef1234567890abcdef1234567890]
+2 failed in 0.17s

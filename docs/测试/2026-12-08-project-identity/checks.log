@@ -1,0 +1,6 @@
+Execution output excerpts:
+Ruff check .: All checks passed!
+Ruff format selected new module/test files: 7 files already formatted
+Implementation git diff --cached --check: exit 0
+MCP initialize/list_tools passed; tools=13; isolated temporary palace.
+Access tests: 9 passed in 0.14s after correcting the empty-token test assertion.

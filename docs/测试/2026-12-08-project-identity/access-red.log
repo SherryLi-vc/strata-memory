@@ -1,0 +1,188 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_________ test_credentials_are_hashed_and_permissions_are_intersected __________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_credentials_are_hashed_an0')
+
+    def test_credentials_are_hashed_and_permissions_are_intersected(tmp_path):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_credentials_are_hashed_an0')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+_________________ [opaque test token omitted] __________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_rotation_revocation_expir0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1053b9250>
+
+    def [opaque test token omitted](tmp_path, monkeypatch):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_rotation_revocation_expir0')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+____________________ test_invalid_credentials_are_uniform[] ____________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u0')
+[fixture credential context omitted]
+
+    @pytest.mark.parametrize('token', ['', 'unknown', None, 42])
+    def test_invalid_credentials_are_uniform(tmp_path, token):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u0')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+________________ test_invalid_credentials_are_uniform[unknown] _________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u1')
+[fixture credential context omitted]
+
+    @pytest.mark.parametrize('token', ['', 'unknown', None, 42])
+    def test_invalid_credentials_are_uniform(tmp_path, token):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u1')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+__________________ test_invalid_credentials_are_uniform[None] __________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u2')
+[fixture credential context omitted]
+
+    @pytest.mark.parametrize('token', ['', 'unknown', None, 42])
+    def test_invalid_credentials_are_uniform(tmp_path, token):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u2')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+___________________ test_invalid_credentials_are_uniform[42] ___________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u3')
+[fixture credential context omitted]
+
+    @pytest.mark.parametrize('token', ['', 'unknown', None, 42])
+    def test_invalid_credentials_are_uniform(tmp_path, token):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_invalid_credentials_are_u3')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+__________ test_binding_is_immutable_and_cannot_share_or_adopt_palace __________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_binding_is_immutable_and_0')
+
+    def test_binding_is_immutable_and_cannot_share_or_adopt_palace(tmp_path):
+        from strata_memory.storage.truth_store import TruthStore
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_binding_is_immutable_and_0')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+________ test_project_claim_can_be_retried_after_control_write_failure _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_project_claim_can_be_retr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10541d2b0>
+
+    def test_project_claim_can_be_retried_after_control_write_failure(tmp_path, monkeypatch):
+        from strata_memory.storage import project_state
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_project_claim_can_be_retr0')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+__________ test_expired_binding_and_invalid_admin_policy_are_rejected __________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_expired_binding_and_inval0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10541da30>
+
+    def test_expired_binding_and_invalid_admin_policy_are_rejected(tmp_path, monkeypatch):
+>       access = registry(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_project_access.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-26/test_expired_binding_and_inval0')
+
+    def registry(tmp_path):
+>       from strata_memory.governance.project_access import ProjectAccessRegistry
+E       ModuleNotFoundError: No module named 'strata_memory.governance.project_access'
+
+tests/test_project_access.py:11: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_project_access.py::test_credentials_are_hashed_and_permissions_are_intersected
+FAILED tests/test_project_access.py::[opaque test token omitted]
+FAILED tests/test_project_access.py::test_invalid_credentials_are_uniform[]
+FAILED tests/test_project_access.py::test_invalid_credentials_are_uniform[unknown]
+FAILED tests/test_project_access.py::test_invalid_credentials_are_uniform[None]
+FAILED tests/test_project_access.py::test_invalid_credentials_are_uniform[42]
+FAILED tests/test_project_access.py::test_binding_is_immutable_and_cannot_share_or_adopt_palace
+FAILED tests/test_project_access.py::test_project_claim_can_be_retried_after_control_write_failure
+FAILED tests/test_project_access.py::test_expired_binding_and_invalid_admin_policy_are_rejected
+9 failed in 0.10s

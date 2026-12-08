@@ -1,0 +1,155 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+________________ test_schema3_migrates_preserving_rows_and_fts _________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_schema3_migrates_preservi0')
+
+    def test_schema3_migrates_preserving_rows_and_fts(tmp_path):
+        path = tmp_path / 'old.db'
+        legacy_db(path)
+        for _ in range(2):
+            store = TruthStore(path)
+            assert store.get_by_id('old')['fact_claim'] == 'Original amber fact'
+            assert store.fts_search('amber', user_id='u')[0]['id'] == 'old'
+            with store._conn() as conn:
+>               assert conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == '4'
+E               AssertionError: assert '3' == '4'
+E                 
+E                 - 4
+E                 + 3
+
+tests/test_project_transactions.py:33: AssertionError
+_____________________ test_future_schema_is_not_downgraded _____________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_future_schema_is_not_down0')
+
+    def test_future_schema_is_not_downgraded(tmp_path):
+        path = tmp_path / 'future.db'
+        legacy_db(path, version=999)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_project_transactions.py:41: Failed
+____________________ test_migration_failure_rolls_back_ddl _____________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_migration_failure_rolls_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b82ff0>
+
+    def test_migration_failure_rolls_back_ddl(tmp_path, monkeypatch):
+        path = tmp_path / 'old.db'
+        legacy_db(path)
+        def fail(self, conn):
+            conn.execute('CREATE TABLE migration_probe(value TEXT)')
+            raise RuntimeError('injected migration failure')
+        monkeypatch.setattr(TruthStore, '_migrate_schema', fail)
+        with pytest.raises(RuntimeError):
+            TruthStore(path)
+        with sqlite3.connect(path) as conn:
+>           assert not conn.execute("SELECT name FROM sqlite_master WHERE name='migration_probe'").fetchone()
+E           assert not ('migration_probe',)
+E            +  where ('migration_probe',) = <built-in method fetchone of sqlite3.Cursor object at 0x107b38740>()
+E            +    where <built-in method fetchone of sqlite3.Cursor object at 0x107b38740> = <sqlite3.Cursor object at 0x107b38740>.fetchone
+E            +      where <sqlite3.Cursor object at 0x107b38740> = <built-in method execute of sqlite3.Connection object at 0x107aaed40>("SELECT name FROM sqlite_master WHERE name='migration_probe'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x107aaed40> = <sqlite3.Connection object at 0x107aaed40>.execute
+
+tests/test_project_transactions.py:57: AssertionError
+_____________ test_outer_transaction_rolls_back_rows_fts_and_audit _____________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_outer_transaction_rolls_b0')
+
+    def test_outer_transaction_rolls_back_rows_fts_and_audit(tmp_path):
+        store = TruthStore(tmp_path / 'truth.db')
+        with pytest.raises(RuntimeError):
+>           with store.transaction():
+                 ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'TruthStore' object has no attribute 'transaction'
+
+tests/test_project_transactions.py:64: AttributeError
+__________ test_every_delete_marks_tombstone_and_all_ledger_keys[ids] __________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_every_delete_marks_tombst0')
+method = 'ids'
+
+    @pytest.mark.parametrize('method', ['ids', 'filter', 'sql'])
+    def test_every_delete_marks_tombstone_and_all_ledger_keys(tmp_path, method):
+        store = TruthStore(tmp_path / 'truth.db')
+        row = insert(store)
+        with store._conn() as conn:
+            for key in ('first', 'second'):
+>               conn.execute("""INSERT INTO idempotency_ledger
+                    (binding_id,operation,key_digest,payload_digest,memory_id,state,response_json,created_at)
+                    VALUES ('b','remember',?,'digest',?,'committed','{}','2026')""", (key,row['id']))
+E               sqlite3.OperationalError: no such table: idempotency_ledger
+
+tests/test_project_transactions.py:81: OperationalError
+________ test_every_delete_marks_tombstone_and_all_ledger_keys[filter] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_every_delete_marks_tombst1')
+method = 'filter'
+
+    @pytest.mark.parametrize('method', ['ids', 'filter', 'sql'])
+    def test_every_delete_marks_tombstone_and_all_ledger_keys(tmp_path, method):
+        store = TruthStore(tmp_path / 'truth.db')
+        row = insert(store)
+        with store._conn() as conn:
+            for key in ('first', 'second'):
+>               conn.execute("""INSERT INTO idempotency_ledger
+                    (binding_id,operation,key_digest,payload_digest,memory_id,state,response_json,created_at)
+                    VALUES ('b','remember',?,'digest',?,'committed','{}','2026')""", (key,row['id']))
+E               sqlite3.OperationalError: no such table: idempotency_ledger
+
+tests/test_project_transactions.py:81: OperationalError
+__________ test_every_delete_marks_tombstone_and_all_ledger_keys[sql] __________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_every_delete_marks_tombst2')
+method = 'sql'
+
+    @pytest.mark.parametrize('method', ['ids', 'filter', 'sql'])
+    def test_every_delete_marks_tombstone_and_all_ledger_keys(tmp_path, method):
+        store = TruthStore(tmp_path / 'truth.db')
+        row = insert(store)
+        with store._conn() as conn:
+            for key in ('first', 'second'):
+>               conn.execute("""INSERT INTO idempotency_ledger
+                    (binding_id,operation,key_digest,payload_digest,memory_id,state,response_json,created_at)
+                    VALUES ('b','remember',?,'digest',?,'committed','{}','2026')""", (key,row['id']))
+E               sqlite3.OperationalError: no such table: idempotency_ledger
+
+tests/test_project_transactions.py:81: OperationalError
+_______________ test_child_task_cannot_borrow_parent_transaction _______________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_child_task_cannot_borrow_0')
+
+    @pytest.mark.asyncio
+    async def test_child_task_cannot_borrow_parent_transaction(tmp_path):
+        store = TruthStore(tmp_path / 'truth.db')
+        async def child():
+            return insert(store)
+>       with store.transaction():
+             ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TruthStore' object has no attribute 'transaction'
+
+tests/test_project_transactions.py:105: AttributeError
+_____________________ test_nested_transaction_is_rejected ______________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-23/test_nested_transaction_is_rej0')
+
+    def test_nested_transaction_is_rejected(tmp_path):
+        store = TruthStore(tmp_path / 'truth.db')
+>       with store.transaction():
+             ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TruthStore' object has no attribute 'transaction'
+
+tests/test_project_transactions.py:113: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_project_transactions.py::test_schema3_migrates_preserving_rows_and_fts
+FAILED tests/test_project_transactions.py::test_future_schema_is_not_downgraded
+FAILED tests/test_project_transactions.py::test_migration_failure_rolls_back_ddl
+FAILED tests/test_project_transactions.py::test_outer_transaction_rolls_back_rows_fts_and_audit
+FAILED tests/test_project_transactions.py::test_every_delete_marks_tombstone_and_all_ledger_keys[ids]
+FAILED tests/test_project_transactions.py::test_every_delete_marks_tombstone_and_all_ledger_keys[filter]
+FAILED tests/test_project_transactions.py::test_every_delete_marks_tombstone_and_all_ledger_keys[sql]
+FAILED tests/test_project_transactions.py::test_child_task_cannot_borrow_parent_transaction
+FAILED tests/test_project_transactions.py::test_nested_transaction_is_rejected
+9 failed in 0.13s

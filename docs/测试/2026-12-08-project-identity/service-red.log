@@ -1,0 +1,202 @@
+EEEEEEEEEEEEEEEEEE                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_agents_share_project_memory_but_other_project_cannot __
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_agents_share_project_memo0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change0] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change1] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w1')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change2] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w2')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change3] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w3')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change4] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w4')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change5] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w5')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change6] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w6')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of test_invalid_payloads_do_not_write[change7] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_invalid_payloads_do_not_w7')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+_____ ERROR at setup of test_idempotent_replay_conflict_and_lost_response ______
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_idempotent_replay_conflic0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+_______ ERROR at setup of test_ledger_failure_rolls_back_core_and_index ________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_ledger_failure_rolls_back0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+_ ERROR at setup of test_deleted_requests_cannot_resurrect_but_new_operation_can _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_deleted_requests_cannot_r0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+_ ERROR at setup of test_twenty_concurrent_retries_create_one_fact_and_one_ledger _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_twenty_concurrent_retries0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+___ ERROR at setup of test_scope_and_revocation_are_rechecked_even_on_replay ___
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_scope_and_revocation_are_0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+_ ERROR at setup of test_explicit_supersede_requires_pointer_and_hides_other_projects _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_explicit_supersede_requir0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+___ ERROR at setup of test_replay_precedes_superseded_target_existence_check ___
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_replay_precedes_supersede0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+____ ERROR at setup of test_core_quality_and_secret_rules_are_not_bypassed _____
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_core_quality_and_secret_r0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+________ ERROR at setup of [opaque test token omitted] _________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-29/test_tampered_project_identity0')
+
+    @pytest.fixture
+    def env(tmp_path):
+>       from strata_memory.application.project_memory import ProjectMemoryService
+E       ModuleNotFoundError: No module named 'strata_memory.application'
+
+tests/test_project_memory.py:17: ModuleNotFoundError
+=========================== short test summary info ============================
+ERROR tests/test_project_memory.py::test_agents_share_project_memory_but_other_project_cannot
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change0]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change1]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change2]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change3]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change4]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change5]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change6]
+ERROR tests/test_project_memory.py::test_invalid_payloads_do_not_write[change7]
+ERROR tests/test_project_memory.py::test_idempotent_replay_conflict_and_lost_response
+ERROR tests/test_project_memory.py::test_ledger_failure_rolls_back_core_and_index
+ERROR tests/test_project_memory.py::test_deleted_requests_cannot_resurrect_but_new_operation_can
+ERROR tests/test_project_memory.py::test_twenty_concurrent_retries_create_one_fact_and_one_ledger
+ERROR tests/test_project_memory.py::test_scope_and_revocation_are_rechecked_even_on_replay
+ERROR tests/test_project_memory.py::test_explicit_supersede_requires_pointer_and_hides_other_projects
+ERROR tests/test_project_memory.py::test_replay_precedes_superseded_target_existence_check
+ERROR tests/test_project_memory.py::test_core_quality_and_secret_rules_are_not_bypassed
+ERROR tests/test_project_memory.py::[opaque test token omitted]
+18 errors in 0.17s
