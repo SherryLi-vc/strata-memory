@@ -14,7 +14,7 @@ Wheel SHA256 `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`�
 
 ## GitHub同步说明
 
-当前仅本机分支，未push。origin为本地候选克隆来源，不是发布地址。目标GitHub仓库URL和推送授权确认后，由统筹指定远端并推送此分支；不要推本地origin或猜测上游。同步需保留产品SHA、后续证据提交SHA、源码清单和wheel哈希；文档/证据提交未改变该wheel产品源码。README中本地checkout命令不代表远端已存在。未发布release或PyPI包。
+当前仅本机分支，未push。origin为本地候选克隆来源，不是发布地址。用户已确认目标 https://github.com/SherryLi-vc/strata-memory；由统筹发布此分支，E00不push本地origin。同步需保留产品SHA、后续证据提交SHA、源码清单和wheel哈希；文档/证据提交未改变该wheel产品源码。README中本地checkout命令不代表远端已存在。未发布release或PyPI包。
 
 ## 交付边界
 

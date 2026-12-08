@@ -47,7 +47,20 @@ M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256
 
 Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
 
-M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The publication repository and release tag are not yet confirmed; the commands below use this local checkout.
+M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The target repository is [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory). This local branch is awaiting coordinator publication; no release tag is claimed.
+
+## Obtain this milestone
+
+After the coordinator publishes the branch:
+
+```bash
+git clone --branch milestone/m1-offline-integration --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1
+cd strata-memory-m1
+uv sync
+STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
+```
+
+Before publication, use the supplied local checkout instead. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. S3 independent five-case evidence and W-C independent seven-case evidence were accepted at E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1` and `1263a3d27ef2add85e58d7280ef58bc263bf8677`. Final combined M1 artifact acceptance remains pending.
 
 ## Quickstart
 

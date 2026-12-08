@@ -34,7 +34,20 @@ M1 产品源码：`4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`。新 wheel SHA-256
 
 08 wheel SHA-256：`86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`。[基线来源与作者证据](docs/测试/E00/20261208-combination-08/handoff.md)。E11 在 `60c55975eb87414601dba6fb05b1263249c193f2` 接受限定独立验收，不代表生产就绪。
 
-M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。发布仓库与 release tag 尚未确认，以下命令使用本地检出目录。
+M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。目标仓库已确认为 [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory)。本地分支尚待统筹发布，不宣称已存在 release tag。
+
+## 获取本里程碑
+
+统筹发布分支后执行：
+
+```bash
+git clone --branch milestone/m1-offline-integration --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1
+cd strata-memory-m1
+uv sync
+STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
+```
+
+发布前使用已提供的本地检出目录。准确复现受测产品请检出 `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`；后续提交仅补文档与证据。S3 独立五项、W-C 独立七项证据分别获 E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1`、`1263a3d27ef2add85e58d7280ef58bc263bf8677` 接受；最终 M1 组合制品仍待验收。
 
 ## 快速开始
 
