@@ -1,0 +1,10 @@
+WARNING: The directory '/Users/vizhangkk/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing /Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: strata-memory-mcp
+  Building wheel for strata-memory-mcp (pyproject.toml): started
+  Building wheel for strata-memory-mcp (pyproject.toml): finished with status 'done'
+  Created wheel for strata-memory-mcp: filename=strata_memory_mcp-2.2.1-py3-none-any.whl size=268671 sha256=4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87
+  Stored in directory: /private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pip-ephem-wheel-cache-k09fwlzm/wheels/52/8e/a9/a1c1f1f3baa16125cf341600ebf8969015913aa8b66a7179d6
+Successfully built strata-memory-mcp
