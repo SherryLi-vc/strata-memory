@@ -1,0 +1,23 @@
+{
+  "kind": "static_design_vectors_not_product_tests",
+  "vectors": [
+    {
+      "tag": "content",
+      "part_hex": "e8aeb0e5bf860d0a",
+      "frame_hex": "5354524154412d45564944454e43452f3100636f6e74656e74000000000000000008e8aeb0e5bf860d0a",
+      "sha256": "c9f7396b9e86975f9f34010dfa485150b3903080a8c77cbd438811b26a67a2a8"
+    },
+    {
+      "tag": "question",
+      "part_hex": "e8aeb0e5bf860d0a",
+      "frame_hex": "5354524154412d45564944454e43452f31007175657374696f6e000000000000000008e8aeb0e5bf860d0a",
+      "sha256": "75430d4d04a0c3693419f80e69e7ce698796b74c3ee0518255d2c2ff651fda28"
+    },
+    {
+      "tag": "evidence-set",
+      "part_hex": "5b5d",
+      "frame_hex": "5354524154412d45564944454e43452f310065766964656e63652d7365740000000000000000025b5d",
+      "sha256": "97c44c225b66f72445e0d35c1b75f252b903e2104412ff3c5d619640930099db"
+    }
+  ]
+}

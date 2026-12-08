@@ -1,0 +1,103 @@
+{
+  "kind": "static_design_oracles_not_product_tests",
+  "encoding": "evidence-reference-json/1",
+  "vectors": [
+    {
+      "id": "reference",
+      "input": {
+        "repository_id": "repo",
+        "document_id": "doc",
+        "commit_algorithm": "sha1",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "docs/证据.md",
+        "section": {
+          "kind": "line_range",
+          "start_line": 1,
+          "end_line": 2,
+          "blob_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "section_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "approval_ref": null
+      },
+      "expected_utf8": "{\"approval_ref\":null,\"commit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"commit_algorithm\":\"sha1\",\"document_id\":\"doc\",\"path\":\"docs/证据.md\",\"repository_id\":\"repo\",\"section\":{\"blob_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"end_line\":2,\"kind\":\"line_range\",\"start_line\":1},\"section_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}",
+      "expected_hex": "7b22617070726f76616c5f726566223a6e756c6c2c22636f6d6d6974223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161222c22636f6d6d69745f616c676f726974686d223a2273686131222c22646f63756d656e745f6964223a22646f63222c2270617468223a22646f63732fe8af81e68dae2e6d64222c227265706f7369746f72795f6964223a227265706f222c2273656374696f6e223a7b22626c6f625f736861323536223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c22656e645f6c696e65223a322c226b696e64223a226c696e655f72616e6765222c2273746172745f6c696e65223a317d2c2273656374696f6e5f736861323536223a2263636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363227d",
+      "byte_length": 391,
+      "sha256": "b6757755fd04cf8284da8ed24e57f7a433a0fd87fae085ed6d2ec4688aa08676"
+    },
+    {
+      "id": "reference-set",
+      "input": [
+        {
+          "repository_id": "repo",
+          "document_id": "doc",
+          "commit_algorithm": "sha1",
+          "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "docs/证据.md",
+          "section": {
+            "kind": "line_range",
+            "start_line": 1,
+            "end_line": 2,
+            "blob_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "section_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "approval_ref": null
+        }
+      ],
+      "expected_utf8": "[{\"approval_ref\":null,\"commit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"commit_algorithm\":\"sha1\",\"document_id\":\"doc\",\"path\":\"docs/证据.md\",\"repository_id\":\"repo\",\"section\":{\"blob_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"end_line\":2,\"kind\":\"line_range\",\"start_line\":1},\"section_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}]",
+      "expected_hex": "5b7b22617070726f76616c5f726566223a6e756c6c2c22636f6d6d6974223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161222c22636f6d6d69745f616c676f726974686d223a2273686131222c22646f63756d656e745f6964223a22646f63222c2270617468223a22646f63732fe8af81e68dae2e6d64222c227265706f7369746f72795f6964223a227265706f222c2273656374696f6e223a7b22626c6f625f736861323536223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c22656e645f6c696e65223a322c226b696e64223a226c696e655f72616e6765222c2273746172745f6c696e65223a317d2c2273656374696f6e5f736861323536223a2263636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363227d5d",
+      "byte_length": 393,
+      "sha256": "c0184b2f8f4d2942ffec7c8a91597822fe75c89c210f522ab38699df5fa620d4"
+    },
+    {
+      "id": "missing",
+      "input": {
+        "state": "missing"
+      },
+      "expected_utf8": "{\"state\":\"missing\"}",
+      "expected_hex": "7b227374617465223a226d697373696e67227d",
+      "byte_length": 19,
+      "sha256": "08990f0e45f705981f01520c023737eba668485b091bdb5ec17b57eec717a6cc"
+    },
+    {
+      "id": "not-applicable",
+      "input": {
+        "kind": "not_applicable"
+      },
+      "expected_utf8": "{\"kind\":\"not_applicable\"}",
+      "expected_hex": "7b226b696e64223a226e6f745f6170706c696361626c65227d",
+      "byte_length": 25,
+      "sha256": "6864f19324c074e069b40208f083f97b3e9cadb00d2413aa357da8d78e4af67f"
+    },
+    {
+      "id": "unknown-deadline",
+      "input": {
+        "kind": "unknown"
+      },
+      "expected_utf8": "{\"kind\":\"unknown\"}",
+      "expected_hex": "7b226b696e64223a22756e6b6e6f776e227d",
+      "byte_length": 18,
+      "sha256": "90549387b4013c8f7a3778a5d9a6ebae25182011700baadcb1983f728713ccea"
+    },
+    {
+      "id": "unbounded-deadline",
+      "input": {
+        "kind": "unbounded"
+      },
+      "expected_utf8": "{\"kind\":\"unbounded\"}",
+      "expected_hex": "7b226b696e64223a22756e626f756e646564227d",
+      "byte_length": 20,
+      "sha256": "3c7a7e8058f9be769940b15ec7b6f456170f5239cded8a5749effaf98fee1fee"
+    },
+    {
+      "id": "instant-year-one",
+      "input": {
+        "kind": "instant",
+        "value": "0001-01-01T00:00:00.000001Z"
+      },
+      "expected_utf8": "{\"kind\":\"instant\",\"value\":\"0001-01-01T00:00:00.000001Z\"}",
+      "expected_hex": "7b226b696e64223a22696e7374616e74222c2276616c7565223a22303030312d30312d30315430303a30303a30302e3030303030315a227d",
+      "byte_length": 56,
+      "sha256": "0fa68fa2457888aa719ce3b56fa5235c631dd76f41ff3af49aac0ce1d545451c"
+    }
+  ]
+}

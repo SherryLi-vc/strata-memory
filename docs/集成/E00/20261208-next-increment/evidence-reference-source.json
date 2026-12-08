@@ -1,0 +1,16 @@
+{
+  "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+  "source_sha": "39d0fb9ab0b4375af0f455565aee84e4c2fd7618",
+  "review_sha": "559b1b57e0a1910ccbd7aba3a3be8c3327210290",
+  "evidence_sha": "adaf880ed448703811bd24e518923569b80a0535",
+  "files": {
+    "strata_memory/algorithms/evidence_reference.py": "2be066ac048d877403a5e24d64ae76bdfca46483f923cd2ae4a29ec2f9c0473a",
+    "tests/test_evidence_reference.py": "0b77d6f5f91f1817976812adc4a45ef8cabefa54cf474c41bb191f8ffb9da0f6",
+    "docs/\u8bbe\u8ba1/E05/evidence-reference-01/golden.json": "62dc5058347439a248f6c916dee6d60960415a04a9fc93b25a1e402bd62ae2ba",
+    "docs/\u8bbe\u8ba1/E05/evidence-contract-01/digest-vectors.json": "d6a3684e1e919f8a05dd99de9eae8b9f7d1b03c56af00cfd03a8dad9dae31eaf"
+  },
+  "fixture_note": "Two exact fixed-source test fixtures; no production scope expansion",
+  "validation": "exact file hashes only; no new tests/build",
+  "previous_tested_candidate": "4e1c745dabd7d1673420a1c84c6f51422a264aad",
+  "production_approval": false
+}
