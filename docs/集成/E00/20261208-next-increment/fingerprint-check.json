@@ -1,0 +1,30 @@
+{
+  "candidate_sha": "53f6ffacc58517234803904c9a9e81f5fa3fb89f",
+  "checked_at": "2026-12-08T13:05:23.089521+00:00",
+  "new_files_sha256_verified": [
+    "strata_memory/algorithms/evidence.py",
+    "tests/test_evidence_authority.py",
+    "strata_memory/algorithms/recovery_optimizer.py",
+    "tests/test_recovery_optimizer.py",
+    "docs/设计/E10/fixtures.json"
+  ],
+  "previous_sources_preserved": true,
+  "s1_fork_fix_preserved": true,
+  "changed_product_test_files": [
+    "strata_memory/algorithms/evidence.py",
+    "strata_memory/algorithms/recovery_optimizer.py",
+    "tests/test_evidence_authority.py",
+    "tests/test_recovery_optimizer.py"
+  ],
+  "static_internal_imports": {
+    "strata_memory/algorithms/evidence.py": [],
+    "tests/test_evidence_authority.py": [],
+    "strata_memory/algorithms/recovery_optimizer.py": [],
+    "tests/test_recovery_optimizer.py": [
+      "strata_memory.algorithms"
+    ]
+  },
+  "tests": "not_run_per_dispatch",
+  "wheel": "not_built_pending_E09_and_Budget",
+  "production": false
+}
