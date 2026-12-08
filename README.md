@@ -16,42 +16,45 @@ English · [简体中文](README.zh-CN.md)
 
 **Project-scoped memory that agents can share, inspect, and trace.**
 
-Strata uses SQLite as its source of truth and exposes read-only Markdown views. It provides access through the Model Context Protocol (MCP), versioned memories, and project-scoped access checks. Strata saves and retrieves memory; your agent or orchestration platform executes tasks and approves actions. The project repository remains the authority for engineering facts.
+Strata Memory helps AI agents carry project knowledge across sessions: what was decided, why it was decided, and which sources were recorded. Agents using the same authorized project memory can retrieve that context instead of starting from scratch.
 
-When a fact changes, strata does not overwrite the row. The previous memory is archived and linked (`supersedes_id` / `superseded_by`). A `decision_record` keeps the choice, the date, and what it replaced, so a later session can explain why the current fact is the current fact.
+For example, one agent can record why a team chose SQLite. A later agent can recall that decision, inspect its source references, and follow the version history when the decision changes. Source references are recorded context, not proof that a claim is correct.
 
-```json
-{
-  "user_id": "user_001",
-  "memory_type": "decision_record",
-  "fact_claim": "On 2026-08-10 the team decided SQLite is the memory source of truth, replacing the Markdown drawers.",
-  "confidence_score": 0.95
-}
+## What you can do
+
+- Save project facts and decisions, including reasons and source references where supported.
+- Recall short memory cards and expand them to inspect details and earlier versions.
+- Inspect read-only Markdown views, forget memories, and export them as JSON.
+- Reuse a project's memory across authorized agents while retaining project access boundaries.
+
+## How it fits together
+
+Strata stores memory in SQLite, the authoritative data store. Markdown files are read-only views, not a second database. Agents connect through the **Model Context Protocol (MCP)**, a standard interface for calling tools.
+
+```text
+Agent or host application — task execution and approvals
+         |
+         | MCP: local stdio, or an authenticated remote service
+         v
+Strata Memory — project access checks, memory retrieval and history
+         |
+         v
+SQLite — authoritative memory store
+         |
+         +--> Read-only Markdown views / JSON export
 ```
 
-Recall returns a short card. `expand_memory_detail` loads the chain: the new claim, `supersedes_id`, and the archived predecessor.
+For local use, the host starts Strata and communicates through its standard input/output (stdio). The optional remote service exposes a smaller, authenticated interface for shared project memory. [Paperclip integration](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/integrations/paperclip/README.md) is one host integration; Paperclip is not required for local use.
 
----
+Your agent or host remains responsible for executing tasks and approving actions. Stored memory does not grant permission to act, and the project repository remains the authority for engineering facts. Local and remote interfaces have different tool sets and retrieval behavior; the [remote service guide](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/remote-memory-service.md) describes those boundaries.
 
-**Engineering evidence:** The [English verification index](docs/verification/README.md) separates the historical 35 Paperclip check records from M1 offline verification. “Independent” below and in archived reports means separate internal reviewers or validation agents, not a third-party audit, Paperclip endorsement or production certification.
+## Current version and verification
 
-## M1 integration status — 2026-12-08
+**M1 is the current development milestone**, available on [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration). It completed scoped internal offline verification on 2026-12-08. The default `main` branch presents this overview; the M1 implementation has not been merged into `main`. There is no release tag or PyPI release for this milestone.
 
-The latest accepted milestone is on [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration). M1 has completed scoped offline technical acceptance. The default `main` branch displays this progress summary; the M1 implementation has not been merged into `main`. It is not a published release. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
+The [engineering verification index](docs/verification/README.md) provides fixed source commits, artifact hashes, recorded results, reproduction instructions and limitations. It separates the historical Paperclip integration run from M1 offline checks. Separate internal reviewers performed the recorded reviews; these are not third-party audits, Paperclip endorsements or production certifications.
 
-| Scope | Current evidence |
-|---|---|
-| Baseline 08 | Fixed source `15f2877a06f1fba9325e467ef2d40ea9a43e89f0`; wheel and 13 independent installed checks accepted within their stated scope |
-| Included baseline modules | Decision/Budget and evidence representations, local profiles, experimental control/configuration, private evidence consumer, R2 recall ranking and source annotations |
-| S3-P1 | Integrated after scoped source review. Control preparation and abort only, with no business-data APPLY |
-| RS1 W-A/B/C | Integrated after scoped source review; synthetic inputs and MockTransport only. Default controller remains disabled; no live model validation in M1 |
-| M1 artifact | New wheel built and installed: 210 affected source checks and 17 installed smoke checks passed. Five final independent installed checks passed; E11 scoped acceptance complete |
-
-M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. Author checks and final independent acceptance are recorded separately: see [final acceptance](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/审查/E11/20261208-81-M1-final/handoff.md) and [independent installation evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E03/20261208-m1-install/handoff.md).
-
-Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md). The separate internal scoped review does not certify production readiness.
-
-M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The target repository is [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory). The delivery branch is `milestone/m1-offline-integration`; no release tag or PyPI release is included.
+M1 verification does not establish live-model quality, capacity, public deployment readiness or full release acceptance. Experimental controller work uses synthetic inputs and mocked transport; its default controller remains disabled. The explicit local hash configuration below makes no model calls, but matches shared words rather than semantic paraphrases. Dependency installation may use the network; optional model backends can download weights or send text to remote providers.
 
 ## Obtain this milestone
 
@@ -251,10 +254,10 @@ Indexes built before 2.2.1 have no embedder stamp (`l2_vector/embedder.json`). A
 
 ## Acceptance boundaries and remaining work
 
-- M1 is an offline integration milestone, not production approval. S3 only prepares/aborts control reservations; it cannot APPLY business writes. RS1 W-A/B/C was validated with synthetic data and MockTransport, not live inference.
+- M1 is an offline integration milestone, not production approval. The experimental controls only prepare or abort reservations; they cannot apply business writes. Controller checks used synthetic data and mocked transport, not live inference.
 - The 13 tools above describe the local stdio server, not the remote Gateway. The tested Gateway memory surface is remember/recall/get; its final real-agent tool-schema and poisoning acceptance remain incomplete.
-- Project access and tenant isolation have scoped technical evidence; this is not a blanket enterprise-security certification. Input checks and CBT-related rules are not clinical validation or psychological-safety guarantees. Source labels remain caller assertions unless explicitly verified.
-- The recorded PC30 v2 baseline remains 14/30 correct, below the 27/30 target. A corrected single-case diagnostic does not update that aggregate; no full quality pass is claimed.
+- Project access and tenant isolation have scoped technical evidence; this is not a blanket enterprise-security certification. Input checks and rules inspired by cognitive behavioral therapy are not clinical validation or psychological-safety guarantees. Source labels remain caller assertions unless explicitly verified.
+- The recorded quality-evaluation baseline remains 14/30 correct, below the 27/30 target. A corrected single-case diagnostic does not update that aggregate; no full quality pass is claimed.
 - Formal capacity results from the separate Mac mini run are pending. Real local-model acceptance, real-host acceptance and human sign-off remain incomplete.
 - Local hash retrieval matches shared words, not semantic equivalence. Optional models and remote providers require their own configuration and validation. M1 completion does not establish their quality.
 - All subsequent module development is paused pending the user's next instruction. No release tag or PyPI release was created for M1.
