@@ -1,0 +1,538 @@
+/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[missing-hash-E03_HASH_REQUIRED] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit0')
+case = 'missing-hash', expected = 'E03_HASH_REQUIRED'
+
+    @pytest.mark.parametrize('case,expected', [
+        ('missing-hash', 'E03_HASH_REQUIRED'),
+        ('semantic-hash', 'E03_HASH_REQUIRED'),
+        ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+        ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('remote-version', 'E03_DEPENDENCY_INVALID'),
+    ])
+    def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+        from accept_install.run import guarded_env
+        events = tmp_path/'events.jsonl'
+        env = guarded_env(tmp_path, events)
+        if case == 'missing-hash':
+            env.pop('STRATA_LOCAL_EMBED_BACKEND')
+        elif case == 'semantic-hash':
+            env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+        elif case == 'cloud-provider':
+            env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+        fixture = tmp_path/'fixture'
+        fixture.mkdir()
+        marker = tmp_path/'product-imported'
+        runtime_marker = tmp_path/'runtime-imported'
+        if case in {'runtime-dist', 'remote-version'}:
+            name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+            dist = fixture/(name+'-0.0.0.dist-info')
+            dist.mkdir()
+            (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+        if case == 'runtime-module':
+            (fixture/'fastembed.py').write_text(
+                f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+        # The real guarded subprocess runs the probe; a product import itself is a
+        # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+        worker = '''import sys,runpy
+    from pathlib import Path
+    class ProductImportSentinel:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == 'strata_memory':
+                Path(sys.argv[2]).touch()
+                raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+    sys.meta_path.insert(0, ProductImportSentinel())
+    sys.path.insert(0, sys.argv[1])
+    sys.argv = sys.argv[3:]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+    '''
+        cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+            str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+            '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+            env=env,cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2, cp.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 11, in <module>
+E           File "<frozen runpy>", line 287, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 124, in <module>
+E             raise SystemExit(asyncio.run(main()))
+E                              ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 46, in main
+E             import strata_memory
+E           File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+E           File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+E           File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+E           File "<string>", line 7, in find_spec
+E         RuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT
+E         
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv... line 1262, in _find_spec\n  File "<string>", line 7, in find_spec\nRuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT\n').returncode
+
+tests/test_install_contracts.py:235: AssertionError
+_ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[semantic-hash-E03_HASH_REQUIRED] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit1')
+case = 'semantic-hash', expected = 'E03_HASH_REQUIRED'
+
+    @pytest.mark.parametrize('case,expected', [
+        ('missing-hash', 'E03_HASH_REQUIRED'),
+        ('semantic-hash', 'E03_HASH_REQUIRED'),
+        ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+        ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('remote-version', 'E03_DEPENDENCY_INVALID'),
+    ])
+    def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+        from accept_install.run import guarded_env
+        events = tmp_path/'events.jsonl'
+        env = guarded_env(tmp_path, events)
+        if case == 'missing-hash':
+            env.pop('STRATA_LOCAL_EMBED_BACKEND')
+        elif case == 'semantic-hash':
+            env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+        elif case == 'cloud-provider':
+            env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+        fixture = tmp_path/'fixture'
+        fixture.mkdir()
+        marker = tmp_path/'product-imported'
+        runtime_marker = tmp_path/'runtime-imported'
+        if case in {'runtime-dist', 'remote-version'}:
+            name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+            dist = fixture/(name+'-0.0.0.dist-info')
+            dist.mkdir()
+            (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+        if case == 'runtime-module':
+            (fixture/'fastembed.py').write_text(
+                f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+        # The real guarded subprocess runs the probe; a product import itself is a
+        # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+        worker = '''import sys,runpy
+    from pathlib import Path
+    class ProductImportSentinel:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == 'strata_memory':
+                Path(sys.argv[2]).touch()
+                raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+    sys.meta_path.insert(0, ProductImportSentinel())
+    sys.path.insert(0, sys.argv[1])
+    sys.argv = sys.argv[3:]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+    '''
+        cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+            str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+            '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+            env=env,cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2, cp.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 11, in <module>
+E           File "<frozen runpy>", line 287, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 124, in <module>
+E             raise SystemExit(asyncio.run(main()))
+E                              ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 46, in main
+E             import strata_memory
+E           File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+E           File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+E           File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+E           File "<string>", line 7, in find_spec
+E         RuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT
+E         
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv... line 1262, in _find_spec\n  File "<string>", line 7, in find_spec\nRuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT\n').returncode
+
+tests/test_install_contracts.py:235: AssertionError
+_ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[cloud-provider-E03_LOCAL_REQUIRED] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit2')
+case = 'cloud-provider', expected = 'E03_LOCAL_REQUIRED'
+
+    @pytest.mark.parametrize('case,expected', [
+        ('missing-hash', 'E03_HASH_REQUIRED'),
+        ('semantic-hash', 'E03_HASH_REQUIRED'),
+        ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+        ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('remote-version', 'E03_DEPENDENCY_INVALID'),
+    ])
+    def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+        from accept_install.run import guarded_env
+        events = tmp_path/'events.jsonl'
+        env = guarded_env(tmp_path, events)
+        if case == 'missing-hash':
+            env.pop('STRATA_LOCAL_EMBED_BACKEND')
+        elif case == 'semantic-hash':
+            env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+        elif case == 'cloud-provider':
+            env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+        fixture = tmp_path/'fixture'
+        fixture.mkdir()
+        marker = tmp_path/'product-imported'
+        runtime_marker = tmp_path/'runtime-imported'
+        if case in {'runtime-dist', 'remote-version'}:
+            name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+            dist = fixture/(name+'-0.0.0.dist-info')
+            dist.mkdir()
+            (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+        if case == 'runtime-module':
+            (fixture/'fastembed.py').write_text(
+                f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+        # The real guarded subprocess runs the probe; a product import itself is a
+        # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+        worker = '''import sys,runpy
+    from pathlib import Path
+    class ProductImportSentinel:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == 'strata_memory':
+                Path(sys.argv[2]).touch()
+                raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+    sys.meta_path.insert(0, ProductImportSentinel())
+    sys.path.insert(0, sys.argv[1])
+    sys.argv = sys.argv[3:]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+    '''
+        cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+            str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+            '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+            env=env,cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2, cp.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 11, in <module>
+E           File "<frozen runpy>", line 287, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 124, in <module>
+E             raise SystemExit(asyncio.run(main()))
+E                              ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 46, in main
+E             import strata_memory
+E           File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+E           File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+E           File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+E           File "<string>", line 7, in find_spec
+E         RuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT
+E         
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv... line 1262, in _find_spec\n  File "<string>", line 7, in find_spec\nRuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT\n').returncode
+
+tests/test_install_contracts.py:235: AssertionError
+_ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[runtime-dist-E03_MODEL_RUNTIME_PRESENT] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit3')
+case = 'runtime-dist', expected = 'E03_MODEL_RUNTIME_PRESENT'
+
+    @pytest.mark.parametrize('case,expected', [
+        ('missing-hash', 'E03_HASH_REQUIRED'),
+        ('semantic-hash', 'E03_HASH_REQUIRED'),
+        ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+        ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('remote-version', 'E03_DEPENDENCY_INVALID'),
+    ])
+    def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+        from accept_install.run import guarded_env
+        events = tmp_path/'events.jsonl'
+        env = guarded_env(tmp_path, events)
+        if case == 'missing-hash':
+            env.pop('STRATA_LOCAL_EMBED_BACKEND')
+        elif case == 'semantic-hash':
+            env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+        elif case == 'cloud-provider':
+            env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+        fixture = tmp_path/'fixture'
+        fixture.mkdir()
+        marker = tmp_path/'product-imported'
+        runtime_marker = tmp_path/'runtime-imported'
+        if case in {'runtime-dist', 'remote-version'}:
+            name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+            dist = fixture/(name+'-0.0.0.dist-info')
+            dist.mkdir()
+            (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+        if case == 'runtime-module':
+            (fixture/'fastembed.py').write_text(
+                f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+        # The real guarded subprocess runs the probe; a product import itself is a
+        # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+        worker = '''import sys,runpy
+    from pathlib import Path
+    class ProductImportSentinel:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == 'strata_memory':
+                Path(sys.argv[2]).touch()
+                raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+    sys.meta_path.insert(0, ProductImportSentinel())
+    sys.path.insert(0, sys.argv[1])
+    sys.argv = sys.argv[3:]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+    '''
+        cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+            str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+            '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+            env=env,cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2, cp.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 11, in <module>
+E           File "<frozen runpy>", line 287, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 124, in <module>
+E             raise SystemExit(asyncio.run(main()))
+E                              ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 46, in main
+E             import strata_memory
+E           File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+E           File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+E           File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+E           File "<string>", line 7, in find_spec
+E         RuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT
+E         
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv... line 1262, in _find_spec\n  File "<string>", line 7, in find_spec\nRuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT\n').returncode
+
+tests/test_install_contracts.py:235: AssertionError
+_ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[runtime-module-E03_MODEL_RUNTIME_PRESENT] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit4')
+case = 'runtime-module', expected = 'E03_MODEL_RUNTIME_PRESENT'
+
+    @pytest.mark.parametrize('case,expected', [
+        ('missing-hash', 'E03_HASH_REQUIRED'),
+        ('semantic-hash', 'E03_HASH_REQUIRED'),
+        ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+        ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('remote-version', 'E03_DEPENDENCY_INVALID'),
+    ])
+    def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+        from accept_install.run import guarded_env
+        events = tmp_path/'events.jsonl'
+        env = guarded_env(tmp_path, events)
+        if case == 'missing-hash':
+            env.pop('STRATA_LOCAL_EMBED_BACKEND')
+        elif case == 'semantic-hash':
+            env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+        elif case == 'cloud-provider':
+            env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+        fixture = tmp_path/'fixture'
+        fixture.mkdir()
+        marker = tmp_path/'product-imported'
+        runtime_marker = tmp_path/'runtime-imported'
+        if case in {'runtime-dist', 'remote-version'}:
+            name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+            dist = fixture/(name+'-0.0.0.dist-info')
+            dist.mkdir()
+            (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+        if case == 'runtime-module':
+            (fixture/'fastembed.py').write_text(
+                f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+        # The real guarded subprocess runs the probe; a product import itself is a
+        # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+        worker = '''import sys,runpy
+    from pathlib import Path
+    class ProductImportSentinel:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == 'strata_memory':
+                Path(sys.argv[2]).touch()
+                raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+    sys.meta_path.insert(0, ProductImportSentinel())
+    sys.path.insert(0, sys.argv[1])
+    sys.argv = sys.argv[3:]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+    '''
+        cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+            str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+            '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+            env=env,cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2, cp.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 11, in <module>
+E           File "<frozen runpy>", line 287, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 124, in <module>
+E             raise SystemExit(asyncio.run(main()))
+E                              ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 46, in main
+E             import strata_memory
+E           File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+E           File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+E           File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+E           File "<string>", line 7, in find_spec
+E         RuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT
+E         
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv... line 1262, in _find_spec\n  File "<string>", line 7, in find_spec\nRuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT\n').returncode
+
+tests/test_install_contracts.py:235: AssertionError
+_ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[remote-version-E03_DEPENDENCY_INVALID] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit5')
+case = 'remote-version', expected = 'E03_DEPENDENCY_INVALID'
+
+    @pytest.mark.parametrize('case,expected', [
+        ('missing-hash', 'E03_HASH_REQUIRED'),
+        ('semantic-hash', 'E03_HASH_REQUIRED'),
+        ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+        ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+        ('remote-version', 'E03_DEPENDENCY_INVALID'),
+    ])
+    def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+        from accept_install.run import guarded_env
+        events = tmp_path/'events.jsonl'
+        env = guarded_env(tmp_path, events)
+        if case == 'missing-hash':
+            env.pop('STRATA_LOCAL_EMBED_BACKEND')
+        elif case == 'semantic-hash':
+            env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+        elif case == 'cloud-provider':
+            env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+        fixture = tmp_path/'fixture'
+        fixture.mkdir()
+        marker = tmp_path/'product-imported'
+        runtime_marker = tmp_path/'runtime-imported'
+        if case in {'runtime-dist', 'remote-version'}:
+            name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+            dist = fixture/(name+'-0.0.0.dist-info')
+            dist.mkdir()
+            (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+        if case == 'runtime-module':
+            (fixture/'fastembed.py').write_text(
+                f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+        # The real guarded subprocess runs the probe; a product import itself is a
+        # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+        worker = '''import sys,runpy
+    from pathlib import Path
+    class ProductImportSentinel:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == 'strata_memory':
+                Path(sys.argv[2]).touch()
+                raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+    sys.meta_path.insert(0, ProductImportSentinel())
+    sys.path.insert(0, sys.argv[1])
+    sys.argv = sys.argv[3:]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+    '''
+        cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+            str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+            '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+            env=env,cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2, cp.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 11, in <module>
+E           File "<frozen runpy>", line 287, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 124, in <module>
+E             raise SystemExit(asyncio.run(main()))
+E                              ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 194, in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E           File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py", line 46, in main
+E             import strata_memory
+E           File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+E           File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+E           File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+E           File "<string>", line 7, in find_spec
+E         RuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT
+E         
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv... line 1262, in _find_spec\n  File "<string>", line 7, in find_spec\nRuntimeError: PRODUCT_IMPORTED_BEFORE_PREFLIGHT\n').returncode
+
+tests/test_install_contracts.py:235: AssertionError
+_________________ test_command_evidence_has_times_and_log_hash _________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_command_evidence_has_time0')
+
+    def test_command_evidence_has_times_and_log_hash(tmp_path):
+        from accept_install.run import command, clean_env
+        import hashlib
+        row = command([sys.executable,'-c','import sys; print("synthetic"); print("error-stream",file=sys.stderr)'],
+                      cwd=tmp_path,env=clean_env(tmp_path),log=tmp_path/'evidence.log')
+        assert row['exit_code'] == 0
+>       assert row['started_at_utc'] <= row['finished_at_utc']
+               ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'started_at_utc'
+
+tests/test_install_contracts.py:249: KeyError
+__ test_source_fingerprint_detects_edits_without_following_directory_symlink ___
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_source_fingerprint_detect0')
+
+    def test_source_fingerprint_detects_edits_without_following_directory_symlink(tmp_path):
+>       from accept_install.run import source_snapshot
+E       ImportError: cannot import name 'source_snapshot' from 'accept_install.run' (/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py)
+
+tests/test_install_contracts.py:258: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_install_contracts.py::test_guarded_probe_prerequisite_failure_has_no_product_side_effects[missing-hash-E03_HASH_REQUIRED]
+FAILED tests/test_install_contracts.py::test_guarded_probe_prerequisite_failure_has_no_product_side_effects[semantic-hash-E03_HASH_REQUIRED]
+FAILED tests/test_install_contracts.py::test_guarded_probe_prerequisite_failure_has_no_product_side_effects[cloud-provider-E03_LOCAL_REQUIRED]
+FAILED tests/test_install_contracts.py::test_guarded_probe_prerequisite_failure_has_no_product_side_effects[runtime-dist-E03_MODEL_RUNTIME_PRESENT]
+FAILED tests/test_install_contracts.py::test_guarded_probe_prerequisite_failure_has_no_product_side_effects[runtime-module-E03_MODEL_RUNTIME_PRESENT]
+FAILED tests/test_install_contracts.py::test_guarded_probe_prerequisite_failure_has_no_product_side_effects[remote-version-E03_DEPENDENCY_INVALID]
+FAILED tests/test_install_contracts.py::test_command_evidence_has_times_and_log_hash
+FAILED tests/test_install_contracts.py::test_source_fingerprint_detects_edits_without_following_directory_symlink
+8 failed, 13 deselected in 0.71s

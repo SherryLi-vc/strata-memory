@@ -1,0 +1,215 @@
+/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.FFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_source_fingerprint_records_missing_and_replaced_links[missing] ______
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record0')
+change = 'missing'
+
+    @pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
+    def test_source_fingerprint_records_missing_and_replaced_links(tmp_path, change):
+        from accept_install.run import source_snapshot
+        def git(*args):
+            subprocess.run(['git',*args],cwd=tmp_path,check=True,capture_output=True)
+        git('init')
+        folder = tmp_path/'folder'
+        folder.mkdir()
+        tracked = folder/'tracked.txt'
+        tracked.write_text('synthetic original')
+        git('add','folder/tracked.txt')
+        git('-c','user.name=E03','-c','user.email=e03@example.invalid','commit','-m','synthetic')
+        before = source_snapshot(tmp_path)
+        tracked.unlink()
+        if change == 'symlink':
+            tracked.symlink_to('nonexistent-target')
+        elif change == 'ancestor-symlink':
+            folder.rmdir()
+            folder.symlink_to('nonexistent-directory')
+>       after = source_snapshot(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_install_contracts.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/accept_install/run.py:58: in source_snapshot
+    data = os.fsencode(os.readlink(path)) if mode == '120000' else path.read_bytes()
+                                                                   ^^^^^^^^^^^^^^^^^
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record0/folder/tracked.txt')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record0/folder/tracked.txt'
+
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_____ test_source_fingerprint_records_missing_and_replaced_links[symlink] ______
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record1')
+change = 'symlink'
+
+    @pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
+    def test_source_fingerprint_records_missing_and_replaced_links(tmp_path, change):
+        from accept_install.run import source_snapshot
+        def git(*args):
+            subprocess.run(['git',*args],cwd=tmp_path,check=True,capture_output=True)
+        git('init')
+        folder = tmp_path/'folder'
+        folder.mkdir()
+        tracked = folder/'tracked.txt'
+        tracked.write_text('synthetic original')
+        git('add','folder/tracked.txt')
+        git('-c','user.name=E03','-c','user.email=e03@example.invalid','commit','-m','synthetic')
+        before = source_snapshot(tmp_path)
+        tracked.unlink()
+        if change == 'symlink':
+            tracked.symlink_to('nonexistent-target')
+        elif change == 'ancestor-symlink':
+            folder.rmdir()
+            folder.symlink_to('nonexistent-directory')
+>       after = source_snapshot(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_install_contracts.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/accept_install/run.py:58: in source_snapshot
+    data = os.fsencode(os.readlink(path)) if mode == '120000' else path.read_bytes()
+                                                                   ^^^^^^^^^^^^^^^^^
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record1/folder/tracked.txt')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record1/folder/tracked.txt'
+
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_ test_source_fingerprint_records_missing_and_replaced_links[ancestor-symlink] _
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record2')
+change = 'ancestor-symlink'
+
+    @pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
+    def test_source_fingerprint_records_missing_and_replaced_links(tmp_path, change):
+        from accept_install.run import source_snapshot
+        def git(*args):
+            subprocess.run(['git',*args],cwd=tmp_path,check=True,capture_output=True)
+        git('init')
+        folder = tmp_path/'folder'
+        folder.mkdir()
+        tracked = folder/'tracked.txt'
+        tracked.write_text('synthetic original')
+        git('add','folder/tracked.txt')
+        git('-c','user.name=E03','-c','user.email=e03@example.invalid','commit','-m','synthetic')
+        before = source_snapshot(tmp_path)
+        tracked.unlink()
+        if change == 'symlink':
+            tracked.symlink_to('nonexistent-target')
+        elif change == 'ancestor-symlink':
+            folder.rmdir()
+            folder.symlink_to('nonexistent-directory')
+>       after = source_snapshot(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_install_contracts.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/accept_install/run.py:58: in source_snapshot
+    data = os.fsencode(os.readlink(path)) if mode == '120000' else path.read_bytes()
+                                                                   ^^^^^^^^^^^^^^^^^
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record2/folder/tracked.txt')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record2/folder/tracked.txt'
+
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+__________ test_dry_run_failure_preserves_child_streams_and_snapshots __________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_dry_run_failure_preserves0')
+
+    def test_dry_run_failure_preserves_child_streams_and_snapshots(tmp_path):
+        from accept_install.run import guarded_env
+        from accept_install.probe import dry_run_cli
+        executable = tmp_path/'synthetic-migrate.py'
+        executable.write_text('''import sys,json
+    from pathlib import Path
+    palace=Path(sys.argv[sys.argv.index('--palace')+1])
+    (palace/'unexpected').write_text('synthetic side effect')
+    print(json.dumps(dict(dry_run=True,imported=1,errors=0)))
+    print('[dry-run] synthetic output after JSON')
+    print('synthetic stderr evidence',file=sys.stderr)
+    ''')
+        with pytest.raises(AssertionError, match='E03_DRY_RUN_MUTATED'):
+            dry_run_cli(executable,guarded_env(tmp_path,tmp_path/'events.jsonl'),tmp_path/'legacy')
+>       evidence = json.loads((tmp_path/'dry-run-command.json').read_text())
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_install_contracts.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_dry_run_failure_preserves0/dry-run-command.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_dry_run_failure_preserves0/dry-run-command.json'
+
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_install_contracts.py::test_source_fingerprint_records_missing_and_replaced_links[missing]
+FAILED tests/test_install_contracts.py::test_source_fingerprint_records_missing_and_replaced_links[symlink]
+FAILED tests/test_install_contracts.py::test_source_fingerprint_records_missing_and_replaced_links[ancestor-symlink]
+FAILED tests/test_install_contracts.py::test_dry_run_failure_preserves_child_streams_and_snapshots
+4 failed, 1 passed, 20 deselected in 0.74s

@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/python-3.11-final/base-env/bin/python",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py",
+    "--output",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-old-wheel-diagnostic/3.11-base/probe.json",
+    "--palace",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-old-wheel-diagnostic/3.11-base/palace",
+    "--profile",
+    "base"
+  ],
+  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-old-wheel-diagnostic/3.11-base",
+  "exit_code": 1,
+  "log": "probe.log",
+  "status": "fail",
+  "timed_out": false,
+  "started_at_utc": "2026-12-08T11:15:12.995090+00:00",
+  "finished_at_utc": "2026-12-08T11:15:15.707644+00:00",
+  "started_at_shanghai": "2026-12-08T19:15:12.995090+08:00",
+  "finished_at_shanghai": "2026-12-08T19:15:15.707644+08:00",
+  "duration_seconds": 2.713076209067367,
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executable_sha256": "3afbb6ce7e9754744555a77fa548a532baf7ffd32a62fa8443882b15a30d1494",
+  "profile": "base",
+  "python_version": "3.11",
+  "classification": "old installed wheel diagnostic; not candidate installation",
+  "old_wheel": {
+    "file": "strata_memory_mcp-2.2.1-py3-none-any.whl",
+    "sha256": "3b6ed335f3575626b0af7d560ebf470eaa55c884ad715919c36d41597ea36107"
+  },
+  "old_wheel_source_sha": "345945585ae48efdf5002f6740830a39a88f65b2",
+  "network_events": []
+}

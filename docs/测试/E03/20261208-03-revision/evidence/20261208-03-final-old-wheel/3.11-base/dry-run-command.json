@@ -1,0 +1,50 @@
+{
+  "argv": [
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/python-3.11-final/base-env/bin/python",
+    "-c",
+    "import sys,runpy; assert 'network_guard' in sys.modules; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/python-3.11-final/base-env/bin/strata-memory-migrate",
+    "--palace",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.11-base/palace/legacy-dry-run"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"palace\": \"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.11-base/palace/legacy-dry-run\",\n  \"dry_run\": true,\n  \"files_scanned\": 1,\n  \"claims_found\": 1,\n  \"imported\": 1,\n  \"deduped\": 0,\n  \"skipped\": 0,\n  \"errors\": 0,\n  \"vector_rebuild\": null,\n  \"sample_items\": [\n    {\n      \"source_path\": \"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.11-base/palace/legacy-dry-run/wings/users/synthetic/general/2026-12-08.md\",\n      \"user_id\": \"synthetic\",\n      \"tenant_id\": \"\",\n      \"room\": \"general\",\n      \"memory_type\": \"factual_truth\",\n      \"fact_claim\": \"Synthetic violet endpoint uses port 9019.\",\n      \"content_hash\": \"ca9fbab5b03b2e607d40201a66556dd8\",\n      \"status\": \"imported\",\n      \"reason\": \"dry_run preview\",\n      \"memory_id\": \"\"\n    }\n  ]\n}\n\n[dry-run] No writes performed. Re-run with --apply to import into SQLite.\n",
+  "stderr": "",
+  "before": {
+    "wings": null,
+    "wings/users": null,
+    "wings/users/synthetic": null,
+    "wings/users/synthetic/general": null,
+    "wings/users/synthetic/general/2026-12-08.md": {
+      "sha256": "71c96caae797017a8fc419e4550d90d4d35f3fa0c0e19e6adb2a9e155411225d",
+      "mtime_ns": 1796728692720670226
+    }
+  },
+  "after": {
+    "audit_logs": null,
+    "l0_profile": null,
+    "l1_diary": null,
+    "l2_vector": null,
+    "l3_cold": null,
+    "metadata_db": null,
+    "projection": null,
+    "system": null,
+    "truth": null,
+    "truth/strata.db": {
+      "sha256": "5b58a693e3e55889a5fe933c1c90f3cadc9a075c3205168f13acf4448a200623",
+      "mtime_ns": 1796728692833095340
+    },
+    "wings": null,
+    "wings/users": null,
+    "wings/users/synthetic": null,
+    "wings/users/synthetic/general": null,
+    "wings/users/synthetic/general/2026-12-08.md": {
+      "sha256": "71c96caae797017a8fc419e4550d90d4d35f3fa0c0e19e6adb2a9e155411225d",
+      "mtime_ns": 1796728692720670226
+    }
+  },
+  "started_at_utc": "2026-12-08T11:18:12.721274+00:00",
+  "finished_at_utc": "2026-12-08T11:18:12.855083+00:00",
+  "started_at_shanghai": "2026-12-08T19:18:12.721274+08:00",
+  "finished_at_shanghai": "2026-12-08T19:18:12.855083+08:00"
+}
