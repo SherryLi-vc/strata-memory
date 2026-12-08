@@ -6,6 +6,7 @@ import unittest
 from dataclasses import FrozenInstanceError
 from decimal import Decimal
 from pathlib import Path
+from types import MappingProxyType
 
 VECTORS = Path(__file__).resolve().parents[1] / "docs/设计/E05/decision-profile-01"
 
@@ -22,6 +23,53 @@ class DecisionCase(unittest.TestCase):
 
 
 class DecisionTests(DecisionCase):
+    def test_proxy_input_boundary(self):
+        c = self.c
+        calls = []
+
+        class CallbackDict(dict):
+            def trap(self, *args):
+                calls.append("callback")
+                raise RuntimeError("synthetic proxy callback must not run")
+
+            items = keys = values = get = __iter__ = __len__ = __getitem__ = __contains__ = trap
+
+        proxy = MappingProxyType(CallbackDict())
+
+        def reject(operation):
+            with self.assertRaises(c.DecisionContractError) as cm:
+                operation()
+            self.assertEqual((cm.exception.code, cm.exception.field), ("INPUT_INVALID", "record"))
+
+        req = self.request()
+        for cls in c._TYPES:
+            if cls is c.DecisionResponse:
+                reject(lambda: cls.from_mapping(proxy, request=req, profile="generic"))
+            else:
+                reject(lambda: cls.from_mapping(proxy))
+        reject(
+            lambda: c.RequestedModel.from_mapping(
+                MappingProxyType({"gateway": "local", "requested_model": "synthetic"})
+            )
+        )
+        reject(lambda: c.parse_decision_request(proxy))
+        reject(lambda: c.RequestedModel(proxy, "synthetic"))
+        for field in ("model", "scope"):
+            data = json.loads((VECTORS / "three-types.request.json").read_bytes())
+            data[field] = proxy
+            reject(lambda: c.parse_decision_request(data))
+        data = json.loads((VECTORS / "three-types.request.json").read_bytes())
+        data["questions"][0] = proxy
+        reject(lambda: c.parse_decision_request(data))
+        data = json.loads((VECTORS / "three-types.request.json").read_bytes())
+        data["questions"][1]["criteria"][0] = proxy
+        reject(lambda: c.parse_decision_request(data))
+        reject(lambda: c.ChoiceAnswer("q", "choice", "x", None, (proxy,)))
+        object.__setattr__(req, "model", proxy)
+        reject(lambda: c.encode_jev_request(req))
+        reject(lambda: c.validate_jev_request(req))
+        self.assertEqual(calls, [])
+
     def test_golden_bytes(self):
         for name in ("three-types", "unicode-escapes"):
             req = self.c.parse_decision_request((VECTORS / f"{name}.request.json").read_bytes())
@@ -112,6 +160,32 @@ class ResponseTests(DecisionCase):
         )
         fields.update(changes)
         return c.DecisionResponse(**fields, request=req, profile=profile)
+
+    def test_response_proxy_revalidation(self):
+        calls = []
+
+        class CallbackDict(dict):
+            def trap(self, *args):
+                calls.append("callback")
+                raise RuntimeError("synthetic proxy callback must not run")
+
+            items = keys = values = get = __iter__ = __len__ = __getitem__ = __contains__ = trap
+
+        proxy = MappingProxyType(CallbackDict())
+
+        def reject(operation):
+            with self.assertRaises(self.c.DecisionContractError) as cm:
+                operation()
+            self.assertEqual((cm.exception.code, cm.exception.field), ("INPUT_INVALID", "record"))
+
+        reject(lambda: self.response(model=proxy))
+        reject(lambda: self.response(answers=(proxy,)))
+        reject(lambda: self.response(usage=proxy))
+        for field in ("model", "answers", "usage", "_bound_request"):
+            response = self.response()
+            object.__setattr__(response, field, (proxy,) if field == "answers" else proxy)
+            reject(lambda: self.c.validate_decision_response(self.request(), response, profile="generic"))
+        self.assertEqual(calls, [])
 
     def test_generic_unknown_vs_paid_profile(self):
         r = self.response()

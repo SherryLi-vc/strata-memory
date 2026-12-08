@@ -5,6 +5,7 @@ import json
 import unittest
 from dataclasses import FrozenInstanceError
 from decimal import localcontext
+from types import MappingProxyType
 
 
 def binding():
@@ -55,6 +56,47 @@ def reservation():
 
 
 class BudgetTests(unittest.TestCase):
+    def test_proxy_input_boundary(self):
+        c = self.c
+        calls = []
+
+        class CallbackDict(dict):
+            def trap(self, *args):
+                calls.append("callback")
+                raise RuntimeError("synthetic proxy callback must not run")
+
+            items = keys = values = get = __iter__ = __len__ = __getitem__ = __contains__ = trap
+
+        proxy = MappingProxyType(CallbackDict())
+
+        def reject(operation):
+            with self.assertRaises(c.BudgetContractError) as cm:
+                operation()
+            self.assertEqual((cm.exception.code, cm.exception.field), ("INVALID_SHAPE", "record"))
+
+        for cls in c._TYPES:
+            reject(lambda: cls.from_mapping(proxy))
+        reject(
+            lambda: c.BudgetModel.from_mapping(MappingProxyType({"gateway": "local", "requested_model": "synthetic"}))
+        )
+        for parse in (c.parse_reservation_request, c.parse_reservation, c.parse_settlement):
+            reject(lambda: parse(proxy))
+        reject(lambda: c.BudgetModel(proxy, "synthetic"))
+        for field in ("model", "scope"):
+            data = binding()
+            data[field] = proxy
+            reject(lambda: c.BudgetBinding.from_mapping(data))
+        data = reservation()
+        data["binding"] = proxy
+        reject(lambda: c.parse_reservation(data))
+        data = settlement()
+        data["usage_source"] = proxy
+        reject(lambda: c.parse_settlement(data))
+        value = c.parse_reservation(reservation())
+        object.__setattr__(value.binding, "model", proxy)
+        reject(lambda: c.validate_budget_fields(value))
+        self.assertEqual(calls, [])
+
     def setUp(self):
         try:
             self.c = importlib.import_module("strata_memory.algorithms.budget_contracts")

@@ -12,7 +12,6 @@ from dataclasses import InitVar, dataclass, fields
 from datetime import datetime, timezone
 from decimal import Decimal, DecimalException, localcontext
 from enum import Enum
-from types import MappingProxyType
 from typing import Literal
 
 MAX_BYTES = 1_048_576
@@ -174,7 +173,7 @@ def _measure(value):
             visit(_utc(item).isoformat(), depth + 1)
         elif kind is DecisionReason:
             visit(item.value, depth + 1)
-        elif kind in (dict, MappingProxyType, list, tuple) or kind in _TYPES:
+        elif kind in (dict, list, tuple) or kind in _TYPES:
             if id(item) in active:
                 _fail()
             active.add(id(item))
@@ -189,7 +188,7 @@ def _measure(value):
                     if len(item) > budget:
                         _fail("INPUT_LIMIT")
                     charge(2 + max(0, len(item) - 1))
-                    if kind in (dict, MappingProxyType):
+                    if kind is dict:
                         charge(len(item))
                         for key, child in item.items():
                             if type(key) is not str:
@@ -210,7 +209,7 @@ def _measure(value):
 def _preflight(value, depth=0):
     if depth > 16:
         _fail("INPUT_LIMIT")
-    if type(value) in (dict, MappingProxyType):
+    if type(value) is dict:
         # Only called on DTO structures, not arbitrary provider metadata.
         for key in ("questions", "answers", "criteria", "probabilities"):
             if key in value and value[key] is not None:
@@ -219,12 +218,12 @@ def _preflight(value, depth=0):
             children = value.get(key)
             if type(children) in (list, tuple):
                 for child in children:
-                    if type(child) in (dict, MappingProxyType):
+                    if type(child) is dict:
                         _preflight(child, depth + 1)
 
 
 def _mapping(cls, value):
-    if type(value) not in (dict, MappingProxyType):
+    if type(value) is not dict:
         _fail()
     _preflight(value)
     allowed = {f.name for f in fields(cls)}
@@ -349,7 +348,7 @@ class ScoreQuestion(_DTO):
 def _question(value):
     if type(value) in (NoulQuestion, ChoiceQuestion, ScoreQuestion):
         return _typed(type(value), value)
-    if type(value) not in (dict, MappingProxyType):
+    if type(value) is not dict:
         _fail()
     tag = value.get("type")
     if type(tag) is not str:
@@ -484,7 +483,7 @@ class ScoreAnswer(_DTO):
 def _answer(value):
     if type(value) in (NoulAnswer, ChoiceAnswer, ScoreAnswer):
         return _typed(type(value), value)
-    if type(value) not in (dict, MappingProxyType):
+    if type(value) is not dict:
         _fail()
     tag = value.get("type")
     if type(tag) is not str:

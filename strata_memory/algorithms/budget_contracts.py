@@ -9,7 +9,6 @@ import json
 import re
 from dataclasses import dataclass, fields
 from enum import StrEnum
-from types import MappingProxyType
 from typing import Literal
 
 MAX_INPUT_BYTES = 1_048_576
@@ -153,7 +152,7 @@ def _bounded(value):
             if item.bit_length() > 64:
                 _fail(BudgetReason.LIMIT_EXCEEDED)
             charge(len(str(item)))
-        elif kind in (dict, MappingProxyType, list, tuple) or kind in _TYPES:
+        elif kind in (dict, list, tuple) or kind in _TYPES:
             if id(item) in active:
                 _fail()
             active.add(id(item))
@@ -168,7 +167,7 @@ def _bounded(value):
                     if len(item) > budget:
                         _fail(BudgetReason.LIMIT_EXCEEDED)
                     charge(2 + max(0, len(item) - 1))
-                    if kind in (dict, MappingProxyType):
+                    if kind is dict:
                         charge(len(item))
                         for key, child in item.items():
                             if type(key) is not str:
@@ -266,7 +265,7 @@ class _DTO:
     @classmethod
     def from_mapping(cls, payload):
         payload = _decode(payload)
-        if type(payload) not in (dict, MappingProxyType):
+        if type(payload) is not dict:
             _fail()
         names = {f.name for f in fields(cls)}
         if len(payload) != len(names) or set(payload) != names:

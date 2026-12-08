@@ -1,0 +1,32 @@
+{
+  "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+  "source_sha": "8b74cf487675dfd939aae91927cf4ceddd4bc5aa",
+  "freeze_sha": "a1783ce70c372eb18a4ea965ee18cffdb1a7e05a",
+  "producer_review_sha": "34dbad9b2af5ec45ebfaf4a56ae83da1ade9228e",
+  "consumer_review_sha": "f8e447ae5d6549ae06596cdf6c22dd25d522e290",
+  "fifo_closed_review_sha": "a29dffb9e5433c07aa7b50b16c59ce1a25733479",
+  "files": {
+    "strata_memory/algorithms/decision_contracts.py": {
+      "previous_sha256": "983f7ad79366692ec016c09dc29b9f5f677e6aa906202b681c841875965753b8",
+      "source_sha256": "5648d09bdb468ff19d8eda5ce20a492731a9d7810a55ec64b4f3405dd4073e07",
+      "exact_source_equal": true
+    },
+    "strata_memory/algorithms/budget_contracts.py": {
+      "previous_sha256": "07d40ac71bc8aa764cba542eb2ae93e98625f8331cf63e34dac9f377f3d33126",
+      "source_sha256": "db909cbcbcb8373dddeb61a3b7128eb6cb23229f271f8373b6dd28d15553875b",
+      "exact_source_equal": true
+    },
+    "tests/test_decision_contracts.py": {
+      "previous_sha256": "959bbda075efff43221e0dcfc36cbfffbd4e748de931607d0a237a71440bbbfa",
+      "source_sha256": "3a7b242272708fd35e4f43ae7ebde68dd8dfda1ddb12ff883b4d9c6a776a3208",
+      "exact_source_equal": true
+    },
+    "tests/test_budget_contracts.py": {
+      "previous_sha256": "b68068e305f47f30f839dd719b924dc0c4d524a6edcdba9224db8687f712db6a",
+      "source_sha256": "27bc4d30b231daa394259c613342fb764af8ff3f365481a3a1319c44be7a5ae9",
+      "exact_source_equal": true
+    }
+  },
+  "validation": "source hashes and parent equality only; no tests/build; await R2 integration approval",
+  "production_approval": false
+}
