@@ -1,0 +1,60 @@
+{
+  "imports": [
+    {
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-07-s2b1/strata-memory-dev",
+      "source_sha": "2d1dfa875d3e7cd9a0db4eaee236379ce7c03f1e",
+      "review_shas": [
+        "30798c9986abd4c8d650318420904e936563ae91",
+        "13a3dd89b69cce88010878ab7ec28eaf77bdb825"
+      ],
+      "files": {
+        "strata_memory/control/trust_config.py": "c29a6615baabacfb6920d766b297bfd053be60142eee64577f1832373a41ee75",
+        "strata_memory/control/trust_stage.py": "41005d9e93bd600ee0578b5286ec9bd58c1b7e2a9d7da520d2918778fe24ab2a",
+        "strata_memory/governance/project_access.py": "e068ed39f39c7837128daf5e48ff782b827a444cb6df7a518a392f80bcbcbdc7",
+        "tests/control/test_s2_config.py": "5ad0b9a2ecb1127d359619bd244ce9d769c63118d9e2a473a487098f8b8f54ad"
+      }
+    },
+    {
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "source_sha": "c656a325c1ad6867964da5b25387cd5f8fc7a3cb",
+      "review_shas": [
+        "d054c5d4249bdf05e1a47c76a2fe39d261b6a3d9"
+      ],
+      "files": {
+        "strata_memory/algorithms/evidence_binding.py": "c7c07e5aa700e5b6750497e3c0ac58645fb32cfe9ff59eb050fbfdee9cd20e40",
+        "tests/test_evidence_binding.py": "22824398c90a9907e3d137d005469782b8af20390debbc338bf57a133f5ca4b3",
+        "docs/\u8bbe\u8ba1/E05/evidence-binding-02/binding.canonical.json": "5a288f494e0be05d002192f7c4b93d9fb1166ad3d849e2e88740f50226be7792",
+        "docs/\u8bbe\u8ba1/E05/evidence-binding-02/snapshot-not-applicable.canonical.json": "506bf921189688360a237ab44e4f1be9b1403265d30a59369d8cbe3cca0cb3e5"
+      }
+    },
+    {
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "source_sha": "f5906d5eb131daa7657a8d57a1ac9006a1667bbd",
+      "review_shas": [
+        "2e1bd4f89e4932d2bd237328fe605dea2186088f"
+      ],
+      "files": {
+        "strata_memory/algorithms/evidence_assessment.py": "d81b69b031337eb9f584d3f160eb07cb7cd0915bd3826003d30181734e14e3d4",
+        "tests/test_evidence_assessment.py": "d029511fa05b5c50cff149ad06fa7b96bf928342405477a8e0a1447b71cb329f",
+        "docs/\u8bbe\u8ba1/E05/evidence-matrix-03/matrix-oracles.json": "316920f190aca5b5ad944e032342ab96b99578ebaf6a276d82daf2f2e99c7504",
+        "docs/\u8bbe\u8ba1/E05/evidence-matrix-03/receipt.canonical.json": "44ffcf83e6879fc6d923d766f24dd87021dad570e30c06ffe39ee00dee2b068d",
+        "docs/\u8bbe\u8ba1/E05/evidence-matrix-03/eligibility.canonical.json": "5f48a053066313684d4beac295b8dac9671137b0615585da0f58fc8ac7475c89"
+      }
+    },
+    {
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "source_sha": "abe2d27afa9d2192279b981ac2085a6c325836c4",
+      "review_shas": [
+        "d72afea1d6849f36f964dac465023a58d98335d1"
+      ],
+      "files": {
+        "strata_memory/algorithms/evidence.py": "7229c8aeb111e0ee8f77bb3ffb4462bd73bb524e6eb57878f9d4ccfed5ff7c6d",
+        "tests/test_evidence_authority.py": "f6825a26d2907f383f8ed85f9ab24a3058432f3b5564ec2040b9331f5ca32a73"
+      }
+    }
+  ],
+  "existing_files_equal_to_source_parent": true,
+  "existing_E08_Git_prefix_identical": true,
+  "validation": "exact bytes only; no test/build; wait E10 provenance and Decision key delta",
+  "production_approval": false
+}

@@ -505,3 +505,43 @@ def _load_fixture_git(request, cancel):
                                   request.first_line, request.last_line, selected.decode('utf-8'))
     except (_ReadFailure, OSError, ValueError, _configparser.Error):
         return _LoadUnavailable.VALUE
+
+
+class _DeclarationMatch(_Enum):
+    """Untrusted declaration agreement, never production eligibility."""
+
+    MATCH = 'declaration_match'
+    UNAVAILABLE = 'resource_unavailable'
+
+
+def _match_declared_formal_use(*, expected_binding, receipt, eligibility) -> _DeclarationMatch:
+    """Match three exact E05 declarations without manufacturing trust.
+
+    Dependency imports are deferred so the separately approved fixture/pure
+    slices remain importable without E05. Missing dependencies are an environment
+    error, not a forged UNAVAILABLE business outcome. No substitute DTOs exist.
+    """
+    from .evidence_assessment import (
+        EligibilityResultV2,
+        EvidenceAssessmentError,
+        VerificationReceiptV2,
+        validate_assessment_fields,
+    )
+    from .evidence_binding import BindingV2, EvidenceBindingError, canonical_binding_bytes
+
+    if (type(expected_binding) is not BindingV2 or type(receipt) is not VerificationReceiptV2
+            or type(eligibility) is not EligibilityResultV2):
+        return _DeclarationMatch.UNAVAILABLE
+    try:
+        expected_bytes = canonical_binding_bytes(expected_binding)
+        validate_assessment_fields(receipt)
+        # InitVar is not retained: explicitly associate this receipt on EVERY call.
+        validate_assessment_fields(eligibility, receipt=receipt)
+        if canonical_binding_bytes(receipt.binding) != expected_bytes:
+            return _DeclarationMatch.UNAVAILABLE
+        if receipt.status != 'verified' or eligibility.status != 'eligible':
+            return _DeclarationMatch.UNAVAILABLE
+    except (EvidenceBindingError, EvidenceAssessmentError):
+        return _DeclarationMatch.UNAVAILABLE
+    # Do not catch TypeError/programmer errors, interrupts, exits or cancellation.
+    return _DeclarationMatch.MATCH

@@ -689,16 +689,26 @@ def _database_shape(conn):
 
 
 def _schema(conn, *, require_stage):
+    # Explicit, versioned extension only. Import lazily to avoid a module cycle;
+    # unknown/partial B1 tables or migration records still fail closed.
+    from .trust_config import CONFIG_DDL, CONFIG_MIGRATION, CONFIG_TABLES
+
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     targets = {"trust_stage_candidates", "trust_stage_audit"}
     present = names.intersection(targets)
     migrations = conn.execute("SELECT migration_id,schema_version,applied_at FROM control_migrations").fetchall()
     ids = {r["migration_id"] for r in migrations}
     exists = MIGRATION in ids
+    config_present = names.intersection(CONFIG_TABLES)
+    config_exists = CONFIG_MIGRATION in ids
+    if (config_present and config_present != CONFIG_TABLES) or bool(config_present) != config_exists:
+        raise _Failure("CAPABILITY_UNAVAILABLE")
+    if config_exists and not exists:
+        raise _Failure("CAPABILITY_UNAVAILABLE")
     if (
         (present and present != targets)
         or bool(present) != exists
-        or not ids <= {"E00-CONTROL-0001", MIGRATION}
+        or not ids <= {"E00-CONTROL-0001", MIGRATION, CONFIG_MIGRATION}
         or "E00-CONTROL-0001" not in ids
     ):
         raise _Failure("CAPABILITY_UNAVAILABLE")
@@ -708,7 +718,7 @@ def _schema(conn, *, require_stage):
         _utc(row["applied_at"])
     with sqlite3.connect(":memory:") as reference:
         reference.row_factory = sqlite3.Row
-        for sql in (*LEGACY_DDL, *S1_DDL, *(_STAGE_DDL if exists else ())):
+        for sql in (*LEGACY_DDL, *S1_DDL, *(_STAGE_DDL if exists else ()), *(CONFIG_DDL if config_exists else ())):
             reference.execute(sql)
         if _database_shape(reference) != _database_shape(conn):
             raise _Failure("CAPABILITY_UNAVAILABLE")

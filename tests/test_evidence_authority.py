@@ -1,9 +1,12 @@
 """Synthetic scope only; no production authority or resolver is exercised."""
+import asyncio
 import contextlib
+import copy
 import dataclasses
 import hashlib
 import importlib
 import itertools
+import json
 import os
 import pathlib
 import subprocess
@@ -427,6 +430,254 @@ class FixtureGitTests(unittest.TestCase):
         self.assertTrue(launched[0].stderr.closed)
         with self.assertRaises(ProcessLookupError):
             os.killpg(launched[0].pid, 0)
+
+
+
+
+class DeclarationMatchTests(unittest.TestCase):
+    """Run only against fixed real E05 implementations; never substitute DTOs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.b = importlib.import_module('strata_memory.algorithms.evidence_binding')
+        cls.a = importlib.import_module('strata_memory.algorithms.evidence_assessment')
+        cls.r = importlib.import_module('strata_memory.algorithms.evidence_reference')
+
+    def setUp(self):
+        self.assertTrue(hasattr(e, '_match_declared_formal_use'), 'declaration consumer not implemented')
+        instant = {'kind': 'instant', 'value': '2026-12-08T00:00:00.000000Z'}
+        self.context = {
+            'schema_version': 2, 'context_id': '66666666-6666-4666-8666-666666666666',
+            'request_id': '77777777-7777-4777-8777-777777777777', 'question_sha256': 'a'*64,
+            'evidence_rules': {'reference_encoding': 'evidence-reference-json/1',
+                               'binding_encoding': 'evidence-binding-json/2',
+                               'trust_rule': 'synthetic.trust/1', 'coverage_rule': 'synthetic.coverage/1'},
+            'control_snapshot': {
+                'schema_version': 1,
+                'scope': {'tenant_id': '', 'user_id': 'u', 'binding_id': 'b', 'project_id': 'p',
+                          'memory_space_id': 'm', 'module_id': None},
+                'use': {'use_mode': 'formal', 'purpose_id': 'synthetic.purpose/1', 'purpose_revision': 1,
+                        'question_digest': 'b'*64, 'claim_digest': None,
+                        'as_of': copy.deepcopy(instant), 'known_at': copy.deepcopy(instant)},
+                'versions': {
+                    'schema_version': 1, 'authority_id': '11111111-1111-4111-8111-111111111111',
+                    'activation_id': '22222222-2222-4222-8222-222222222222',
+                    'canonical_instance_id': '33333333-3333-4333-8333-333333333333',
+                    'principal_id': '44444444-4444-4444-8444-444444444444',
+                    'release_id': '55555555-5555-4555-8555-555555555555',
+                    'release_manifest_digest': 'c'*64, 'trust_state': 'active',
+                    **dict.fromkeys(('activation_generation', 'purpose_revision', 'principal_revision',
+                                     'policy_revision', 'canonical_epoch', 'deletion_epoch', 'graph_epoch',
+                                     'trust_revision', 'approval_config_revision', 'registration_revision',
+                                     'approval_revision', 'conflict_revision'), 1),
+                    'rules': {'control_rule': 'synthetic.control/1', 'context_encoding': 'strata.control-json/1',
+                              'purpose_rule': 'synthetic.purpose/1', 'verifier_rule': 'synthetic.verifier/1',
+                              'eligibility_rule': 'synthetic.eligibility/1', 'delivery_rule': 'synthetic.delivery/1',
+                              'graph_rule': None, 'recovery_rule': None},
+                },
+                'checked_at': '2026-12-08T00:00:01.000000Z',
+                'credential_valid_until': '2026-12-08T01:00:00.000000Z',
+                'binding_valid_until': '2026-12-08T01:00:00.000000Z',
+            },
+        }
+        self.source = self.r.EvidenceReference.from_mapping({
+            'repository_id': 'repo', 'document_id': 'doc', 'path': 'docs/evidence.md',
+            'commit_algorithm': 'sha1', 'commit': 'a'*40, 'approval_ref': 'approval',
+            'section': {'kind': 'line_range', 'blob_sha256': 'b'*64, 'start_line': 1, 'end_line': 2},
+            'section_sha256': 'c'*64,
+        })
+        self.binding = self.build(self.context)
+        self.receipt, self.eligibility = self.pair(self.binding)
+
+    def build(self, context, *, target=None, content=None, sources=None):
+        return self.b.build_binding(
+            schema_version=2, context=self.b.parse_evidence_context(context),
+            target=self.r.TargetRef.from_mapping(target or {'kind': 'canonical', 'id': 'record',
+                                                           'revision': {'state': 'known', 'value': 1}}),
+            content_sha256=content or 'd'*64, sources=[self.source] if sources is None else sources,
+        )
+
+    def pair(self, binding):
+        raw = json.loads(self.b.canonical_binding_bytes(binding))
+        receipt = self.a.parse_verification_receipt({
+            'schema_version': 2, 'receipt_id': 'receipt', 'binding': raw, 'status': 'verified',
+            'coverage': {'schema_version': 2, 'binding': raw, 'domain_id': 'domain',
+                         'domain_revision': {'state': 'known', 'value': 1},
+                         'coverage_rule': 'synthetic.coverage/1', 'outcome': 'complete_clear',
+                         'checked_at': '2026-12-08T00:00:02.000000Z', 'reason': 'OK'},
+            'assessed_at': '2026-12-08T00:00:03.000000Z', 'verified_at': '2026-12-08T00:00:03.000000Z',
+            'valid_until': {'kind': 'instant', 'value': '2026-12-08T00:30:00.000000Z'}, 'reason': 'OK',
+        })
+        eligibility = self.a.parse_eligibility({
+            'schema_version': 2, 'eligibility_id': 'eligibility', 'binding': raw, 'receipt_id': 'receipt',
+            'status': 'eligible', 'evaluated_at': '2026-12-08T00:00:04.000000Z',
+            'valid_until': {'kind': 'instant', 'value': '2026-12-08T00:30:00.000000Z'}, 'reason': 'OK',
+        }, receipt=receipt)
+        return receipt, eligibility
+
+    def match(self, **changes):
+        args = {'expected_binding': self.binding, 'receipt': self.receipt, 'eligibility': self.eligibility}
+        args.update(changes)
+        return e._match_declared_formal_use(**args)
+
+    def test_positive_real_dtos_are_only_declaration_match(self):
+        self.assertIs(self.match(), e._DeclarationMatch.MATCH)
+        self.assertNotIsInstance(self.match(), self.a.EligibilityResultV2)
+
+    def test_every_snapshot_binding_axis_differs_with_valid_recomputed_digest(self):
+        # Compare entire canonical binding; do not test broken self-digests here.
+        leaves = []
+        def walk(value, path=()):
+            for key, item in value.items():
+                if type(item) is dict:
+                    walk(item, path+(key,))
+                elif key not in ('schema_version', 'kind', 'use_mode', 'trust_state', 'context_encoding',
+                                 'reference_encoding', 'binding_encoding'):
+                    leaves.append((path+(key,), item))
+        walk(self.context)
+        for path, old in leaves:
+            changed = copy.deepcopy(self.context)
+            parent = changed
+            for key in path[:-1]:
+                parent = parent[key]
+            if type(old) is int:
+                new = old+1
+            elif old is None:
+                new = 'f'*64 if path[-1] == 'claim_digest' else 'synthetic.changed/1'
+            elif old.endswith('Z'):
+                new = old.replace('00:00:', '00:01:').replace('01:00:', '02:00:')
+            elif len(old) == 36:
+                new = '88888888-8888-4888-8888-888888888888'
+            elif len(old) == 64:
+                new = 'f'*64
+            else:
+                new = old+'-changed'
+            parent[path[-1]] = new
+            if path[-1] == 'purpose_revision':
+                changed['control_snapshot']['use']['purpose_revision'] = new
+                changed['control_snapshot']['versions']['purpose_revision'] = new
+            with self.subTest(path=path):
+                expected = self.build(changed)  # upstream performs real digest generation/validation
+                self.assertNotEqual(self.b.canonical_binding_bytes(expected),
+                                    self.b.canonical_binding_bytes(self.binding))
+                self.assertIs(self.match(expected_binding=expected), e._DeclarationMatch.UNAVAILABLE)
+
+    def test_target_content_and_sources_differ_with_valid_digests(self):
+        changed_source = dataclasses.replace(self.source, path='docs/other.md')
+        candidates = (
+            self.build(self.context, target={'kind': 'canonical', 'id': 'other',
+                                            'revision': {'state': 'known', 'value': 1}}),
+            self.build(self.context, target={'kind': 'canonical', 'id': 'record',
+                                            'revision': {'state': 'known', 'value': 2}}),
+            self.build(self.context, content='f'*64), self.build(self.context, sources=[changed_source]),
+        )
+        for expected in candidates:
+            self.assertIs(self.match(expected_binding=expected), e._DeclarationMatch.UNAVAILABLE)
+
+    def test_receipt_identity_and_nested_tampering_rechecked_each_call(self):
+        for object_name, field, value in (
+            ('eligibility', 'receipt_id', 'wrong'), ('receipt', 'receipt_id', 'wrong'),
+            ('eligibility', 'status', 'unknown'), ('receipt', 'status', 'unknown'),
+            ('expected_binding', 'binding_sha256', '0'*64),
+        ):
+            receipt, eligibility = self.pair(self.binding)
+            args = {'expected_binding': copy.deepcopy(self.binding), 'receipt': receipt, 'eligibility': eligibility}
+            object.__setattr__(args[object_name], field, value)
+            with self.subTest(object_name=object_name, field=field):
+                self.assertIs(e._match_declared_formal_use(**args), e._DeclarationMatch.UNAVAILABLE)
+        self.assertIs(self.match(), e._DeclarationMatch.MATCH)
+        object.__setattr__(self.eligibility.binding.context.control_snapshot, 'wire', b'{}')
+        self.assertIs(self.match(), e._DeclarationMatch.UNAVAILABLE)
+
+    def test_receipt_explicitly_supplied_on_every_eligibility_revalidation(self):
+        # Wrap the real implementation, never replace its validation result.
+        real = self.a.validate_assessment_fields
+        calls = []
+        def record(value, **kwargs):
+            if type(value) is self.a.EligibilityResultV2:
+                calls.append(kwargs.get('receipt'))
+            return real(value, **kwargs)
+        with patch.object(self.a, 'validate_assessment_fields', side_effect=record):
+            self.assertIs(self.match(), e._DeclarationMatch.MATCH)
+            self.assertIs(self.match(), e._DeclarationMatch.MATCH)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all(value is self.receipt for value in calls))
+        with self.assertRaises(self.a.EvidenceAssessmentError):
+            real(self.eligibility)  # proves this real validator requires explicit linkage
+
+    def test_control_only_snapshot_and_raw_objects_never_enter_formal_match(self):
+        raw = copy.deepcopy(self.context['control_snapshot'])
+        raw['use']['use_mode'] = 'control_only'
+        declaration = self.b.parse_snapshot_declaration(raw)
+        for invalid in (declaration, raw, declaration.wire, None, object()):
+            self.assertIs(self.match(expected_binding=invalid), e._DeclarationMatch.UNAVAILABLE)
+        context = copy.deepcopy(self.context)
+        context['control_snapshot'] = raw
+        with self.assertRaises(self.b.EvidenceBindingError):
+            self.b.parse_evidence_context(context)
+        # Even if normal construction was bypassed, the consumer must revalidate.
+        object.__setattr__(self.binding.context, 'control_snapshot', declaration)
+        self.assertIs(self.match(), e._DeclarationMatch.UNAVAILABLE)
+
+    def test_well_formed_nonpositive_pairs_do_not_match(self):
+        for status, reason in (('denied', 'AUTHZ_DENIED'), ('stale', 'VERSION_CHANGED'),
+                               ('unavailable', 'SOURCE_UNAVAILABLE')):
+            raw = json.loads(self.a.canonical_assessment_bytes(self.receipt))
+            raw.update(status=status, reason=reason, verified_at=None, valid_until={'kind': 'unknown'})
+            raw['coverage'].update(outcome='incomplete', reason=reason, domain_id=None,
+                                   domain_revision={'state': 'missing'}, checked_at=None)
+            receipt = self.a.parse_verification_receipt(raw)
+            eligible = json.loads(self.a.canonical_assessment_bytes(self.eligibility, receipt=self.receipt))
+            eligible.update(status='denied' if status == 'denied' else 'needs_verification', reason=reason,
+                            valid_until={'kind': 'unknown'})
+            result = self.a.parse_eligibility(eligible, receipt=receipt)
+            self.assertIs(self.match(receipt=receipt, eligibility=result), e._DeclarationMatch.UNAVAILABLE)
+        raw = json.loads(self.a.canonical_assessment_bytes(self.eligibility, receipt=self.receipt))
+        for status in ('excluded', 'needs_verification'):
+            raw.update(status=status, reason='USE_INELIGIBLE', valid_until={'kind': 'unknown'})
+            result = self.a.parse_eligibility(raw, receipt=self.receipt)
+            self.assertIs(self.match(eligibility=result), e._DeclarationMatch.UNAVAILABLE)
+
+    def test_disputed_and_background_history_declarations_do_not_match(self):
+        raw = json.loads(self.a.canonical_assessment_bytes(self.receipt))
+        raw.update(status='disputed', reason='DISCLOSABLE_CONFLICT', verified_at=None,
+                   valid_until={'kind': 'unknown'})
+        raw['coverage'].update(outcome='complete_disclosable_conflict', reason='DISCLOSABLE_CONFLICT')
+        receipt = self.a.parse_verification_receipt(raw)
+        value = json.loads(self.a.canonical_assessment_bytes(self.eligibility, receipt=self.receipt))
+        value.update(status='needs_verification', reason='DISCLOSABLE_CONFLICT', valid_until={'kind': 'unknown'})
+        eligibility = self.a.parse_eligibility(value, receipt=receipt)
+        self.assertIs(self.match(receipt=receipt, eligibility=eligibility), e._DeclarationMatch.UNAVAILABLE)
+        for mode, status in (('background', 'background_only'), ('history', 'history_only')):
+            context = copy.deepcopy(self.context)
+            context['control_snapshot']['use']['use_mode'] = mode
+            binding = self.build(context)
+            raw_binding = json.loads(self.b.canonical_binding_bytes(binding))
+            raw = json.loads(self.a.canonical_assessment_bytes(self.receipt))
+            raw['binding'] = raw_binding
+            raw['coverage']['binding'] = raw_binding
+            receipt = self.a.parse_verification_receipt(raw)
+            value = json.loads(self.a.canonical_assessment_bytes(self.eligibility, receipt=self.receipt))
+            value.update(binding=raw_binding, status=status, reason='USE_INELIGIBLE')
+            eligibility = self.a.parse_eligibility(value, receipt=receipt)
+            self.assertIs(self.match(expected_binding=binding, receipt=receipt, eligibility=eligibility),
+                          e._DeclarationMatch.UNAVAILABLE)
+
+    def test_interrupt_exit_cancellation_and_programmer_errors_are_not_swallowed(self):
+        for error in (KeyboardInterrupt(), SystemExit(), asyncio.CancelledError(), RuntimeError('bug')):
+            with self.subTest(error=type(error).__name__), patch.object(
+                    self.a, 'validate_assessment_fields', side_effect=error):
+                with self.assertRaises(type(error)):
+                    self.match()
+
+    def test_matching_has_no_io_clock_or_diagnostic_logging(self):
+        targets = ('builtins.open', 'os.open', 'os.getenv', 'socket.socket', 'sqlite3.connect',
+                   'subprocess.Popen', 'time.time', 'time.monotonic', 'logging.Logger._log')
+        with contextlib.ExitStack() as stack:
+            for target in targets:
+                stack.enter_context(patch(target, side_effect=AssertionError('forbidden side effect')))
+            self.assertIs(self.match(), e._DeclarationMatch.MATCH)
+            self.assertIs(self.match(receipt=None), e._DeclarationMatch.UNAVAILABLE)
 
 
 if __name__ == '__main__':
