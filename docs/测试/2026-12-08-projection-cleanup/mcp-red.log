@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_mcp_partial_cleanup_is_recorded_as_partial ________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x104df7fb0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-18/test_mcp_partial_cleanup_is_re0'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x104df5cd0>
+
+    @pytest.mark.asyncio
+    async def test_mcp_partial_cleanup_is_recorded_as_partial(env, monkeypatch):
+        import json
+        from strata_memory import server
+        from strata_memory.config import Config
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        store.db_path.with_name('strata.db.projection_registry.json').write_text('broken')
+        config = Config(palace_path=str(root))
+        monkeypatch.setattr(server, '_get_state', lambda **kwargs: (config, store, None, None, None))
+        monkeypatch.setattr(server, 'is_initialized', lambda: True)
+        response = await server.handle_call_tool('forget_memory', {'user_id': 'alice', 'memory_id': row['id']})
+        assert json.loads(response[0].text)['status'] == 'partial'
+        with store._conn() as conn:
+            trajectory = conn.execute("SELECT result_status FROM trajectory WHERE tool_name='forget_memory'").fetchone()
+>       assert trajectory['result_status'] == 'partial'
+E       AssertionError: assert 'ok' == 'partial'
+E         
+E         - partial
+E         + ok
+
+tests/test_projection_cleanup.py:335: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_projection_cleanup.py::test_mcp_partial_cleanup_is_recorded_as_partial
+1 failed in 0.37s

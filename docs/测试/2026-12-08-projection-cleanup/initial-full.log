@@ -1,0 +1,121 @@
+.........................................................F...F.......... [ 32%]
+........................................................................ [ 64%]
+.............................................F.......................... [ 96%]
+.......                                                                  [100%]
+=================================== FAILURES ===================================
+________________ test_forget_by_id_is_gone_from_store_and_index ________________
+
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-11/test_forge...tore.TruthStore object at 0x10594bd40>, <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x10594b140>)
+
+    def test_forget_by_id_is_gone_from_store_and_index(env):
+        cfg, store, chroma = env
+        kept = _commit(
+            cfg,
+            store,
+            user_id="user_a",
+            memory_type="factual_truth",
+            fact_claim="The API gateway listens on port 8017 in production.",
+        )
+        doomed = _commit(
+            cfg,
+            store,
+            user_id="user_a",
+            memory_type="user_preference",
+            fact_claim="User prefers the Monokai Pro theme with dark mode.",
+        )
+        chroma.add(
+            documents=["doomed"],
+            metadatas=[{"user_id": "user_a", "tenant_id": ""}],
+            ids=[doomed["memory_id"]],
+            embeddings=[[0.1, 0.2, 0.3, 0.4]],
+        )
+    
+        result = forget_memories(
+            store=store,
+            chroma=chroma,
+            user_id="user_a",
+            memory_id=doomed["memory_id"],
+        )
+>       assert result["status"] == "ok"
+E       AssertionError: assert 'partial' == 'ok'
+E         
+E         - ok
+E         + partial
+
+tests/test_forget_export.py:81: AssertionError
+______ test_forget_pagination_deletes_all_rows_when_following_next_offset ______
+
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-11/test_forge...tore.TruthStore object at 0x1059488c0>, <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x105b10230>)
+
+    def test_forget_pagination_deletes_all_rows_when_following_next_offset(env):
+        _cfg, store, chroma = env
+        for i in range(4100):
+            store.insert_memory(
+                tenant_id="",
+                user_id="user_a",
+                session_id="",
+                memory_type="factual_truth",
+                fact_claim=f"Pagination fixture memory {i}.",
+                content_hash=f"pagination-{i}",
+                confidence=0.9,
+            )
+    
+        offset = 0
+        deleted = 0
+        while True:
+            page = forget_memories(
+                store=store,
+                chroma=chroma,
+                user_id="user_a",
+                match_all=True,
+                confirm=True,
+                limit=2000,
+                offset=offset,
+            )
+>           assert page["status"] == "ok"
+E           AssertionError: assert 'partial' == 'ok'
+E             
+E             - ok
+E             + partial
+
+tests/test_forget_export.py:288: AssertionError
+________ test_forget_memory_defaults_to_hard_delete_with_include_chain _________
+
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-11/test_forge...st_forget_memory_defaults_to0/palace'), <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x105949e20>)
+
+    def test_forget_memory_defaults_to_hard_delete_with_include_chain(env):
+        cfg, store, _, chroma = env
+        first = _commit(
+            cfg,
+            store,
+            memory_type="decision_record",
+            fact_claim=CLAIM,
+            source_repo="https://example.com/strata-memory",
+            source_path="docs/design/decision.md",
+            source_rev=REV_A,
+            source_logic_key="sot",
+        )
+        second = _commit(
+            cfg,
+            store,
+            memory_type="decision_record",
+            fact_claim="On 2026-08-20 the team restated SQLite as the memory source of truth.",
+            source_repo="https://example.com/strata-memory",
+            source_path="docs/design/decision.md",
+            source_rev=REV_B,
+            source_logic_key="sot",
+            supersedes_id=first["memory_id"],
+        )
+        result = forget_memories(store=store, chroma=chroma, user_id="user_a", memory_id=second["memory_id"])
+>       assert result["status"] == "ok"
+E       AssertionError: assert 'partial' == 'ok'
+E         
+E         - ok
+E         + partial
+
+tests/test_source_pointer_export_projection.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_forget_export.py::test_forget_by_id_is_gone_from_store_and_index
+FAILED tests/test_forget_export.py::test_forget_pagination_deletes_all_rows_when_following_next_offset
+FAILED tests/test_source_pointer_export_projection.py::test_forget_memory_defaults_to_hard_delete_with_include_chain
+3 failed, 220 passed in 18.09s

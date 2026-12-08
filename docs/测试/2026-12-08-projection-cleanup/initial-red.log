@@ -1,0 +1,398 @@
+FFFFF.FFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_forget_cleans_multiple_registered_roots_after_restart __________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x10576bce0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_forget_cleans_multiple_re0'))
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_forget_cleans_multiple_re0')
+
+    def test_forget_cleans_multiple_registered_roots_after_restart(env, tmp_path):
+        store, root = env
+        row = insert(store)
+        other = tmp_path / 'other'
+        for out in (root, other):
+            dump(store, out, user_id='alice')
+            assert row['fact_claim'] in blob(out)
+        restarted = TruthStore(store.db_path)
+        result = forget_memories(store=restarted, user_id='alice', memory_id=row['id'])
+>       assert result['projection_cleanup']['status'] == 'ok'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'projection_cleanup'
+
+tests/test_projection_cleanup.py:40: KeyError
+_______________ test_rebuild_removes_empty_user_snapshot[delete] _______________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13650>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_rebuild_removes_empty_use0'))
+change = 'delete'
+
+    @pytest.mark.parametrize('change', ['delete', 'archive', 'expire'])
+    def test_rebuild_removes_empty_user_snapshot(env, change):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        if change == 'delete':
+            store.delete_ids([row['id']], user_id='alice')
+        elif change == 'archive':
+            store.archive(row['id'])
+        else:
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET expires_at='2000-01-01' WHERE id=?", (row['id'],))
+        dump(store, root)
+>       assert row['fact_claim'] not in blob(root)
+E       AssertionError: assert 'Private amb...yment detail' not in '# Strata Me...ent detail\n'
+E         
+E         'Private amber deployment detail' is contained here:
+E           _truth]** Private amber deployment detail  
+E             `id=3b8163d4c28c4fb1` conf=0.95
+E           ---
+E           strata_projection: true
+E           memory_type: factual_truth...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+tests/test_projection_cleanup.py:60: AssertionError
+______________ test_rebuild_removes_empty_user_snapshot[archive] _______________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b66660>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_rebuild_removes_empty_use1'))
+change = 'archive'
+
+    @pytest.mark.parametrize('change', ['delete', 'archive', 'expire'])
+    def test_rebuild_removes_empty_user_snapshot(env, change):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        if change == 'delete':
+            store.delete_ids([row['id']], user_id='alice')
+        elif change == 'archive':
+            store.archive(row['id'])
+        else:
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET expires_at='2000-01-01' WHERE id=?", (row['id'],))
+        dump(store, root)
+>       assert row['fact_claim'] not in blob(root)
+E       AssertionError: assert 'Private amb...yment detail' not in '# Strata Me...ent detail\n'
+E         
+E         'Private amber deployment detail' is contained here:
+E           _truth]** Private amber deployment detail  
+E             `id=5a1ce33a6eab48e8` conf=0.95
+E           ---
+E           strata_projection: true
+E           memory_type: factual_truth...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+tests/test_projection_cleanup.py:60: AssertionError
+_______________ test_rebuild_removes_empty_user_snapshot[expire] _______________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67200>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_rebuild_removes_empty_use2'))
+change = 'expire'
+
+    @pytest.mark.parametrize('change', ['delete', 'archive', 'expire'])
+    def test_rebuild_removes_empty_user_snapshot(env, change):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        if change == 'delete':
+            store.delete_ids([row['id']], user_id='alice')
+        elif change == 'archive':
+            store.archive(row['id'])
+        else:
+            with store._conn() as conn:
+                conn.execute("UPDATE memories SET expires_at='2000-01-01' WHERE id=?", (row['id'],))
+        dump(store, root)
+>       assert row['fact_claim'] not in blob(root)
+E       AssertionError: assert 'Private amb...yment detail' not in '# Strata Me...ent detail\n'
+E         
+E         'Private amber deployment detail' is contained here:
+E           _truth]** Private amber deployment detail  
+E             `id=f5586da40b464ef0` conf=0.95
+E           ---
+E           strata_projection: true
+E           memory_type: factual_truth...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+tests/test_projection_cleanup.py:60: AssertionError
+____________ test_tenant_and_user_isolation_including_empty_tenant _____________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b65a90>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_tenant_and_user_isolation0'))
+
+    def test_tenant_and_user_isolation_including_empty_tenant(env):
+        store, root = env
+        default = insert(store, claim='Empty tenant fact')
+        acme = insert(store, tenant='acme', claim='Acme private fact')
+        bob = insert(store, user='bob', claim='Bob private fact')
+        dump(store, root)
+>       assert acme['fact_claim'] not in blob(root)
+E       AssertionError: assert 'Acme private fact' not in '# Strata Me...ivate fact\n'
+E         
+E         'Acme private fact' is contained here:
+E           _truth]** Acme private fact  
+E             `id=75d5eec3ae954ab7` conf=0.95
+E           ---
+E           strata_projection: true
+E           memory_type: factual_truth...
+E         
+E         ...Full output truncated (20 lines hidden), use '-vv' to show
+
+tests/test_projection_cleanup.py:69: AssertionError
+_____________________ test_unsafe_identifiers_are_encoded ______________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13530>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_unsafe_identifiers_are_en0'))
+
+    def test_unsafe_identifiers_are_encoded(env):
+        store, root = env
+        insert(store, user='../../escape', tenant='../outside')
+        dump(store, root, tenant_id='../outside')
+        expected = root / 'projection/tenants/..%2Foutside/users/..%2F..%2Fescape/factual_truth.md'
+>       assert expected.is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_unsafe_identifiers_are_en0/projection/tenants/..%2Foutside/users/..%2F..%2Fescape/factual_truth.md').is_file
+
+tests/test_projection_cleanup.py:97: AssertionError
+_______________ test_conflicting_files_are_preserved[user_file] ________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b12d20>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre0'))
+kind = 'user_file'
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre0')
+
+    @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
+    def test_conflicting_files_are_preserved(env, kind, tmp_path):
+        store, root = env
+        insert(store)
+        path = root / ('projection/README.md' if kind.startswith('readme') else 'projection/users/alice/factual_truth.md')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        note = tmp_path / 'note.txt'
+        note.write_text('User note must survive')
+        if 'symlink' in kind:
+            path.symlink_to(note)
+        else:
+            path.write_text('User note must survive')
+>       with pytest.raises((ValueError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
+
+tests/test_projection_cleanup.py:113: Failed
+________________ test_conflicting_files_are_preserved[symlink] _________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x105357710>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre1'))
+kind = 'symlink'
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre1')
+
+    @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
+    def test_conflicting_files_are_preserved(env, kind, tmp_path):
+        store, root = env
+        insert(store)
+        path = root / ('projection/README.md' if kind.startswith('readme') else 'projection/users/alice/factual_truth.md')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        note = tmp_path / 'note.txt'
+        note.write_text('User note must survive')
+        if 'symlink' in kind:
+            path.symlink_to(note)
+        else:
+            path.write_text('User note must survive')
+>       with pytest.raises((ValueError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
+
+tests/test_projection_cleanup.py:113: Failed
+_________________ test_conflicting_files_are_preserved[readme] _________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b659d0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre2'))
+kind = 'readme'
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre2')
+
+    @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
+    def test_conflicting_files_are_preserved(env, kind, tmp_path):
+        store, root = env
+        insert(store)
+        path = root / ('projection/README.md' if kind.startswith('readme') else 'projection/users/alice/factual_truth.md')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        note = tmp_path / 'note.txt'
+        note.write_text('User note must survive')
+        if 'symlink' in kind:
+            path.symlink_to(note)
+        else:
+            path.write_text('User note must survive')
+>       with pytest.raises((ValueError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
+
+tests/test_projection_cleanup.py:113: Failed
+_____________ test_conflicting_files_are_preserved[readme_symlink] _____________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67020>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre3'))
+kind = 'readme_symlink'
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre3')
+
+    @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
+    def test_conflicting_files_are_preserved(env, kind, tmp_path):
+        store, root = env
+        insert(store)
+        path = root / ('projection/README.md' if kind.startswith('readme') else 'projection/users/alice/factual_truth.md')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        note = tmp_path / 'note.txt'
+        note.write_text('User note must survive')
+        if 'symlink' in kind:
+            path.symlink_to(note)
+        else:
+            path.write_text('User note must survive')
+>       with pytest.raises((ValueError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
+
+tests/test_projection_cleanup.py:113: Failed
+_______________ test_two_databases_cannot_share_projection_root ________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b66ea0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_two_databases_cannot_shar0'))
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_two_databases_cannot_shar0')
+
+    def test_two_databases_cannot_share_projection_root(env, tmp_path):
+        store, root = env
+        other = TruthStore(store.db_path.with_name('other.db'))
+        insert(store)
+        insert(other, claim='Other database private content')
+        dump(store, root)
+        before = blob(root)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_projection_cleanup.py:126: Failed
+_______ test_corrupt_registry_reports_partial_after_authoritative_delete _______
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67a70>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_corrupt_registry_reports_0'))
+
+    def test_corrupt_registry_reports_partial_after_authoritative_delete(env):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        store.db_path.with_name('strata.db.projection_registry.json').write_text('invalid json')
+        result = forget_memories(store=store, user_id='alice', memory_id=row['id'])
+>       assert result['status'] == 'partial'
+E       AssertionError: assert 'ok' == 'partial'
+E         
+E         - partial
+E         + ok
+
+tests/test_projection_cleanup.py:140: AssertionError
+______ test_crash_temporary_file_is_cleaned_or_explicitly_blocked[False] _______
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b65e20>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_crash_temporary_file_is_c0'))
+truncated = False
+
+    @pytest.mark.parametrize('truncated', [False, True])
+    def test_crash_temporary_file_is_cleaned_or_explicitly_blocked(env, truncated):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        final = root / 'projection/users/alice/factual_truth.md'
+        temp = final.with_name('.factual_truth.md.strata-tmp')
+        temp.write_text('incomplete' if truncated else final.read_text())
+        result = forget_memories(store=store, user_id='alice', memory_id=row['id'])
+        assert result['status'] == ('partial' if truncated else 'ok')
+>       assert temp.exists() == truncated
+E       AssertionError: assert True == False
+E        +  where True = exists()
+E        +    where exists = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_crash_temporary_file_is_c0/projection/users/alice/.factual_truth.md.strata-tmp').exists
+
+tests/test_projection_cleanup.py:157: AssertionError
+_______ test_crash_temporary_file_is_cleaned_or_explicitly_blocked[True] _______
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b766f0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_crash_temporary_file_is_c1'))
+truncated = True
+
+    @pytest.mark.parametrize('truncated', [False, True])
+    def test_crash_temporary_file_is_cleaned_or_explicitly_blocked(env, truncated):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        final = root / 'projection/users/alice/factual_truth.md'
+        temp = final.with_name('.factual_truth.md.strata-tmp')
+        temp.write_text('incomplete' if truncated else final.read_text())
+        result = forget_memories(store=store, user_id='alice', memory_id=row['id'])
+>       assert result['status'] == ('partial' if truncated else 'ok')
+E       AssertionError: assert 'ok' == 'partial'
+E         
+E         - partial
+E         + ok
+
+tests/test_projection_cleanup.py:156: AssertionError
+____________ test_cleanup_failure_can_retry_without_remaining_rows _____________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b772f0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_cleanup_failure_can_retry0'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b744d0>
+
+    def test_cleanup_failure_can_retry_without_remaining_rows(env, monkeypatch):
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        path = root / 'projection/users/alice/factual_truth.md'
+        from pathlib import Path
+        original = Path.unlink
+        def fail(self, *args, **kwargs):
+            if self == path:
+                raise PermissionError('private failure detail')
+            return original(self, *args, **kwargs)
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', fail)
+            result = forget_memories(store=store, user_id='alice', memory_id=row['id'])
+>       assert result['status'] == 'partial'
+E       AssertionError: assert 'ok' == 'partial'
+E         
+E         - partial
+E         + ok
+
+tests/test_projection_cleanup.py:176: AssertionError
+_________ test_forget_cannot_be_followed_by_stale_inflight_projection __________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b74ec0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_forget_cannot_be_followed0'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b74d10>
+
+    def test_forget_cannot_be_followed_by_stale_inflight_projection(env, monkeypatch):
+        store, root = env
+        row = insert(store)
+        other = TruthStore(store.db_path)
+        read, release, deleting = Event(), Event(), Event()
+        original = store.iter_for_index
+        def snapshot(**kwargs):
+            rows = original(**kwargs)
+            read.set()
+            assert release.wait(10)
+            return rows
+        original_delete = other.delete_ids
+        def delete(*args, **kwargs):
+            deleting.set()
+            return original_delete(*args, **kwargs)
+        monkeypatch.setattr(store, 'iter_for_index', snapshot)
+        monkeypatch.setattr(other, 'delete_ids', delete)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            projected = pool.submit(dump, store, root)
+            assert read.wait(10)
+            forgotten = pool.submit(forget_memories, store=other, user_id='alice', memory_id=row['id'])
+            try:
+                assert deleting.wait(10)
+>               assert other.get_by_id(row['id']) is not None
+E               AssertionError: assert None is not None
+E                +  where None = get_by_id('c62312bc1a6f4967')
+E                +    where get_by_id = <strata_memory.storage.truth_store.TruthStore object at 0x106b74e30>.get_by_id
+
+tests/test_projection_cleanup.py:208: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_projection_cleanup.py::test_forget_cleans_multiple_registered_roots_after_restart
+FAILED tests/test_projection_cleanup.py::test_rebuild_removes_empty_user_snapshot[delete]
+FAILED tests/test_projection_cleanup.py::test_rebuild_removes_empty_user_snapshot[archive]
+FAILED tests/test_projection_cleanup.py::test_rebuild_removes_empty_user_snapshot[expire]
+FAILED tests/test_projection_cleanup.py::test_tenant_and_user_isolation_including_empty_tenant
+FAILED tests/test_projection_cleanup.py::test_unsafe_identifiers_are_encoded
+FAILED tests/test_projection_cleanup.py::test_conflicting_files_are_preserved[user_file]
+FAILED tests/test_projection_cleanup.py::test_conflicting_files_are_preserved[symlink]
+FAILED tests/test_projection_cleanup.py::test_conflicting_files_are_preserved[readme]
+FAILED tests/test_projection_cleanup.py::test_conflicting_files_are_preserved[readme_symlink]
+FAILED tests/test_projection_cleanup.py::test_two_databases_cannot_share_projection_root
+FAILED tests/test_projection_cleanup.py::test_corrupt_registry_reports_partial_after_authoritative_delete
+FAILED tests/test_projection_cleanup.py::test_crash_temporary_file_is_cleaned_or_explicitly_blocked[False]
+FAILED tests/test_projection_cleanup.py::test_crash_temporary_file_is_cleaned_or_explicitly_blocked[True]
+FAILED tests/test_projection_cleanup.py::test_cleanup_failure_can_retry_without_remaining_rows
+FAILED tests/test_projection_cleanup.py::test_forget_cannot_be_followed_by_stale_inflight_projection
+16 failed, 1 passed in 0.39s

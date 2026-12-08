@@ -1,0 +1,5 @@
+Execution output excerpts:
+ruff check .: All checks passed!
+ruff format --check changed projection, projection_state, forget and test files: 4 files already formatted
+git diff --cached --check (implementation commit): exit 0
+MCP initialize/list_tools passed; tools=13; isolated temporary palace.

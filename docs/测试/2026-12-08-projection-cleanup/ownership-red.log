@@ -1,0 +1,41 @@
+.................FF..                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_scope_marker_alone_does_not_own_user_note ________________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106d77020>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-12/test_scope_marker_alone_does_n0'))
+
+    def test_scope_marker_alone_does_not_own_user_note(env):
+        store, root = env
+        insert(store)
+        note = root / 'projection/users/alice/factual_truth.md'
+        note.parent.mkdir(parents=True)
+        note.write_text('strata_scope: ["", "alice"]\nUser note')
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_projection_cleanup.py:236: Failed
+_____________ test_unregistered_legacy_user_is_not_certified_clean _____________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106d75c10>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-12/test_unregistered_legacy_user_0'))
+
+    def test_unregistered_legacy_user_is_not_certified_clean(env):
+        store, root = env
+        insert(store, user='bob')
+        row = insert(store)
+        dump(store, root, user_id='bob')
+        legacy = root / 'projection/users/alice/factual_truth.md'
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('strata_projection: true\nLegacy private text')
+        result = forget_memories(store=store, user_id='alice', memory_id=row['id'])
+>       assert result['status'] == 'partial'
+E       AssertionError: assert 'ok' == 'partial'
+E         
+E         - partial
+E         + ok
+
+tests/test_projection_cleanup.py:250: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_projection_cleanup.py::test_scope_marker_alone_does_not_own_user_note
+FAILED tests/test_projection_cleanup.py::test_unregistered_legacy_user_is_not_certified_clean
+2 failed, 19 passed in 0.49s

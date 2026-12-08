@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_partial_cleanup_reports_files_already_removed ______________
+
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x11011b950>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-17/test_partial_cleanup_reports_f0'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11011bc50>
+
+    def test_partial_cleanup_reports_files_already_removed(env, monkeypatch):
+        from pathlib import Path
+        store, root = env
+        row = insert(store)
+        dump(store, root)
+        blocked = root / 'projection/users/alice/factual_truth.md'
+        original = Path.unlink
+        def fail(self, *args, **kwargs):
+            if self == blocked:
+                raise PermissionError('blocked')
+            return original(self, *args, **kwargs)
+        monkeypatch.setattr(Path, 'unlink', fail)
+        result = forget_memories(store=store, user_id='alice', memory_id=row['id'])
+        assert result['status'] == 'partial'
+>       assert result['projection_cleanup']['files_removed'] == 1
+E       assert 0 == 1
+
+tests/test_projection_cleanup.py:316: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_projection_cleanup.py::test_partial_cleanup_reports_files_already_removed
+1 failed in 0.14s
