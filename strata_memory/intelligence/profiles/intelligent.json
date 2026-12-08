@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "profile": "intelligent",
+  "config_revision": "static-v1",
+  "reranker": {
+    "enabled": false,
+    "provider": "siliconflow",
+    "model": "BAAI/bge-reranker-v2-m3",
+    "endpoint": "https://api.siliconflow.cn/v1/rerank"
+  },
+  "decision": {
+    "enabled": false,
+    "provider": "openrouter_jev",
+    "model": "typesafe/jev-1.14",
+    "endpoint": "https://openrouter.ai/api/alpha/decisions",
+    "mode": "shadow",
+    "secret_ref": {
+      "kind": "env",
+      "locator": "OPENROUTER_API_KEY"
+    }
+  },
+  "llm": {
+    "enabled": false
+  },
+  "prediction": {
+    "enabled": false
+  }
+}

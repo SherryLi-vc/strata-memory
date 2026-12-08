@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profile": "lite",
+  "config_revision": "static-v1",
+  "reranker": {
+    "enabled": false
+  },
+  "decision": {
+    "enabled": false
+  },
+  "llm": {
+    "enabled": false
+  },
+  "prediction": {
+    "enabled": false
+  }
+}

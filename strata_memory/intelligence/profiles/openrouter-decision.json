@@ -1,0 +1,13 @@
+{
+  "decision": {
+    "enabled": false,
+    "provider": "openrouter_jev",
+    "model": "typesafe/jev-1.14",
+    "endpoint": "https://openrouter.ai/api/alpha/decisions",
+    "mode": "shadow",
+    "secret_ref": {
+      "kind": "env",
+      "locator": "OPENROUTER_API_KEY"
+    }
+  }
+}

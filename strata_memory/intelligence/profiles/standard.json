@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "profile": "standard",
+  "config_revision": "static-v1",
+  "reranker": {
+    "enabled": false,
+    "provider": "siliconflow",
+    "model": "BAAI/bge-reranker-v2-m3",
+    "endpoint": "https://api.siliconflow.cn/v1/rerank"
+  },
+  "decision": {
+    "enabled": false
+  },
+  "llm": {
+    "enabled": false
+  },
+  "prediction": {
+    "enabled": false
+  }
+}
