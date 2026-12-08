@@ -79,12 +79,40 @@ class ProjectAccessRegistry:
                 token_hash TEXT PRIMARY KEY, binding_id TEXT NOT NULL REFERENCES bindings(binding_id),
                 allowed_ops TEXT NOT NULL, expires_at REAL NOT NULL, revoked INTEGER NOT NULL DEFAULT 0)""")
 
+    @classmethod
+    def open_existing(cls, path: Path):
+        """Open an existing legacy registry without creating directories/schema.
+
+        Experimental controlled registries must use the explicit control service;
+        even a partial control marker must not silently downgrade to legacy.
+        """
+        path = Path(path)
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("Existing registry required")
+        registry = cls.__new__(cls)
+        registry.path = path.resolve(strict=True)
+        registry._must_exist = True
+        with registry._conn() as conn:
+            tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if not {"bindings", "credentials"} <= tables:
+                raise ValueError("Existing registry schema required")
+        return registry
+
     @contextmanager
     def _conn(self):
-        conn = sqlite3.connect(self.path, timeout=30)
+        if getattr(self, "_must_exist", False):
+            conn = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=30)
+        else:
+            conn = sqlite3.connect(self.path, timeout=30)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
         try:
+            if conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE name IN "
+                "('control_authority','control_bindings','control_principals','control_rule_set',"
+                "'control_purposes','activation_transition','control_migrations')"
+            ).fetchone():
+                raise ValueError("Controlled registry requires the experimental control service")
             yield conn
             conn.commit()
         except Exception:
