@@ -1,0 +1,14 @@
+{
+  "source_sha": "882f941a2191600ad7688c8f39621d2aa5af9b30",
+  "argv": [
+    "/tmp/strata-explore-venv/bin/python",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/verification-wheel-01/check_installed.py",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/verification-wheel-01/installed",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/strata-memory-dev/docs/\u8bbe\u8ba1/E05/decision-profile-01/three-types.request.json",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/verification-wheel-01/response.json"
+  ],
+  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/verification-wheel-01",
+  "started_at": "2026-12-08T12:50:08.459111+00:00",
+  "ended_at": "2026-12-08T12:50:08.646018+00:00",
+  "exit_code": 0
+}
