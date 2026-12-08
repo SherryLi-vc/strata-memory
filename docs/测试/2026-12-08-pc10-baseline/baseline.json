@@ -1,0 +1,2576 @@
+{
+  "schema_version": 1,
+  "gate_status": "blocked",
+  "measurement_completed": true,
+  "revision": "72e8518912589edd16a3b44b62f3699da1cd2632",
+  "environment": {
+    "python": "3.12.8",
+    "platform": "macOS-15.7.3-arm64-arm-64bit",
+    "cpu_count": 8,
+    "ram_bytes": 17179869184,
+    "sqlite": "3.47.1"
+  },
+  "scope": "core only; no HTTP/Gateway, embeddings, models or external requests",
+  "timing": "per-request new TruthStore/Config plus recall; barrier wait excluded; full batch wall time included",
+  "cold_label": "first application request only; OS caches are not cleared",
+  "fixture": "fixed synthetic storage insertion in one transaction; not write-policy or write-throughput validation",
+  "quality": "30 exact marker questions across early/middle/late rows; not semantic reasoning evaluation",
+  "existing_diagnostic": {
+    "script": "scripts/recall_benchmark.py",
+    "facts": 6,
+    "questions": 8,
+    "purpose": "separate literal/paraphrase diagnostic, not this capacity benchmark"
+  },
+  "capacity": [
+    {
+      "rows": 1000,
+      "questions": 30,
+      "first_call": {
+        "index": 0,
+        "position": "early",
+        "latency_ms": 15.25749999564141,
+        "ok": true,
+        "top1": true,
+        "hit": true,
+        "truncated": true,
+        "returned": 1
+      },
+      "runs": [
+        {
+          "threads": 5,
+          "requests": 60,
+          "successful": 60,
+          "errors": 0,
+          "error_rate": 0.0,
+          "hit_rate_all_requests": 1.0,
+          "top1_rate_all_requests": 1.0,
+          "truncated_rate_all_requests": 1.0,
+          "success_latency_ms": {
+            "p50": 64.99116698978469,
+            "p95": 73.02167777670547
+          },
+          "returned_total": 60,
+          "returned_mean_success": 1.0,
+          "wall_seconds": 0.8394706660183147,
+          "attempted_requests_per_second": 71.47361120381422,
+          "successful_requests_per_second": 71.47361120381422,
+          "samples": [
+            {
+              "index": 0,
+              "position": "early",
+              "latency_ms": 66.40220899134874,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 1,
+              "position": "early",
+              "latency_ms": 64.53070801217109,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 2,
+              "position": "early",
+              "latency_ms": 61.49054109118879,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 3,
+              "position": "early",
+              "latency_ms": 33.41333393473178,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 4,
+              "position": "early",
+              "latency_ms": 51.78004107438028,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 5,
+              "position": "early",
+              "latency_ms": 69.34579100925475,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 6,
+              "position": "early",
+              "latency_ms": 33.862542011775076,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 7,
+              "position": "early",
+              "latency_ms": 70.13095798902214,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 8,
+              "position": "early",
+              "latency_ms": 68.17441701423377,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 9,
+              "position": "early",
+              "latency_ms": 68.25595803093165,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 10,
+              "position": "middle",
+              "latency_ms": 68.09033395256847,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 11,
+              "position": "middle",
+              "latency_ms": 70.21554093807936,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 12,
+              "position": "middle",
+              "latency_ms": 38.23449998162687,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 13,
+              "position": "middle",
+              "latency_ms": 71.50866696611047,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 14,
+              "position": "middle",
+              "latency_ms": 70.03679103218019,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 15,
+              "position": "middle",
+              "latency_ms": 70.03812491893768,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 16,
+              "position": "middle",
+              "latency_ms": 63.55954089667648,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 17,
+              "position": "middle",
+              "latency_ms": 73.43670795671642,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 18,
+              "position": "middle",
+              "latency_ms": 70.62949996907264,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 19,
+              "position": "middle",
+              "latency_ms": 34.6281670499593,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 20,
+              "position": "late",
+              "latency_ms": 32.68637496512383,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 21,
+              "position": "late",
+              "latency_ms": 71.47233292926103,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 22,
+              "position": "late",
+              "latency_ms": 70.8018330624327,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 23,
+              "position": "late",
+              "latency_ms": 64.72241599112749,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 24,
+              "position": "late",
+              "latency_ms": 67.91966699529439,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 25,
+              "position": "late",
+              "latency_ms": 76.2281249044463,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 26,
+              "position": "late",
+              "latency_ms": 73.50987498648465,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 27,
+              "position": "late",
+              "latency_ms": 46.68050003238022,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 28,
+              "position": "late",
+              "latency_ms": 66.85987499076873,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 29,
+              "position": "late",
+              "latency_ms": 72.99983408302069,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 30,
+              "position": "early",
+              "latency_ms": 66.48408400360495,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 31,
+              "position": "early",
+              "latency_ms": 65.98441593814641,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 32,
+              "position": "early",
+              "latency_ms": 54.783792002126575,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 33,
+              "position": "early",
+              "latency_ms": 37.262291996739805,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 34,
+              "position": "early",
+              "latency_ms": 52.509333938360214,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 35,
+              "position": "early",
+              "latency_ms": 68.42416699510068,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 36,
+              "position": "early",
+              "latency_ms": 59.86375000793487,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 37,
+              "position": "early",
+              "latency_ms": 39.58308300934732,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 38,
+              "position": "early",
+              "latency_ms": 64.1616249922663,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 39,
+              "position": "early",
+              "latency_ms": 61.014915932901204,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 40,
+              "position": "middle",
+              "latency_ms": 64.51920804101974,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 41,
+              "position": "middle",
+              "latency_ms": 65.63537498004735,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 42,
+              "position": "middle",
+              "latency_ms": 58.89962497167289,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 43,
+              "position": "middle",
+              "latency_ms": 23.7376659642905,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 44,
+              "position": "middle",
+              "latency_ms": 68.10712500009686,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 45,
+              "position": "middle",
+              "latency_ms": 58.11750004068017,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 46,
+              "position": "middle",
+              "latency_ms": 63.00445890519768,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 47,
+              "position": "middle",
+              "latency_ms": 24.650124949403107,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 48,
+              "position": "middle",
+              "latency_ms": 64.90774999838322,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 49,
+              "position": "middle",
+              "latency_ms": 61.53295806143433,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 50,
+              "position": "late",
+              "latency_ms": 33.563542063347995,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 51,
+              "position": "late",
+              "latency_ms": 70.36333298310637,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 52,
+              "position": "late",
+              "latency_ms": 69.92529099807143,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 53,
+              "position": "late",
+              "latency_ms": 72.23325001541525,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 54,
+              "position": "late",
+              "latency_ms": 63.658916973508894,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 55,
+              "position": "late",
+              "latency_ms": 65.07458398118615,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 56,
+              "position": "late",
+              "latency_ms": 68.4908750699833,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 57,
+              "position": "late",
+              "latency_ms": 63.755208044312894,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 58,
+              "position": "late",
+              "latency_ms": 25.73637501336634,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 59,
+              "position": "late",
+              "latency_ms": 66.38966605532914,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            }
+          ]
+        },
+        {
+          "threads": 20,
+          "requests": 60,
+          "successful": 60,
+          "errors": 0,
+          "error_rate": 0.0,
+          "hit_rate_all_requests": 1.0,
+          "top1_rate_all_requests": 1.0,
+          "truncated_rate_all_requests": 1.0,
+          "success_latency_ms": {
+            "p50": 251.41445850022137,
+            "p95": 598.499245889252
+          },
+          "returned_total": 60,
+          "returned_mean_success": 1.0,
+          "wall_seconds": 1.9121986660175025,
+          "attempted_requests_per_second": 31.37749286529981,
+          "successful_requests_per_second": 31.37749286529981,
+          "samples": [
+            {
+              "index": 0,
+              "position": "early",
+              "latency_ms": 155.60887497849762,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 1,
+              "position": "early",
+              "latency_ms": 212.8869170555845,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 2,
+              "position": "early",
+              "latency_ms": 516.0325829638168,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 3,
+              "position": "early",
+              "latency_ms": 213.9515420421958,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 4,
+              "position": "early",
+              "latency_ms": 174.31254195980728,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 5,
+              "position": "early",
+              "latency_ms": 154.72824999596924,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 6,
+              "position": "early",
+              "latency_ms": 213.48333300556988,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 7,
+              "position": "early",
+              "latency_ms": 131.7470419453457,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 8,
+              "position": "early",
+              "latency_ms": 41.92824999336153,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 9,
+              "position": "early",
+              "latency_ms": 603.087667026557,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 10,
+              "position": "middle",
+              "latency_ms": 394.90020798984915,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 11,
+              "position": "middle",
+              "latency_ms": 513.0697920685634,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 12,
+              "position": "middle",
+              "latency_ms": 283.37900002952665,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 13,
+              "position": "middle",
+              "latency_ms": 200.34491596743464,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 14,
+              "position": "middle",
+              "latency_ms": 123.1116660637781,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 15,
+              "position": "middle",
+              "latency_ms": 227.75700001511723,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 16,
+              "position": "middle",
+              "latency_ms": 701.7578340601176,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 17,
+              "position": "middle",
+              "latency_ms": 176.98500002734363,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 18,
+              "position": "middle",
+              "latency_ms": 815.463540959172,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 19,
+              "position": "middle",
+              "latency_ms": 75.66125004086643,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 20,
+              "position": "late",
+              "latency_ms": 298.6733749276027,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 21,
+              "position": "late",
+              "latency_ms": 254.4917919440195,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 22,
+              "position": "late",
+              "latency_ms": 147.7792909136042,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 23,
+              "position": "late",
+              "latency_ms": 416.64374992251396,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 24,
+              "position": "late",
+              "latency_ms": 414.64516695123166,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 25,
+              "position": "late",
+              "latency_ms": 306.01125000976026,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 26,
+              "position": "late",
+              "latency_ms": 297.67841601278633,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 27,
+              "position": "late",
+              "latency_ms": 248.17666597664356,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 28,
+              "position": "late",
+              "latency_ms": 305.20350008737296,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 29,
+              "position": "late",
+              "latency_ms": 262.2487499611452,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 30,
+              "position": "early",
+              "latency_ms": 263.06829194072634,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 31,
+              "position": "early",
+              "latency_ms": 502.32441700063646,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 32,
+              "position": "early",
+              "latency_ms": 248.33712505642325,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 33,
+              "position": "early",
+              "latency_ms": 305.0036659697071,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 34,
+              "position": "early",
+              "latency_ms": 73.95979098509997,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 35,
+              "position": "early",
+              "latency_ms": 256.07674999628216,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 36,
+              "position": "early",
+              "latency_ms": 416.84399999212474,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 37,
+              "position": "early",
+              "latency_ms": 598.2577500399202,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 38,
+              "position": "early",
+              "latency_ms": 98.5880420776084,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 39,
+              "position": "early",
+              "latency_ms": 504.5362910022959,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 40,
+              "position": "middle",
+              "latency_ms": 266.8163749622181,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 41,
+              "position": "middle",
+              "latency_ms": 211.96716709528118,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 42,
+              "position": "middle",
+              "latency_ms": 187.01862497255206,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 43,
+              "position": "middle",
+              "latency_ms": 267.2276250086725,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 44,
+              "position": "middle",
+              "latency_ms": 93.36616704240441,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 45,
+              "position": "middle",
+              "latency_ms": 201.73650002107024,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 46,
+              "position": "middle",
+              "latency_ms": 496.4133750181645,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 47,
+              "position": "middle",
+              "latency_ms": 396.7160420725122,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 48,
+              "position": "middle",
+              "latency_ms": 269.3320830585435,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 49,
+              "position": "middle",
+              "latency_ms": 162.5791669357568,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 50,
+              "position": "late",
+              "latency_ms": 183.5831250064075,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 51,
+              "position": "late",
+              "latency_ms": 398.2081658905372,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 52,
+              "position": "late",
+              "latency_ms": 174.90687500685453,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 53,
+              "position": "late",
+              "latency_ms": 278.12304196413606,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 54,
+              "position": "late",
+              "latency_ms": 201.9552499987185,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 55,
+              "position": "late",
+              "latency_ms": 187.05525004770607,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 56,
+              "position": "late",
+              "latency_ms": 48.107249895110726,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 57,
+              "position": "late",
+              "latency_ms": 232.28908295277506,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 58,
+              "position": "late",
+              "latency_ms": 173.8041660282761,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 59,
+              "position": "late",
+              "latency_ms": 287.72016696166247,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rows": 10000,
+      "questions": 30,
+      "first_call": {
+        "index": 0,
+        "position": "early",
+        "latency_ms": 51.15116701927036,
+        "ok": true,
+        "top1": true,
+        "hit": true,
+        "truncated": true,
+        "returned": 1
+      },
+      "runs": [
+        {
+          "threads": 5,
+          "requests": 60,
+          "successful": 60,
+          "errors": 0,
+          "error_rate": 0.0,
+          "hit_rate_all_requests": 1.0,
+          "top1_rate_all_requests": 1.0,
+          "truncated_rate_all_requests": 1.0,
+          "success_latency_ms": {
+            "p50": 124.06825000653043,
+            "p95": 147.60897499509156
+          },
+          "returned_total": 60,
+          "returned_mean_success": 1.0,
+          "wall_seconds": 1.6441327919019386,
+          "attempted_requests_per_second": 36.49340265915613,
+          "successful_requests_per_second": 36.49340265915613,
+          "samples": [
+            {
+              "index": 0,
+              "position": "early",
+              "latency_ms": 135.78866596799344,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 1,
+              "position": "early",
+              "latency_ms": 128.29758296720684,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 2,
+              "position": "early",
+              "latency_ms": 130.47925010323524,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 3,
+              "position": "early",
+              "latency_ms": 142.77208398561925,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 4,
+              "position": "early",
+              "latency_ms": 135.89783397037536,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 5,
+              "position": "early",
+              "latency_ms": 139.77795909158885,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 6,
+              "position": "early",
+              "latency_ms": 158.587290905416,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 7,
+              "position": "early",
+              "latency_ms": 139.22974991146475,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 8,
+              "position": "early",
+              "latency_ms": 159.29408289957792,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 9,
+              "position": "early",
+              "latency_ms": 147.53062499221414,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 10,
+              "position": "middle",
+              "latency_ms": 112.36208397895098,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 11,
+              "position": "middle",
+              "latency_ms": 127.66733404714614,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 12,
+              "position": "middle",
+              "latency_ms": 113.46208397299051,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 13,
+              "position": "middle",
+              "latency_ms": 117.07816598936915,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 14,
+              "position": "middle",
+              "latency_ms": 120.8988749422133,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 15,
+              "position": "middle",
+              "latency_ms": 134.16958297602832,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 16,
+              "position": "middle",
+              "latency_ms": 106.92799999378622,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 17,
+              "position": "middle",
+              "latency_ms": 111.87224998138845,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 18,
+              "position": "middle",
+              "latency_ms": 121.22900004032999,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 19,
+              "position": "middle",
+              "latency_ms": 133.54541698936373,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 20,
+              "position": "late",
+              "latency_ms": 116.98770907241851,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 21,
+              "position": "late",
+              "latency_ms": 106.67795792687684,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 22,
+              "position": "late",
+              "latency_ms": 113.68604109156877,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 23,
+              "position": "late",
+              "latency_ms": 119.1894169896841,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 24,
+              "position": "late",
+              "latency_ms": 112.86433401983231,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 25,
+              "position": "late",
+              "latency_ms": 144.4928329437971,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 26,
+              "position": "late",
+              "latency_ms": 114.6167500410229,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 27,
+              "position": "late",
+              "latency_ms": 146.2962090736255,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 28,
+              "position": "late",
+              "latency_ms": 143.32237502094358,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 29,
+              "position": "late",
+              "latency_ms": 140.99379093386233,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 30,
+              "position": "early",
+              "latency_ms": 113.91741596162319,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 31,
+              "position": "early",
+              "latency_ms": 119.12937497254461,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 32,
+              "position": "early",
+              "latency_ms": 109.85287500079721,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 33,
+              "position": "early",
+              "latency_ms": 107.26370802149177,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 34,
+              "position": "early",
+              "latency_ms": 114.46041602175683,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 35,
+              "position": "early",
+              "latency_ms": 144.28587502334267,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 36,
+              "position": "early",
+              "latency_ms": 146.671750000678,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 37,
+              "position": "early",
+              "latency_ms": 113.6015000520274,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 38,
+              "position": "early",
+              "latency_ms": 110.98954197950661,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 39,
+              "position": "early",
+              "latency_ms": 144.68666701577604,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 40,
+              "position": "middle",
+              "latency_ms": 104.68699992634356,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 41,
+              "position": "middle",
+              "latency_ms": 149.09762504976243,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 42,
+              "position": "middle",
+              "latency_ms": 146.06466703116894,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 43,
+              "position": "middle",
+              "latency_ms": 143.71566695626825,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 44,
+              "position": "middle",
+              "latency_ms": 118.00804093945771,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 45,
+              "position": "middle",
+              "latency_ms": 113.79924998618662,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 46,
+              "position": "middle",
+              "latency_ms": 114.05545903835446,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 47,
+              "position": "middle",
+              "latency_ms": 116.32687493693084,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 48,
+              "position": "middle",
+              "latency_ms": 104.30858295876533,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 49,
+              "position": "middle",
+              "latency_ms": 111.51625006459653,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 50,
+              "position": "late",
+              "latency_ms": 126.90749997273088,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 51,
+              "position": "late",
+              "latency_ms": 135.3836669586599,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 52,
+              "position": "late",
+              "latency_ms": 109.84000004827976,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 53,
+              "position": "late",
+              "latency_ms": 135.94612502492964,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 54,
+              "position": "late",
+              "latency_ms": 112.0026659918949,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 55,
+              "position": "late",
+              "latency_ms": 138.57645797543228,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 56,
+              "position": "late",
+              "latency_ms": 140.4535409528762,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 57,
+              "position": "late",
+              "latency_ms": 145.70854092016816,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 58,
+              "position": "late",
+              "latency_ms": 141.5880830027163,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 59,
+              "position": "late",
+              "latency_ms": 112.44766705203801,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            }
+          ]
+        },
+        {
+          "threads": 20,
+          "requests": 60,
+          "successful": 60,
+          "errors": 0,
+          "error_rate": 0.0,
+          "hit_rate_all_requests": 1.0,
+          "top1_rate_all_requests": 1.0,
+          "truncated_rate_all_requests": 1.0,
+          "success_latency_ms": {
+            "p50": 652.1529164747335,
+            "p95": 862.2137271042448
+          },
+          "returned_total": 60,
+          "returned_mean_success": 1.0,
+          "wall_seconds": 2.2390977080212906,
+          "attempted_requests_per_second": 26.796508158200254,
+          "successful_requests_per_second": 26.796508158200254,
+          "samples": [
+            {
+              "index": 0,
+              "position": "early",
+              "latency_ms": 360.13737495522946,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 1,
+              "position": "early",
+              "latency_ms": 450.5052090389654,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 2,
+              "position": "early",
+              "latency_ms": 370.14787504449487,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 3,
+              "position": "early",
+              "latency_ms": 385.82387496717274,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 4,
+              "position": "early",
+              "latency_ms": 656.4947079168633,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 5,
+              "position": "early",
+              "latency_ms": 648.7701250007376,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 6,
+              "position": "early",
+              "latency_ms": 601.0336659383029,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 7,
+              "position": "early",
+              "latency_ms": 418.29083301126957,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 8,
+              "position": "early",
+              "latency_ms": 640.854958910495,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 9,
+              "position": "early",
+              "latency_ms": 466.2247500382364,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 10,
+              "position": "middle",
+              "latency_ms": 643.7136250315234,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 11,
+              "position": "middle",
+              "latency_ms": 657.6205829624087,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 12,
+              "position": "middle",
+              "latency_ms": 665.7366669969633,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 13,
+              "position": "middle",
+              "latency_ms": 521.1249999701977,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 14,
+              "position": "middle",
+              "latency_ms": 553.947874926962,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 15,
+              "position": "middle",
+              "latency_ms": 475.0648750923574,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 16,
+              "position": "middle",
+              "latency_ms": 554.9472500570118,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 17,
+              "position": "middle",
+              "latency_ms": 649.8500830493867,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 18,
+              "position": "middle",
+              "latency_ms": 572.0260000089183,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 19,
+              "position": "middle",
+              "latency_ms": 635.4373330250382,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 20,
+              "position": "late",
+              "latency_ms": 654.4557499000803,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 21,
+              "position": "late",
+              "latency_ms": 690.0342500302941,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 22,
+              "position": "late",
+              "latency_ms": 743.0625419365242,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 23,
+              "position": "late",
+              "latency_ms": 718.3034169720486,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 24,
+              "position": "late",
+              "latency_ms": 738.3229170227423,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 25,
+              "position": "late",
+              "latency_ms": 696.4485000353307,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 26,
+              "position": "late",
+              "latency_ms": 746.7604159610346,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 27,
+              "position": "late",
+              "latency_ms": 706.7004169803113,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 28,
+              "position": "late",
+              "latency_ms": 759.411207982339,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 29,
+              "position": "late",
+              "latency_ms": 741.6282499907538,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 30,
+              "position": "early",
+              "latency_ms": 837.0715419296175,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 31,
+              "position": "early",
+              "latency_ms": 873.0695829726756,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 32,
+              "position": "early",
+              "latency_ms": 738.8207500334829,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 33,
+              "position": "early",
+              "latency_ms": 866.8452920392156,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 34,
+              "position": "early",
+              "latency_ms": 862.1923750033602,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 35,
+              "position": "early",
+              "latency_ms": 796.7794999713078,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 36,
+              "position": "early",
+              "latency_ms": 862.619417021051,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 37,
+              "position": "early",
+              "latency_ms": 836.3373338943347,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 38,
+              "position": "early",
+              "latency_ms": 754.3922499753535,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 39,
+              "position": "early",
+              "latency_ms": 742.9702499648556,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 40,
+              "position": "middle",
+              "latency_ms": 490.1836250210181,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 41,
+              "position": "middle",
+              "latency_ms": 494.91383298300207,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 42,
+              "position": "middle",
+              "latency_ms": 441.36304198764265,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 43,
+              "position": "middle",
+              "latency_ms": 659.8053330089897,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 44,
+              "position": "middle",
+              "latency_ms": 616.8483749497682,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 45,
+              "position": "middle",
+              "latency_ms": 663.3219580398872,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 46,
+              "position": "middle",
+              "latency_ms": 575.5454159807414,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 47,
+              "position": "middle",
+              "latency_ms": 633.2975840196013,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 48,
+              "position": "middle",
+              "latency_ms": 538.4331250097603,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 49,
+              "position": "middle",
+              "latency_ms": 642.0368750113994,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 50,
+              "position": "late",
+              "latency_ms": 565.4547919984907,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 51,
+              "position": "late",
+              "latency_ms": 560.6478330446407,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 52,
+              "position": "late",
+              "latency_ms": 575.2658330602571,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 53,
+              "position": "late",
+              "latency_ms": 656.0732499929145,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 54,
+              "position": "late",
+              "latency_ms": 525.7067909697071,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 55,
+              "position": "late",
+              "latency_ms": 698.1142091099173,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 56,
+              "position": "late",
+              "latency_ms": 677.1772920619696,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 57,
+              "position": "late",
+              "latency_ms": 674.3998340098187,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 58,
+              "position": "late",
+              "latency_ms": 658.1612919690087,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            },
+            {
+              "index": 59,
+              "position": "late",
+              "latency_ms": 592.7762920036912,
+              "ok": true,
+              "top1": true,
+              "hit": true,
+              "truncated": true,
+              "returned": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recovery": {
+    "gate_status": "blocked",
+    "product_recovery_implemented": false,
+    "latest_control": {
+      "old_token_rejected": true,
+      "deleted_requests_rejected": true,
+      "tombstones": 2,
+      "deleted_ledger_keys": 2,
+      "remaining_memories": 0
+    },
+    "observed_risks": {
+      "deleted_a_visible_after_restore": true,
+      "old_a_key_returns_deleted_id": true,
+      "old_b_key_recreates_deleted_fact": true,
+      "revoked_token_reauthorized": true
+    },
+    "snapshots": "old and latest snapshots retained within temporary experiment until report completion",
+    "safety_result": "U13/U16 blocked; risk reproduction is not a successful product restore"
+  },
+  "pending": [
+    "safe product recovery",
+    "HTTP default admission and 20 concurrency",
+    "post-commit connection loss",
+    "Gateway capacity",
+    "30-question model quality",
+    "UI",
+    "complete U01-U17 independent UAT"
+  ],
+  "tested_code_commit": "56dd34d39409d0d3674437059a6f6d1739d44d2c",
+  "code_hashes": {
+    "scripts/pc10_baseline.py": "2c4c184ea9036aa1c7271be6841490bc5e0cca8b3f218cf5c77de5542a5722db",
+    "tests/test_pc10_baseline.py": "83d7e36939cd9c92f754bf2dd92a583e86fa5f678a9a6740c25709ecb42b760b"
+  },
+  "provenance_note": "revision is HEAD at execution; the unchanged reviewed runner and tests were committed afterward; hashes bind the actual measurement implementation."
+}
