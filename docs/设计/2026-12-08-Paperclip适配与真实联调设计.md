@@ -37,3 +37,9 @@ Strata使用两个独立binding/palace和高熵凭证，文件权限0600，注�
 ## 5. 测试和审核顺序
 
 先文档独立审核提交；再编写脚本参数/输出脱敏/响应解析单元测试与合成fixtures；执行真实服务联调，发现Strata协议兼容问题先追加设计再修产品。保留现有300测试基线，新增代码执行相应Ruff/pytest。联调记录固定上游SHA/锁文件哈希、两个服务版本、环境、run/审批/工具证据及未测项；独立代码与文档复审后提交。
+
+## 6. 实测前置补充：任务作用域与严格拒绝判据
+
+固定SHA的requestApprovalForRecordedToolCall明确要求issue-scoped session；无issue的真实run返回approval_path_missing且不产生可审批记录。测试器须通过POST /api/companies/:id/issues为每个测试Agent创建独立合成任务，手动heartbeat的payload携issueId；session携同issueId，由上游核验公司/run上下文。若需checkout则由Agent使用官方接口完成，不直写DB。对应已批准写入只可由原Agent/run/issue执行，不换身份代执行。
+
+安全验收不能把任意HTTP失败当通过：跨公司须核验NOT_FOUND_OR_FORBIDDEN；吊销须核验明确认证拒绝且不包含已完成/重放的provider成功结果，网络或格式错误记失败/未验。刷新后除工具集合外还要重新发起remember、核对pending审批且SQLite不变，然后拒绝。每次断线/重放成功判断必须包含上游replayed语义，不能把状态非completed当失败。清理需记录成功/失败，不吞掉错误后宣称清理完成。
