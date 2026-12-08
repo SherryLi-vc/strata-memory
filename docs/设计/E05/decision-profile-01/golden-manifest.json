@@ -1,0 +1,26 @@
+{
+  "kind": "static_design_vectors_not_product_test_results",
+  "wire_version": "jev-wire/1",
+  "vectors": [
+    {
+      "id": "three-types",
+      "request_path": "three-types.request.json",
+      "wire_path": "three-types.wire.json",
+      "byte_length": 316,
+      "sha256": "d09c2889618d13c0e9f9f0038d6a57531572f2d34a3e96169b4cdb2f22fef98f",
+      "trailing_lf": false,
+      "synthetic_only": true,
+      "product_execution": "not_run"
+    },
+    {
+      "id": "unicode-escapes",
+      "request_path": "unicode-escapes.request.json",
+      "wire_path": "unicode-escapes.wire.json",
+      "byte_length": 171,
+      "sha256": "ac06b23626d6640d5cda27022c9e922b47496e61b408f904c0f187a6b033507c",
+      "trailing_lf": false,
+      "synthetic_only": true,
+      "product_execution": "not_run"
+    }
+  ]
+}

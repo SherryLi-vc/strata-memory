@@ -1,0 +1,518 @@
+{
+  "status": "proposed synthetic oracle; not executable test evidence",
+  "schema": "E05-fixtures-v1-proposed",
+  "scope": {
+    "tenant_id": "",
+    "user_id": "synthetic-user",
+    "binding_id": "synthetic-binding",
+    "project_id": "synthetic-project",
+    "memory_space_id": "synthetic-space",
+    "module_id": null
+  },
+  "schema5_row": {
+    "id": "synthetic-memory",
+    "tenant_id": "",
+    "user_id": "synthetic-user",
+    "session_id": "",
+    "memory_type": "decision_record",
+    "fact_claim": "Synthetic choice for a test.",
+    "summary": "",
+    "detail": "",
+    "confidence": 0.5,
+    "importance": 0.5,
+    "emotional_salience": 0.0,
+    "content_hash": "synthetic-content-hash",
+    "layer": "L2",
+    "status": "active",
+    "is_negative_schema": 0,
+    "is_scratch": 0,
+    "usage_count": 0,
+    "context_tags": "[]",
+    "room": "general",
+    "ttl_seconds": null,
+    "ttl_days": null,
+    "expires_at": null,
+    "valid_from": null,
+    "valid_to": null,
+    "created_at": "2026-12-08T00:00:00Z",
+    "updated_at": "2026-12-08T00:00:00Z",
+    "last_accessed": null,
+    "source": "commit_memory",
+    "supersedes_id": null,
+    "superseded_by": null,
+    "authority": "user",
+    "sensitivity": "normal",
+    "entity": "",
+    "validator_kind": "quality_kernel",
+    "provenance": "{}"
+  },
+  "annotations": {
+    "reason": null,
+    "source": null
+  },
+  "decision_request": {
+    "contract_version": "DECISION-v1-proposed",
+    "request_id": "synthetic-request",
+    "state": "Synthetic task: verify a proposed memory.",
+    "questions": [
+      {
+        "id": "relevant",
+        "type": "noul",
+        "instructions": "Does this concern the task?"
+      },
+      {
+        "id": "kind",
+        "type": "choice",
+        "instructions": "Classify this item.",
+        "criteria": {
+          "fact": "Observed item",
+          "proposal": "Proposed item"
+        }
+      },
+      {
+        "id": "importance",
+        "type": "score",
+        "instructions": "Assess importance.",
+        "criteria": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      }
+    ],
+    "model": {
+      "gateway": "openrouter",
+      "requested_model": "typesafe/jev-1.14"
+    },
+    "scope": {
+      "tenant_id": "",
+      "user_id": "synthetic-user",
+      "binding_id": "synthetic-binding",
+      "project_id": "synthetic-project",
+      "memory_space_id": "synthetic-space",
+      "module_id": null
+    },
+    "authz_snapshot_ref": "synthetic-snapshot",
+    "reservation_id": "synthetic-reservation"
+  },
+  "decision_response": {
+    "request_id": "synthetic-request",
+    "status": "ok",
+    "answers": [
+      {
+        "id": "relevant",
+        "type": "noul",
+        "noul": 0.75,
+        "confidence": null
+      },
+      {
+        "id": "kind",
+        "type": "choice",
+        "choice": "proposal",
+        "probabilities": {
+          "fact": 0.1,
+          "proposal": 0.9
+        },
+        "confidence": null
+      },
+      {
+        "id": "importance",
+        "type": "score",
+        "score": 1.84,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.14,
+          "2": 0.85
+        },
+        "confidence": null
+      }
+    ],
+    "model": {
+      "gateway": "openrouter",
+      "requested_model": "typesafe/jev-1.14",
+      "actual_model": "typesafe/jev-1.14",
+      "provider": "synthetic-provider",
+      "model_revision": null,
+      "calibration_revision": null
+    },
+    "usage": {
+      "input_tokens": 100,
+      "output_tokens": 0,
+      "cost": "0.0000042"
+    },
+    "generated_at": "2026-12-08T00:00:00Z"
+  },
+  "cases": [
+    {
+      "id": "E05-01",
+      "area": "MIR",
+      "setup": "Parse candidate with kind=decision, review=pending, validity=pending_validation",
+      "expected": "accept candidate only",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-02",
+      "area": "MIR",
+      "setup": "Candidate kind=imaginary",
+      "expected": "INVALID_ENUM",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-03",
+      "area": "MIR",
+      "setup": "Candidate includes approved review or verified_at",
+      "expected": "reject; no fact promotion",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-04",
+      "area": "MIR",
+      "setup": "Prediction supplied to fact parser",
+      "expected": "INVALID_SHAPE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-05",
+      "area": "MIR",
+      "setup": "Signal.value is Python float NaN (inject at runtime; not JSON text)",
+      "expected": "NON_FINITE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-06",
+      "area": "MIR",
+      "setup": "Signal.value is positive/negative Infinity",
+      "expected": "NON_FINITE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-07",
+      "area": "MIR",
+      "setup": "Signal.value is True",
+      "expected": "INVALID_SHAPE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-08",
+      "area": "MIR",
+      "setup": "Mutate original nested container after construction",
+      "expected": "stored immutable values unchanged",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-09",
+      "area": "temporal",
+      "setup": "valid_from equals or exceeds valid_to",
+      "expected": "INVALID_TIME",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-10",
+      "area": "temporal",
+      "setup": "valid_from has no timezone",
+      "expected": "INVALID_TIME",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-11",
+      "area": "legacy",
+      "setup": "Project schema5_row with trusted synthetic binding and null annotations",
+      "expected": "review/validity/system times remain None; original NULL retained",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-12",
+      "area": "legacy",
+      "setup": "Project schema5_row authority=user",
+      "expected": "no approved status or verified receipt generated",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-13",
+      "area": "legacy",
+      "setup": "Project without project_identity binding",
+      "expected": "LEGACY_UNBOUND",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-14",
+      "area": "legacy",
+      "setup": "Binding user differs from row user",
+      "expected": "AUTHZ_DENIED",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-15",
+      "area": "legacy",
+      "setup": "Row status=archived",
+      "expected": "legacy_status=archived; not invalidated",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-16",
+      "area": "evidence",
+      "setup": "Provide matching hash and commit without trusted approval verification",
+      "expected": "EVIDENCE_UNVERIFIED",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-17",
+      "area": "evidence",
+      "setup": "Supply forged VerificationReceipt mapping from model",
+      "expected": "reject at trusted boundary",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-18",
+      "area": "evidence",
+      "setup": "Evidence revision changes between verification and commit",
+      "expected": "SNAPSHOT_STALE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-19",
+      "area": "relation",
+      "setup": "Relation endpoints both exist and share authorized scope",
+      "expected": "accept proposed relation only",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-20",
+      "area": "relation",
+      "setup": "Target absent or tombstoned",
+      "expected": "REFERENCE_UNAVAILABLE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-21",
+      "area": "relation",
+      "setup": "Target in another tenant/project/memory_space/module",
+      "expected": "REFERENCE_UNAVAILABLE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-22",
+      "area": "relation",
+      "setup": "Duplicate relation_id or self edge",
+      "expected": "reject before graph algorithm",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-23",
+      "area": "authz",
+      "setup": "Principal revoked during computation",
+      "expected": "AUTHZ_DENIED; no output",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-24",
+      "area": "authz",
+      "setup": "Policy or canonical revision changes after snapshot",
+      "expected": "SNAPSHOT_STALE; do not relabel old output",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-25",
+      "area": "authz",
+      "setup": "No versioned trusted guard installed",
+      "expected": "AUTHZ_VERSION_UNAVAILABLE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-26",
+      "area": "authz",
+      "setup": "Credential expires without a version change",
+      "expected": "AUTHZ_DENIED by live revalidation",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-27",
+      "area": "decision",
+      "setup": "decision_request and decision_response fixtures",
+      "expected": "accept shape; no network/approval authority",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-28",
+      "area": "decision",
+      "setup": "Answer IDs omit requested id or include extra/duplicate id",
+      "expected": "DECISION_MISMATCH",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-29",
+      "area": "decision",
+      "setup": "Answer type differs from matching question",
+      "expected": "DECISION_MISMATCH",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-30",
+      "area": "decision",
+      "setup": "Choice label outside allowed criteria",
+      "expected": "DECISION_MISMATCH",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-31",
+      "area": "decision",
+      "setup": "noul/confidence outside [0,1]; score outside [0,N-1]; any numeric NaN or bool",
+      "expected": "reject value",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-32",
+      "area": "decision",
+      "setup": "Probability keys differ or sum is 0.7",
+      "expected": "DECISION_MISMATCH",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-33",
+      "area": "decision",
+      "setup": "Requested model differs from actual model",
+      "expected": "DECISION_MISMATCH",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-34",
+      "area": "decision",
+      "setup": "provider missing on ok response",
+      "expected": "INVALID_SHAPE",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-35",
+      "area": "decision",
+      "setup": "model_revision and calibration_revision absent",
+      "expected": "preserve None; calibration unverified",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-36",
+      "area": "budget",
+      "setup": "cost=None or missing after sent request",
+      "expected": "COST_UNKNOWN; reservation stays uncertain",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-37",
+      "area": "budget",
+      "setup": "cost=\"0\" in valid known-cost response",
+      "expected": "zero fee distinct from unknown",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-38",
+      "area": "budget",
+      "setup": "cost=\"NaN\", \"Infinity\", \"-1\" or boolean",
+      "expected": "reject value",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-39",
+      "area": "budget",
+      "setup": "Timeout after dispatched; attempt cancel/free credit",
+      "expected": "BUDGET_STATE_CONFLICT; retain reservation",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-40",
+      "area": "budget",
+      "setup": "Duplicate same settlement vs conflicting cost",
+      "expected": "idempotent same; reject conflicting",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-41",
+      "area": "budget",
+      "setup": "Actual cost exceeds reservation",
+      "expected": "record full actual cost; BUDGET_OVERRUN; block new calls",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-42",
+      "area": "budget",
+      "setup": "Scope/model/request mismatch to live reservation",
+      "expected": "reject egress",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-43",
+      "area": "compatibility",
+      "setup": "Legacy remote request adds principal or MIR approval field",
+      "expected": "existing schema rejects additional properties",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-44",
+      "area": "compatibility",
+      "setup": "Schema5 row/annotations round trip through projection",
+      "expected": "legacy fields including NULL exactly retained",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-45",
+      "area": "migration",
+      "setup": "Inject migration failure after partial writes in isolated copy",
+      "expected": "transaction rollback; old data unchanged",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-46",
+      "area": "migration",
+      "setup": "Restore backup predating delete or revoke",
+      "expected": "block promotion until deletion/revocation reconciliation",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-47",
+      "area": "limits",
+      "setup": "33 questions, 257 relations or serialized payload over 1MiB",
+      "expected": "reject; do not silently truncate",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-48",
+      "area": "json",
+      "setup": "Input JSON has repeated key or nonstandard NaN token",
+      "expected": "INVALID_SHAPE before typed parsing",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-49",
+      "area": "legacy",
+      "setup": "Row layer=scratch,is_scratch=1,session_id=synthetic-session",
+      "expected": "preserve scratch/session; no new algorithm admission until session guard",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-50",
+      "area": "legacy",
+      "setup": "Archived row valid_from=valid_to at same second",
+      "expected": "preserve raw interval in LegacyRecord without validity assertion",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-51",
+      "area": "legacy",
+      "setup": "annotations=None versus annotations={reason:None,source:None}",
+      "expected": "preserve no-row versus present-row distinction",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-52",
+      "area": "decision",
+      "setup": "Three-level score=1.84, probabilities={0:0.01,1:0.14,2:0.85}",
+      "expected": "accept unnormalized score on [0,2]",
+      "execution": "not_run"
+    },
+    {
+      "id": "E05-53",
+      "area": "decision",
+      "setup": "choice differs from distribution maximum or score differs from expectation beyond 1e-6",
+      "expected": "DECISION_MISMATCH",
+      "execution": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"model":"typesafe/jev-1.14","state":"Synthetic.","questions":{"z_check":{"type":"noul","instructions":"Check."},"a_choice":{"type":"choice","instructions":"Choose.","criteria":{"z_last":"First option","a_first":"Second option"}},"m_score":{"type":"score","instructions":"Rate.","criteria":["Low","Medium","High"]}}}
