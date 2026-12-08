@@ -1,0 +1,173 @@
+"""Install acceptance failures must remain visible; migration must preserve old data."""
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_runner_refuses_existing_output(tmp_path):
+    marker = tmp_path / 'keep'
+    marker.write_text('untouched')
+    result = subprocess.run([sys.executable, str(ROOT / 'scripts/accept_install/run.py'),
+                             '--python', sys.executable, '--output', str(tmp_path)], capture_output=True)
+    assert result.returncode == 2
+    assert b'OUTPUT_EXISTS' in result.stderr
+    assert marker.read_text() == 'untouched'
+
+
+def test_failure_dominates_blocked():
+    from accept_install.run import result_code
+    assert result_code(['pass', 'blocked']) == 2
+    assert result_code(['blocked', 'fail']) == 1
+    assert result_code(['pass']) == 0
+    assert result_code(['not_tested']) == 2
+
+
+def test_guard_blocks_child_and_records_no_text(tmp_path):
+    from accept_install.run import guarded_env
+    events = tmp_path / 'events.jsonl'
+    env = guarded_env(tmp_path, events)
+    result = subprocess.run([sys.executable, '-c',
+        "import socket; socket.create_connection(('example.invalid', 443))"],
+        env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert 'E03_NETWORK_BLOCKED' in result.stderr
+    rows = [json.loads(line) for line in events.read_text().splitlines()]
+    assert rows and all(set(row) == {'event', 'pid'} for row in rows)
+    assert 'example.invalid' not in events.read_text()
+
+
+def test_environment_removes_inherited_configuration(tmp_path, monkeypatch):
+    from accept_install.run import clean_env
+    for key in ['STRATA_API_KEY', 'STRATA_PALACE', 'PYTHONPATH', 'PYTHONHOME', 'HF_TOKEN', 'HTTP_PROXY']:
+        monkeypatch.setenv(key, 'must-not-leak')
+    env = clean_env(tmp_path)
+    assert not any('must-not-leak' in v for v in env.values())
+    assert env['PYTHONNOUSERSITE'] == '1'
+
+
+def snapshot(path):
+    with sqlite3.connect(path) as conn:
+        return list(conn.iterdump())
+
+
+def old_database(path):
+    # Frozen synthetic schema-2 surface, independent of current MEMORIES_DDL.
+    with sqlite3.connect(path) as conn:
+        conn.executescript('''
+        CREATE TABLE schema_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        INSERT INTO schema_meta VALUES('version','2');
+        CREATE TABLE memories (
+          id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL DEFAULT '', user_id TEXT NOT NULL,
+          session_id TEXT NOT NULL DEFAULT '', memory_type TEXT NOT NULL, fact_claim TEXT NOT NULL,
+          summary TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', confidence REAL DEFAULT .5,
+          importance REAL DEFAULT .5, emotional_salience REAL DEFAULT 0, content_hash TEXT NOT NULL,
+          layer TEXT DEFAULT 'L2', status TEXT DEFAULT 'active', is_negative_schema INTEGER DEFAULT 0,
+          is_scratch INTEGER DEFAULT 0, usage_count INTEGER DEFAULT 0, context_tags TEXT DEFAULT '[]',
+          room TEXT DEFAULT 'general', ttl_seconds INTEGER, expires_at TEXT, valid_from TEXT, valid_to TEXT,
+          created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_accessed TEXT,
+          source TEXT NOT NULL DEFAULT 'commit_memory');
+        CREATE VIRTUAL TABLE memories_fts USING fts5(id UNINDEXED,fact_claim,summary,detail,context_tags,
+          content='memories',content_rowid='rowid');
+        INSERT INTO memories(id,tenant_id,user_id,memory_type,fact_claim,content_hash,status,source,
+          created_at,updated_at,usage_count) VALUES
+          ('old-a','t','u','factual_truth','Synthetic violet endpoint uses port 9019.','ha','active','legacy-import','2026-01-01','2026-01-01',7),
+          ('old-b','t','u','factual_truth','Synthetic amber endpoint uses port 9020.','hb','archived','manual','2026-01-01','2026-01-01',2);
+        INSERT INTO memories_fts(memories_fts) VALUES('rebuild');
+        ''')
+
+
+def test_old_schema_preserves_rows_sources_and_search(tmp_path):
+    from strata_memory.storage.truth_store import TruthStore
+    path = tmp_path / 'old.db'
+    old_database(path)
+    store = TruthStore(path)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone() == ('5',)
+        assert conn.execute('SELECT id,status,source,usage_count FROM memories ORDER BY id').fetchall() == [
+            ('old-a', 'active', 'legacy-import', 7), ('old-b', 'archived', 'manual', 2)]
+        assert conn.execute("SELECT id FROM memories_fts WHERE memories_fts MATCH 'violet'").fetchall() == [('old-a',)]
+    assert store.fts_search('violet', tenant_id='t', user_id='u')[0]['id'] == 'old-a'
+
+
+def test_failed_schema_upgrade_rolls_back_ddl_and_rows(tmp_path, monkeypatch):
+    from strata_memory.storage.truth_store import TruthStore
+    path = tmp_path / 'old.db'
+    old_database(path)
+    before = snapshot(path)
+    original = TruthStore._migrate_schema
+    def fail_after_columns(self, conn):
+        original(self, conn)
+        raise RuntimeError('injected after ALTER')
+    monkeypatch.setattr(TruthStore, '_migrate_schema', fail_after_columns)
+    with pytest.raises(RuntimeError, match='injected after ALTER'):
+        TruthStore(path)
+    assert snapshot(path) == before
+
+
+def test_future_schema_is_rejected_without_logical_changes(tmp_path):
+    from strata_memory.storage.truth_store import TruthStore
+    path = tmp_path / 'future.db'
+    old_database(path)
+    with sqlite3.connect(path) as conn:
+        conn.execute("UPDATE schema_meta SET value='999'")
+    before = snapshot(path)
+    with pytest.raises(ValueError, match='newer'):
+        TruthStore(path)
+    assert snapshot(path) == before
+
+
+def test_markdown_migration_preserves_source_and_deduplicates(tmp_path):
+    from strata_memory.ops.migrate_v02 import migrate_palace
+    from strata_memory.storage.truth_store import TruthStore
+    drawer = tmp_path / 'wings/users/synthetic/general/2026-01-01.md'
+    drawer.parent.mkdir(parents=True)
+    drawer.write_text('---\ncategory: fact\n---\nSynthetic violet endpoint uses port 9019.\n')
+    original = drawer.read_bytes()
+    first = migrate_palace(tmp_path, dry_run=False)
+    second = migrate_palace(tmp_path, dry_run=False)
+    assert (first.imported, first.errors, second.imported, second.deduped) == (1, 0, 0, 1)
+    store = TruthStore(tmp_path / 'truth/strata.db')
+    with store._conn() as conn:
+        assert conn.execute('SELECT source FROM memories').fetchall()[0][0] == 'migrate_v02'
+        assert conn.execute('SELECT count(*) FROM memories').fetchone()[0] == 1
+    assert drawer.read_bytes() == original
+
+
+def test_markdown_dry_run_does_not_create_database(tmp_path):
+    from strata_memory.ops.migrate_v02 import migrate_palace
+    report = migrate_palace(tmp_path)
+    assert report.dry_run is True
+    assert not (tmp_path / 'truth/strata.db').exists()
+
+
+def test_command_timeout_is_failure(tmp_path):
+    from accept_install.run import command, clean_env
+    row = command([sys.executable, '-c', 'import time; time.sleep(10)'], cwd=tmp_path,
+                  env=clean_env(tmp_path), log=tmp_path/'timeout.log', timeout=.1)
+    assert row['status'] == 'fail' and row['exit_code'] == 124
+    assert 'E03_TIMEOUT' in (tmp_path/'timeout.log').read_text()
+
+
+def test_missing_dependency_is_explicit_failure(tmp_path):
+    # -S disables site-packages in a separate process; the source path only supplies Strata.
+    cp = subprocess.run([sys.executable, '-S', '-c',
+        "import sys; sys.path.insert(0, sys.argv[1]); import strata_memory.config", str(ROOT)],
+        cwd=tmp_path, capture_output=True, text=True)
+    assert cp.returncode != 0
+    assert "No module named 'pydantic'" in cp.stderr
+
+
+def test_runner_records_missing_interpreter_failure(tmp_path):
+    output = tmp_path/'run'
+    cp = subprocess.run([sys.executable, str(ROOT/'scripts/accept_install/run.py'),
+        '--python', str(tmp_path/'missing-python'), '--output', str(output)],capture_output=True)
+    assert cp.returncode == 1
+    report = json.loads((output/'report.json').read_text())
+    assert report['checks']['runner'] == 'fail'
+    assert report['exit_code'] == 1
