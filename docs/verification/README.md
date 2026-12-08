@@ -31,3 +31,7 @@ Internal reviewer commit IDs (including `c7d6656`, `ea56ccb`, `1263a3d` and `440
 ## Publication and redaction
 
 [Public-material handling and redaction manifest](publication.md) explains which current files were sanitized and why historical checksum lists must not be used to verify transformed copies. Original conclusions and failures are retained. This is not a full Git-history secret audit.
+
+## Internal evidence terminology
+
+The [bilingual milestone detail appendix](milestone-details.md) retains the earlier detailed summary, internal work-slice labels, baseline hashes and report pointers. These labels are not prerequisites for using Strata.

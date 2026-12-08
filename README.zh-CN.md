@@ -14,31 +14,47 @@
 
 **让不同 Agent 共享、查看并追溯同一项目的记忆。**
 
-Strata 以 SQLite 为真相源，提供只读 Markdown 视图、模型上下文协议（MCP）接口、记忆版本链和项目级访问检查。Strata 负责保存和检索记忆；任务执行与审批由使用它的 Agent 或宿主平台负责，正式项目仓库仍是工程事实的依据。
+Strata Memory 帮助 AI Agent 在不同会话之间延续项目知识：做过什么决定、为什么这样决定，以及记录了哪些来源。获得同一项目记忆访问权限的 Agent 可以检索这些上下文，不必每次重新开始。
 
-事实变化时，旧行不会被覆盖。旧记忆归档，并用 `supersedes_id` / `superseded_by` 串成版本链。`decision_record` 留下决定、日期，以及它取代了什么。之后的会话可以解释「为什么现在这条才算数」。
+例如，一个 Agent 记录团队为什么选择 SQLite；后来的 Agent 可以召回这项决定、查看来源引用，并在决定发生变化时追溯版本历史。来源引用提供线索，不代表内容已经被证实。
 
 [English](README.md) · **简体中文**
 
-**工程证据：** [英文验证索引](docs/verification/README.md)分别列出 Paperclip 的历史 35 条检查记录与 M1 离线工程验收。下文和历史报告中的“独立”指项目内部不同审核或验证 Agent，并非第三方机构审计，也不代表 Paperclip 官方认可或生产认证。
+## 可以用它做什么
 
-## M1 集成状态 — 2026-12-08
+- 保存项目事实与决定，并在支持的接口中记录理由和来源。
+- 召回简短的记忆卡片，展开查看详细内容与历史版本。
+- 查看只读 Markdown 视图，删除记忆，或导出为 JSON。
+- 让获得授权的不同 Agent 复用项目记忆，同时保留项目访问边界。
 
-最新已验收节点位于 [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration)，已完成 M1 离线范围的限定技术验收。默认 `main` 展示当前进度说明，M1 实现尚未合入 `main`；未发布正式 release。目标是在相同用户、项目和记忆库下切换 Agent 时继承记忆，同时保留身份与权限边界。
+## 它如何工作
 
-| 范围 | 当前证据 |
-|---|---|
-| 08 基线 | 固定源码 `15f2877a06f1fba9325e467ef2d40ea9a43e89f0`；wheel 及安装后 13 项独立检查已获限定验收 |
-| 基线已包含 | Decision/Budget 与证据表示、本地 profiles、实验控制与配置、私有证据消费、R2 召回排序和来源标注 |
-| S3-P1 | 限定源码审核通过后已集成；仅控制预留与中止，不含业务数据 APPLY |
-| RS1 W-A/B/C | 限定源码审核通过后已集成；仅合成输入与 MockTransport，默认控制器关闭，M1 不做真实模型验证 |
-| M1 制品 | 新 wheel 已构建安装：210 项受影响源码检查、17 项安装 smoke 通过；最终独立安装 5 项检查通过，E11 已完成限定验收 |
+Strata 将记忆保存在 SQLite 中，以数据库为准。Markdown 文件是只读视图，不是第二份数据库。Agent 通过**模型上下文协议（MCP）**连接；这是调用工具的一种标准接口。
 
-M1 产品源码：`4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`。新 wheel SHA-256：`4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`。[M1 集成证据与同步说明](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/M1/handoff.md)。首次安装 smoke 因验证脚本语法错误未执行测试；修正后复用同一 wheel 通过，失败与通过日志均保留。作者验证与最终独立验收分别记录，见[最终验收](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/审查/E11/20261208-81-M1-final/handoff.md)及[独立安装证据](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E03/20261208-m1-install/handoff.md)。
+```text
+Agent 或宿主应用 — 执行任务、审批操作
+         |
+         | MCP：本地标准输入输出，或经过认证的远程服务
+         v
+Strata Memory — 项目访问检查、记忆检索与历史版本
+         |
+         v
+SQLite — 记忆的权威存储
+         |
+         +--> 只读 Markdown 视图 / JSON 导出
+```
 
-08 wheel SHA-256：`86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`。[基线来源与作者证据](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md)。相关内部限定审核不代表生产就绪。
+本地使用时，宿主启动 Strata，通过标准输入输出（stdio）与它通信。可选的远程服务提供范围更小、需要认证的接口，用于共享项目记忆。[Paperclip 集成](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/integrations/paperclip/README.md)是其中一种宿主集成方式；本地使用不依赖 Paperclip。
 
-M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。目标仓库已确认为 [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory)。交付分支为 `milestone/m1-offline-integration`；没有 release tag 或 PyPI 发布。
+任务执行和操作审批仍由 Agent 或宿主负责。记忆内容不授予执行权限，正式项目仓库仍是工程事实的依据。本地与远程接口的工具集合和检索行为不同，具体边界见[远程服务说明](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/remote-memory-service.md)。
+
+## 当前版本与验证范围
+
+**M1 是当前开发里程碑**，位于 [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration)，于 2026-12-08 完成限定范围的内部离线技术验证。默认 `main` 展示这份介绍，M1 实现尚未合入 `main`；本里程碑没有 release tag 或 PyPI 发布。
+
+[工程验证索引（英文）](docs/verification/README.md)提供固定源码版本、制品校验值、已记录结果、复现步骤及限制，并将历史 Paperclip 联调与 M1 离线检查分开。报告中的独立审核由项目内部不同角色完成，不是第三方审计、Paperclip 官方认可或生产认证。
+
+M1 验证不证明真实模型质量、容量、公网部署就绪或完整发布验收。实验控制器使用合成输入和模拟通信，默认保持关闭。下方显式选择的本地 hash 配置不调用模型，但只能匹配共同词语，不能理解语义改写。安装依赖可能联网；可选模型后端可能下载权重或向远程服务发送文本。
 
 ## 获取本里程碑
 
@@ -186,10 +202,10 @@ uv run strata-memory-mcp
 
 ## 验收边界与剩余工作
 
-- M1 是离线集成节点，不代表生产通过。S3 仅控制预留和中止，不能 APPLY 业务写入；RS1 W-A/B/C 使用合成数据与 MockTransport 验证，未验收真实推理链路。
+- M1 是离线集成节点，不代表生产通过。实验控制功能仅支持预留和中止，不能应用业务写入；控制器使用合成数据与模拟通信验证，未验收真实推理链路。
 - 上面的 13 个工具属于本地 stdio 服务，不是远程 Gateway 的工具清单。已测试的 Gateway 记忆接口是 remember/recall/get；真实 Agent 的最终工具列表和投毒验收仍未完成。
-- 项目访问和租户隔离已有限定技术证据，不等于企业级安全认证。输入检查及 CBT 相关规则不等于临床验证或心理安全保证；未明确核验的来源仍是调用者声明。
-- PC30 v2 已记录基线仍为 14/30 正确，未达到 27/30 目标。单题修复诊断不改写总分，也不代表完整质量评测通过。
+- 项目访问和租户隔离已有限定技术证据，不等于企业级安全认证。输入检查及借鉴认知行为疗法的规则不等于临床验证或心理安全保证；未明确核验的来源仍是调用者声明。
+- 已记录的质量评测基线仍为 14/30 正确，未达到 27/30 目标。单题修复诊断不改写总分，也不代表完整质量评测通过。
 - 独立 Mac mini 的正式容量结果待回传。真实本地模型、真实宿主和人工签认仍有未完成项。
 - 本地 hash 召回匹配共同词语，不等于语义等价。可选模型和远程提供方需分别配置、验证；M1 完成不证明其质量。
 - 导出记忆 JSON 不等于包含授权凭据、控制状态及所有副本的完整灾难恢复备份；删除也不等于清除了历史备份和外部副本。
