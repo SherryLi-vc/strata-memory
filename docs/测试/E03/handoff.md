@@ -1,68 +1,53 @@
-# E03 工程师交回（实现与失败证据包）
+# E03 D02 / guarded probe 返修交回
 
-- task_id / batch_id / kind：E03 / 20261208-02-implementation / implementation。
-- 仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`；分支：`engineer/e03`；完整 clone，无 shared/alternates。
-- 任务书：`fec6c49e8c5622aab75c1220130600be36c62018`。集成协议：`10d79789581a734ec4b5e55292afac7e968d4ef1`。
-- 制度：`docs/文档为唯一依据.md` @ `d161a3d30b701c256fd275963baab6a876edb1b2`。
-- base_sha：`125ea91c624671170fc87e308d307ae5e78c56a2`；最终 head_sha 见本批仓外 READY.json，避免自引用。
-- 设计路径：`docs/设计/E03/install-compatibility.md`；设计及独立审核 SHA：`3ca2bb56b57b0659d0023c08d73c101ca87e9a0c`。报告 `docs/设计/E03/design-review.md`，用户授权的独立 `/root/e11_design_review` 审核通过。
-- 实现审查：`docs/测试/E03/implementation-review.md` @ `345945585ae48efdf5002f6740830a39a88f65b2`，审核对象 `87969b4d449ed9e8ba5758828a36c49b6c5cc873`，结论 needs_changes，唯一新增必改 R1 已由后续修复及反例测试闭合；不是 E00 集成批准。
-- 公共契约：无新契约；只依赖固定产品基线。`required_contracts=[]`。
+日期2026-12-08（Asia/Shanghai）；task_id E03，batch_id `20261208-03-d02-probe-revision`，kind implementation。此批为返修及设计补充，不是正式候选安装交回。旧两批与原失败全部保留。
 
-## 提交顺序
+## 仓库及版本
 
-1. `3ca2bb56b57b0659d0023c08d73c101ca87e9a0c`：设计及独立设计审核。
-2. `a75b14062a8f784314ae5c561cd8130fa9fdb8c3`：设计交回报告；该批已单独交回。
-3. `87969b4d449ed9e8ba5758828a36c49b6c5cc873`：安装探针与迁移契约测试。
-4. `9dc4501379194eeab0c997d16f4c0c66faf38b0f`：R1 缺 guard 提前退出修复与测试。
-5. `345945585ae48efdf5002f6740830a39a88f65b2`：原始独立实现审查报告；也是最终 tested_sha。
-6. 后续仅文档/日志/manifest 证据提交，精确 SHA 及完整顺序见 READY。不会用文档 HEAD 冒充测试 SHA。
+仓库 `/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 engineer/e03。
 
-## 结果与限制
+- 本批base `f8fbb12540d930ab08d7e6fd35b9a93ff7fcc6ce`，原产品基线 `125ea91c624671170fc87e308d307ae5e78c56a2`。最终HEAD由仓外READY给出。
+- 派工 `fec6c49e8c5622aab75c1220130600be36c62018`；OpenRouter增量 `f6e7fc071ed6ae74c4a28d241ae98244f0794c63`；原交回协议 `10d79789581a734ec4b5e55292afac7e968d4ef1`；此次E00调度 `ad5fc486885eff8ef8dd52adc7233554205852bd` 及最新 `d2a3c47125f72948522f727d5685354a4c5a8f3c`。
+- 设计 `docs/设计/E03/2026-12-08-D02与probe返修.md` @ `207b9b6e8d93ad652bec7f758ddaa140d613dd53`。
+- 独立同行设计审核 `docs/设计/E03/2026-12-08-D02-peer-review.md` @ `8364ba281ed602d71f4aa70df507e1d803d133aa`，绑定上述设计SHA；预审通过。该子代理不是指定E11正式增量签核人，D02正式关闭仍待E11/E00。
+- 实现初版 `5263114bb37f1c36b89b5a48b0470435f6f2a8ab`；审查修复 `4cf0cf7eb1452f37c73857270a9a5f837e72f6be`。
+- 原始本轮整体代码审查 `implementation-review.md` @ `ef492a503b2243550560846af38c761143673861`，对象5263114bb37f1c36b89b5a48b0470435f6f2a8ab如上，needs_changes两项均以修复和反例测试闭合，不回改历史审查结论。
+- 最终 tested_sha `ef492a503b2243550560846af38c761143673861`。后续仅文档/证据，不修改产品或脚本；证据提交精确SHA由READY.evidence_sha给出。
+- 全部增量有序提交见READY.ordered_commits；旧7笔不得当新批重复cherry-pick。
 
-覆盖 SM-004/007、PC-10 U01/U14/U16 安装兼容证据及 PC-11 输入；不覆盖完整 UAT/Gate B、真实语义模型、全部历史发行版/OS、源库丢失恢复、真实外部宿主。
+## 设计覆盖与依赖
 
-| ID | 原验收标准 | 本地结果与证据 |
+D02补充 OR01无key明确缺失/规则或Null降级且不出站；OR02关闭零key读取、零远端/decision模型初始化、零出站；OR03预算耗尽零key读取/出站、明确规则或Null；OR04 base/Lite不引入云端强依赖。只定义语义观察及计数哨兵，未猜DTO/公开配置字段/错误码。
+
+E05 Decision数据/降级权限、E06配置/Router/secret/预算、E07adapter/transport契约均未取得冻结ID与SHA，OR01–OR04全部blocked。READY.required_contracts为空表示本次工具没有消费新公共API，不代表OR依赖已满足；未冻结依赖单列unresolved_dependencies。
+
+I01–I10分母10维持，增量OR分母4，总v2分母14。正式已验收0/10 + 0/4 = 0/14；D02设计修订已交，正式关闭未签。旧I01–I10的本地8通过/1失败/1blocked是历史范围结果，本批只复核返修与诊断，不拿它宣布新候选已验收。I06真实语义/native无出站仍单独blocked，不以hash/Python socket guard代替。
+
+## 实现、测试与失败证据
+
+变更仅E03：`scripts/accept_install/probe.py`、`run.py`、`tests/test_install_contracts.py`，及E03设计/测试文档。无公共产品/DTO/依赖变动，dry-run修复仍由E00负责。
+
+probe现在先验证实际guard、显式hash/local、禁止运行时、所需依赖/remote固定版本与venv来源，再产品导入和模型构造；缺hash/非local/运行时存在均立即退出2且不创建palace，不只是记录失败。hash参数显式传入模型构造。负例用实际guard子进程+导入哨兵和伪造metadata/模块，不安装模型、不发付费请求。
+
+两项本轮审查修复：源码快照按实际文件类型及父链识别链接/缺失，不跟随替换链接，变动列fail且保留report；dry-run CLI即使断言失败也先存完整stdout/stderr、命令/退出码/时间、前后快照。新增用例证明删除tracked文件仍输出失败report，旧wheel四个诊断也实际归档子命令证据。源码快照是前后完整性检测，不是任意并发写入的原子快照保证。
+
+| 运行 | 实际对象 | 退出/结果 |
 |---|---|---|
-| I01 | 基础 wheel 干净安装、无默认模型运行时 | pass：Python 3.11.11/3.12.8 的独立 build/base venv、pip check、仓外导入、metadata |
-| I02 | remote extra 独立安装 | pass：两版 remote venv、四项固定版本、入口/导入、pip check |
-| I03 | 旧配置兼容 | pass：缺配置 local、旧配置无 embedding 保留 siliconflow、显式 provider/endpoint |
-| I04 | CLI/stdio 不破坏 | pass：help/init/doctor（healthy=true）/stats/export、真实 MCP 初始化与13工具列表 |
-| I05 | 基础流程断网 | pass：Python guard 自检及子进程入口检查、实际工作零出站事件、384维 hashing；仅此范围 |
-| I06 | 本地语义 embedding 实际无文本出站 | blocked：没有提供可验收权重及 native 网络隔离/监控，本次未下载模型；hash 不代替 |
-| I07 | 合成旧 schema 升级保留数量/来源/状态 | pass：schema 2→5，固定2行、来源/usage/状态、FTS；非所有历史发行版 |
-| I08 | 失败回滚、未来 schema 拒绝 | pass：ALTER 后注入异常，逻辑快照不变；schema999拒绝且不改 |
-| I09 | Markdown dry-run/apply/dedup/源保留、缺依赖报错 | fail：dry-run创建库；apply/dedup/源不变与缺pydantic明确报错通过 |
-| I10 | 受支持恢复不复活删除 | pass：tests/test_recovery.py 全部通过，存活来源、删除幂等键、零凭据禁用目标、失败清理 |
+| 初版定向/完整 | 5263114bb37f1c36b89b5a48b0470435f6f2a8ab | 63 passed/1 failed；383 passed/1 failed |
+| 最终定向 | ef492a503b2243550560846af38c761143673861 | 68 passed/1 failed，exit1，无skip/error |
+| 最终完整 | ef492a503b2243550560846af38c761143673861 | 388 passed/1 failed，exit1，无skip/error |
+| 旧wheel诊断，3.11/3.12各base/remote | 旧已安装wheel源345945585ae48efdf5002f6740830a39a88f65b2 + 本批工具ef492a503b2243550560846af38c761143673861 | 四个exit1；仅cli-migrate-dry-run失败，其余guard/hash/config/CLI/stdio检查通过，实际网络事件0 |
 
-本地检查通过 8/10（80%）；失败 1/10；blocked 1/10。**E00/E01 正式已验收 0/10（0%），未集成，不能标整个 E03 完成。** 总体主路线31.8%、PC-M1 83.3%（Gate B未通过）、MM12.5%不变。
+上述最终源码唯一失败仍为 `tests/test_install_contracts.py::test_markdown_dry_run_does_not_create_database`。尚未把E00公共修复导入本作者分支，故严格保留失败。旧wheel的dry-run预期创建库，完整子命令输出与快照保留；这些不是重新安装，不是E00候选复测，不冒充缺失结果。
 
-Python矩阵：macOS15.7.3 arm64，3.11.11与3.12.8已测；其他>=3.11版本、其他OS/架构 not_tested。系统3.9.6低于要求，不纳入支持矩阵。无本地语义模型测试，没有用mock冒充模型/HTTP/宿主。
+源码测试命令：`../test-venv/bin/python -m pytest tests/test_install_contracts.py tests/test_migrate_v02.py tests/test_recovery.py tests/test_embedding_providers.py -q` 和 `../test-venv/bin/python -m pytest -q`；full经授权使用本机临时loopback。环境为E03独立test-venv Python3.12.8/macOS arm64，完整依赖/environment hash、准确argv/cwd、UTC与上海起止、退出码、日志SHA、前后源码SHA/tree/文件hash/clean状态均见 `evidence/20261208-03-final/{results,environment}.json`，source_unchanged=true。
 
-## 验证记录
+旧wheel仅自有现存安装诊断，准确解释器/wheel hash/原source_sha/本次tool_sha、逐进程命令/时间/日志见 `evidence/20261208-03-final-old-wheel/`，每profile的 `dry-run-command.json` 含失败时完整stdout/stderr。原初版缺少此子输出的证据原样保留，不回填伪造原运行。初次开发红绿日志缺精确开始时间，只是开发诊断，明确不当正式验收。文件完整hash见manifest.json；不包含生成DB/venv/cache/真实凭据。
 
-最终 tested_sha：`345945585ae48efdf5002f6740830a39a88f65b2`，最终安装启动时 dirty=false；测试期间无产品/测试源码修改。
+## 候选状态及E00动作
 
-- 两版 `../test-venv/bin/python scripts/accept_install/run.py --python <绝对解释器> --output ../runs/python-<版本>-final`：退出2，仅 semantic-local-no-egress blocked。完整 argv、时间、OS/arch、wheel hash、环境freeze、命令退出码及日志位于 `evidence/python-3.11-final/`、`evidence/python-3.12-final/`；最终 report.json 是逐命令索引。
-- `../test-venv/bin/python -m pytest tests/test_install_contracts.py tests/test_migrate_v02.py tests/test_recovery.py tests/test_embedding_providers.py -q`：退出1，55 passed、1 failed，日志 `evidence/targeted-final.log`。
-- `../test-venv/bin/python -m pytest -q`（允许自有临时loopback）：退出1，375 passed、1 failed，日志 `evidence/full-regression-final.log`。唯一失败 `tests/test_install_contracts.py::test_markdown_dry_run_does_not_create_database`。
-- 独立测试解释器：E03/test-venv，Python3.12.8；依赖完整版本 `evidence/test-environment-freeze.txt`。源码测试与wheel安装测试分开，不借用其他人venv。
-- `evidence/manifest.json` 汇总实际命令、退出码、源码SHA、日志完成时间、输入fixture/源码指纹和全部证据SHA256；合成SQL与Markdown字面fixture位于测试文件，未交真实库或生成数据库。
-- 原始失败保留：沙箱DNS安装失败；full-regression-01为5 failed/369 passed/1 error（其中5项HTTP被沙箱拒绝绑定端口）；full-regression-02为2 failed/374 passed（dry-run及R1修复前反例）；红→绿及历史矩阵均保留，不覆盖。历史working tree验证明确标记，不能当最终clean SHA证据。
-- R1闭合：无guard直接probe现退出2且不创建palace；`guard-review-red.log`→`guard-review-green.log`；最终完整回归中该用例通过，两版四个正常probe均通过。作者依测试关闭R1，没有伪称独立审查了未来提交。
+正式组合candidate_sha=null，安装阶段blocked。E00最新派单明确必须先收本次返修，创建同时含公共dry-run修复 `15cb29aa88c15531e5eb0ccd90665fb3ab3cbca4` 与E03返修的隔离候选，并给出完整SHA。不能用单独修复、旧wheel或自造集成SHA替代。用户已授权本聊天直接联系E00，收到候选后另建自有完整clone、全新build/base/remote venv，重新wheel构建和Python3.11/3.12安装；新证据另批交回。
 
-## 变更、缺陷与回滚
+请E00静态接收本批，安排指定E11审核D02及本轮修订，给候选仓库与完整SHA。此批不要求提升主仓，Gate B未通过。回滚E03增量可逆序revert工具提交；不操作真实库，代码回滚不等于库降级。总体31.8% / PC-M1 83.3% / MM12.5%不变。
 
-新增 `scripts/accept_install/run.py`、`probe.py`、`network_guard.py`、`tests/test_install_contracts.py`；仅本角色设计/测试文档与脱敏日志。逐文件清单由 READY 的提交范围及 `git diff --name-only BASE..HEAD` 获取。无 pyproject/CI/公共产品修改。
-
-公共修复建议：`public-fix-request.md` 的 D1，dry-run两条初始化路径均会写库；E00 应分离只读预览、补空目录/旧库/CLI测试后合入，再重跑。没有隐藏失败、降阈值或提交产品修复。
-
-安装阶段使用PyPI包下载，基础运行Python网络阻断，无凭据/付费服务/新模型。最终完整回归含真实本机HTTP进程（测试生成动态端口），安装探针含真实stdio，未使用真实Gateway/外部宿主/语义模型。全量测试有pytest-asyncio配置弃用警告，未改公共配置。
-
-回滚：逆序revert新增工具/测试提交即可，不改变产品库schema。仅可清理E03自有venv/合成库；不回滚/覆盖用户库。恢复仍要求当前权威源，输出新禁用实例；代码revert不代表数据可降级。
-
-## 需要 E00 的决定
-
-登记本批为实现/证据已交回、验收仍有fail与blocked；先静态核验再执行。安排D1产品修复和I09复验；决定I06真实权重及隔离证据的后续安排。E01独立复跑，E00完成整合与审查前不提升主仓、不签Gate B。此批保留失败测试，直接cherry-pick后suite预期非绿；不可跳过该失败来合入稳定线。
-
-证据归档提交：`cf264008e4c75d5474fae8f630c7cc96042f6196`（仅文档/日志/manifest）。最终交回材料经独立 `/root/e11_design_review` peer review 通过，无必改项；其核对96份证据文件及输入指纹，与两版安装和最终回归一致。此结论是交回文档审核，不是产品验收。
+证据提交：`d094adcc713a5a43d363cde300e165b03274b8b5`。最终材料经独立同行 `/root/e11_design_review` 核对通过，43份证据/输入指纹与结果一致；不是E11正式关闭或E00集成批准。
