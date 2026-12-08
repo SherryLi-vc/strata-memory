@@ -215,7 +215,11 @@ Optional `{ "user_id": "user_001" }`. Returns waterlines, alerts, trajectory.
 
 ## strata_project
 
-Optional `{ "user_id": "user_001" }`. Writes `palace/projection/**`. The projection includes a `decision_record` grouping and pointer fields, and is read-only.
+Optional `{ "user_id": "user_001" }`. Reconciles read-only Markdown for the configured tenant under `palace/projection/**`, including decision records and source pointers. An empty tenant means only the empty tenant. Ordinary default-tenant user paths remain `users/<user>/`; named tenants use `tenants/<tenant>/users/<user>/`. Path components are encoded.
+
+Each output root is bound to its source database path. The database-side `<db-name>.projection_registry.json` records managed roots/scopes and must be retained with the database. Rebuilding removes obsolete managed files, including users whose active memory set is now empty. Other users/tenants and unrelated files are preserved.
+
+Legacy files without ownership markers, user notes at generated paths, symbolic links, or roots owned by another database are refused. Inspect conflicting legacy artifacts before moving/removing them; regenerating does not erase external copies. Moving the database requires explicit migration of projection ownership or a new output root. Interrupted, unrecognizable temporary files require inspection; they are not silently deleted.
 
 ---
 
@@ -250,7 +254,11 @@ Default `dry_run=true`. Set `dry_run=false` to archive expired rows. Do not past
 These tools appear in the Quick matrix. Pointer and version-chain rules:
 
 - `export_memories` still defaults to `include_archived=false`. That must not be read as "export the full version chain by default". Each exported object lists parsed `source_repo`, `source_path`, `source_rev`, and optional `source_anchor`, `source_kind`, `source_logic_key` in addition to `provenance`, and still includes `provenance`.
-- `forget_memory` is unchanged in this round: the default is a hard delete, and `include_chain=true` physically deletes along the supersede chain. For a pointed memory with `include_chain=true`, the memory-side version chain is removed; to delete only the current row, pass `include_chain=false`. The document itself remains the Git path and revision. Do not use forget as a substitute for a supersede version chain.
+- `forget_memory` defaults to a hard delete, and `include_chain=true` physically deletes along the supersede chain. For a pointed memory with `include_chain=true`, the memory-side version chain is removed; to delete only the current row, pass `include_chain=false`. The document itself remains the Git path and revision. Do not use forget as a substitute for a supersede version chain.
+
+After an actual forget call, all registered Markdown snapshots for the affected tenant/user are invalidated; run `strata_project` to recreate snapshots of surviving memories. A filter preview does not invalidate files. `projection_cleanup` reports `ok`, `error`, or `not_registered`, plus `files_removed`. `cleanup_complete` covers the supplied vector index and registered projection cleanup only: it does not certify unregistered exports, copied files, backups, or external systems.
+
+A cleanup failure returns `status: partial` while retaining the actual SQLite `deleted_ids` and `deleted_count`; authoritative deletion is not rolled back. Repair ownership/permissions and rebuild the affected projection/index. A confirmed `match_all` filter can retry projection invalidation even with zero matching rows, but it also deletes any remaining memories in that scope: use it only when that is intended. Repeating an already deleted ID still returns `MEMORY_NOT_FOUND`; this is not a deletion ledger or a new idempotency guarantee.
 
 ---
 
@@ -263,7 +271,7 @@ These tools appear in the Quick matrix. Pointer and version-chain rules:
 | promote_session | user_id, session_id | SoT + vector |
 | recall_context | user_id, query | Read + usage_count++ |
 | expand_memory_detail | user_id, memory_id | Read + usage_count++ |
-| forget_memory | user_id, and id or filter | Deletes SQLite + vector ids. Filter needs confirm=true |
+| forget_memory | user_id, and id or filter | Deletes SQLite + vector ids; invalidates registered projections. Filter needs confirm=true |
 | export_memories | user_id | Read JSON |
 | strata_doctor | — | Read |
 | strata_rebuild_index | confirm=true | Wipes vectors only |
