@@ -1,0 +1,225 @@
+"""Project-bound local service, ready for a separately secured remote facade.
+
+Reuse core governance; no embedding/network calls while holding a transaction.
+The old trusted-local stdio surface is deliberately not an authentication boundary.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from ..config import Config, truth_db_path
+from ..governance import ToolError
+from ..governance.project_access import ProjectAccessRegistry
+from ..governance.secrets import contains_secret
+from ..governance.source_pointer import ALL_POINTER_KEYS, is_complete_pointer
+from ..pipeline.commit import commit_memory
+from ..pipeline.forget import forget_memories
+from ..pipeline.recall import expand_memory_detail, recall_context
+from ..storage import project_state
+from ..storage.truth_store import TruthStore
+
+
+def _invalid():
+    return ToolError(
+        "INVALID_ARGUMENT",
+        "Payload fields or values are invalid.",
+        fix="Use only the documented fields and bounded values.",
+        retry_safe=False,
+    )
+
+
+def _object(payload, required, optional=()):
+    if (
+        not isinstance(payload, dict)
+        or not set(required) <= payload.keys()
+        or not payload.keys() <= set(required) | set(optional)
+    ):
+        raise _invalid()
+
+
+def _text(value, limit):
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        raise _invalid()
+    return value
+
+
+def _missing():
+    return ToolError(
+        "NOT_FOUND_OR_FORBIDDEN",
+        "Memory is unavailable in this project scope.",
+        fix="Use an accessible memory ID from this project.",
+        retry_safe=False,
+    )
+
+
+def _owned(store, binding, memory_id):
+    row = store.get_by_id(memory_id)
+    if not row or row["tenant_id"] != binding["tenant_id"] or row["user_id"] != binding["user_id"]:
+        raise _missing()
+    return row
+
+
+def _remember_args(payload):
+    _object(
+        payload,
+        ("idempotency_key", "memory_type", "fact_claim", "confidence_score"),
+        (*ALL_POINTER_KEYS, "supersedes_id"),
+    )
+    key = _text(payload["idempotency_key"], 128)
+    memory_type = _text(payload["memory_type"], 64)
+    if memory_type not in {"factual_truth", "user_preference", "procedure_rule", "episodic_event", "decision_record"}:
+        raise _invalid()
+    confidence = payload["confidence_score"]
+    if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
+        raise _invalid()
+    args = dict(
+        memory_type=memory_type, fact_claim=_text(payload["fact_claim"], 4000), confidence_score=float(confidence)
+    )
+    for field in (*ALL_POINTER_KEYS, "supersedes_id"):
+        limit = 128 if field in {"source_rev", "supersedes_id"} else 512
+        args[field] = _text(payload[field], limit) if field in payload else None
+    if any(contains_secret(args[field]) for field in ALL_POINTER_KEYS if args[field]):
+        raise ToolError(
+            "SECRET_DETECTED",
+            "Source metadata appears to contain a secret.",
+            fix="Remove credentials from source metadata before retrying.",
+            retry_safe=False,
+        )
+    if args["supersedes_id"] and not is_complete_pointer(args):
+        raise _invalid()
+    serialized = json.dumps(args, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(key.encode()).hexdigest(), hashlib.sha256(serialized.encode()).hexdigest(), args
+
+
+class ProjectMemoryService:
+    def __init__(self, registry: ProjectAccessRegistry):
+        self.registry = registry
+
+    def _context(self, token, operation):
+        binding = self.registry.authorize(token, operation)
+        store = TruthStore(truth_db_path(Path(binding["palace"])))
+        try:
+            project_state.verify_identity(store, binding)
+        except ValueError as exc:
+            raise ToolError(
+                "PROJECT_BINDING_INVALID",
+                "Project storage identity does not match its binding.",
+                fix="Ask the administrator to repair the binding; do not auto-adopt another palace.",
+                retry_safe=False,
+            ) from exc
+        config = Config(palace_path=binding["palace"], tenant_id=binding["tenant_id"], on_secret="reject")
+        return binding, store, config
+
+    async def remember(self, token, payload):
+        binding, store, config = self._context(token, "remember")
+        key_digest, digest, args = _remember_args(payload)
+        with store.transaction():
+            prior = project_state.lookup_request(store, binding["binding_id"], key_digest)
+            if prior:
+                if prior["payload_digest"] != digest:
+                    raise ToolError(
+                        "IDEMPOTENCY_CONFLICT",
+                        "This request key was used with a different payload.",
+                        fix="Use the original payload, or an explicit new operation key.",
+                        retry_safe=False,
+                    )
+                if prior["state"] == "deleted" or store.get_by_id(prior["memory_id"]) is None:
+                    raise ToolError(
+                        "MEMORY_DELETED",
+                        "The original operation refers to a deleted memory.",
+                        fix="Do not replay it. An intentional new memory requires a new operation key.",
+                        retry_safe=False,
+                    )
+                return json.loads(prior["response_json"])
+            # Only a new operation depends on the old target still existing.
+            if args["supersedes_id"]:
+                _owned(store, binding, args["supersedes_id"])
+            result = await commit_memory(
+                config=config,
+                store=store,
+                embed_provider=None,
+                chroma=None,
+                tenant_id=binding["tenant_id"],
+                user_id=binding["user_id"],
+                supersede=False,
+                **args,
+            )
+            stored = _owned(store, binding, result["memory_id"])
+            response = {
+                "status": "ok",
+                "memory_id": result["memory_id"],
+                "memory_type": stored["memory_type"],
+                "layer": result["layer"],
+                "indexed": False,
+                "deduplicated": bool(result.get("deduplicated")),
+                "superseded": bool(result.get("superseded")),
+            }
+            project_state.record_request(store, binding["binding_id"], key_digest, digest, response)
+        return response
+
+    async def recall(self, token, payload):
+        binding, store, config = self._context(token, "recall")
+        _object(payload, ("query",), ("limit",))
+        query = _text(payload["query"], 2000)
+        limit = payload.get("limit", 5)
+        if type(limit) is not int or not 1 <= limit <= 20:
+            raise _invalid()
+        result = await recall_context(
+            config=config,
+            store=store,
+            embed_provider=None,
+            chroma=None,
+            tenant_id=binding["tenant_id"],
+            user_id=binding["user_id"],
+            query=query,
+            limit=limit,
+            verify_source=False,
+        )
+        result["source_verification"] = "not_checked"
+        return result
+
+    def get(self, token, payload):
+        binding, store, config = self._context(token, "get")
+        _object(payload, ("memory_id",))
+        memory_id = _text(payload["memory_id"], 128)
+        _owned(store, binding, memory_id)
+        try:
+            result = expand_memory_detail(
+                store=store,
+                memory_id=memory_id,
+                tenant_id=binding["tenant_id"],
+                user_id=binding["user_id"],
+                config=config,
+                verify_source=False,
+            )
+            result["source_verification"] = "not_checked"
+            return result
+        except ToolError as exc:
+            if exc.code in {"MEMORY_NOT_FOUND", "SCOPE_VIOLATION"}:
+                raise _missing() from exc
+            raise
+
+    def forget(self, token, payload):
+        binding, store, _ = self._context(token, "forget")
+        _object(payload, ("memory_id",))
+        memory_id = _text(payload["memory_id"], 128)
+        if project_state.tombstone(store, memory_id, binding):
+            return {
+                "status": "ok",
+                "deleted_count": 0,
+                "already_deleted": True,
+                "cleanup_complete": False,
+                "message": "Deletion was already recorded; derived-data cleanup was not retried.",
+            }
+        _owned(store, binding, memory_id)
+        try:
+            return forget_memories(
+                store=store, tenant_id=binding["tenant_id"], user_id=binding["user_id"], memory_id=memory_id
+            )
+        except ToolError as exc:
+            if exc.code in {"MEMORY_NOT_FOUND", "SCOPE_VIOLATION"}:
+                raise _missing() from exc
+            raise

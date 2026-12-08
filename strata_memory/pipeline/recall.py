@@ -88,6 +88,7 @@ async def recall_context(
     include_l0: bool = True,
     context_depth: str = "deep",
     current_turn_only: bool = False,
+    verify_source: bool = True,
 ) -> dict[str, Any]:
     if not user_id or not str(user_id).strip():
         raise ToolError(
@@ -260,7 +261,7 @@ async def recall_context(
             "entity": row.get("entity") or None,
             "supersedes_id": row.get("supersedes_id") or None,
         }
-        card.update(_pointer_card_fields(row))
+        card.update(_pointer_card_fields(row, verify_source=verify_source))
         ranked.append((final, card))
 
     ranked.sort(key=lambda item: (-item[0], item[1]["id"]))
@@ -360,6 +361,7 @@ def expand_memory_detail(
     user_id: str,
     tenant_id: str = "",
     config: Optional[Config] = None,
+    verify_source: bool = True,
 ) -> dict[str, Any]:
     if not memory_id:
         raise ToolError(
@@ -434,18 +436,18 @@ def expand_memory_detail(
         "truncated": truncated,
         "tokens_approx": _estimate_tokens(detail),
     }
-    payload.update(_pointer_expand_fields(row))
+    payload.update(_pointer_expand_fields(row, verify_source=verify_source))
     return success_payload(
         payload,
         message="Full detail loaded under progressive disclosure.",
     )
 
 
-def _pointer_card_fields(row: dict[str, Any]) -> dict[str, Any]:
+def _pointer_card_fields(row: dict[str, Any], *, verify_source: bool = True) -> dict[str, Any]:
     fields = extract_pointer_fields(row_provenance(row))
     complete = is_complete_pointer(fields)
     warning = None
-    if complete:
+    if complete and verify_source:
         try:
             warning = detect_pointer_staleness(
                 source_repo=fields.get("source_repo"),
@@ -466,7 +468,7 @@ def _pointer_card_fields(row: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _pointer_expand_fields(row: dict[str, Any]) -> dict[str, Any]:
+def _pointer_expand_fields(row: dict[str, Any], *, verify_source: bool = True) -> dict[str, Any]:
     fields = extract_pointer_fields(row_provenance(row))
     complete = is_complete_pointer(fields)
     out: dict[str, Any] = {
@@ -479,7 +481,7 @@ def _pointer_expand_fields(row: dict[str, Any]) -> dict[str, Any]:
         "source_rev_short": source_rev_short(fields.get("source_rev")),
         "pointer_missing": not complete,
     }
-    if complete:
+    if complete and verify_source:
         try:
             warning = detect_pointer_staleness(
                 source_repo=fields.get("source_repo"),
