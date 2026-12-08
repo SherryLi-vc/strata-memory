@@ -14,15 +14,17 @@
 
 **让不同 Agent 共享、查看并追溯同一项目的记忆。**
 
-Strata 以 SQLite 为真相源，提供只读 Markdown 视图、MCP 接口、记忆版本链和项目级访问检查。Strata 负责记忆，ACP 负责任务控制，正式项目仓库负责工程事实。
+Strata 以 SQLite 为真相源，提供只读 Markdown 视图、模型上下文协议（MCP）接口、记忆版本链和项目级访问检查。Strata 负责保存和检索记忆；任务执行与审批由使用它的 Agent 或宿主平台负责，正式项目仓库仍是工程事实的依据。
 
 事实变化时，旧行不会被覆盖。旧记忆归档，并用 `supersedes_id` / `superseded_by` 串成版本链。`decision_record` 留下决定、日期，以及它取代了什么。之后的会话可以解释「为什么现在这条才算数」。
 
 [English](README.md) · **简体中文**
 
+**工程证据：** [英文验证索引](docs/verification/README.md)分别列出 Paperclip 的历史 35 条检查记录与 M1 离线工程验收。下文和历史报告中的“独立”指项目内部不同审核或验证 Agent，并非第三方机构审计，也不代表 Paperclip 官方认可或生产认证。
+
 ## M1 集成状态 — 2026-12-08
 
-最新已验收节点位于 [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration)，已完成 M1 离线范围的限定技术验收。默认 `main` 展示当前进度说明，M1 实现尚未合入 `main`；未发布正式 release。**Strata 负责记忆，ACP 负责任务控制，项目正式仓库负责工程事实。** 目标是在相同用户、项目和记忆库下切换 Agent 时继承记忆，同时保留身份与权限边界。
+最新已验收节点位于 [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration)，已完成 M1 离线范围的限定技术验收。默认 `main` 展示当前进度说明，M1 实现尚未合入 `main`；未发布正式 release。目标是在相同用户、项目和记忆库下切换 Agent 时继承记忆，同时保留身份与权限边界。
 
 | 范围 | 当前证据 |
 |---|---|
@@ -34,7 +36,7 @@ Strata 以 SQLite 为真相源，提供只读 Markdown 视图、MCP 接口、记
 
 M1 产品源码：`4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`。新 wheel SHA-256：`4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`。[M1 集成证据与同步说明](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/M1/handoff.md)。首次安装 smoke 因验证脚本语法错误未执行测试；修正后复用同一 wheel 通过，失败与通过日志均保留。作者验证与最终独立验收分别记录，见[最终验收](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/审查/E11/20261208-81-M1-final/handoff.md)及[独立安装证据](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E03/20261208-m1-install/handoff.md)。
 
-08 wheel SHA-256：`86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`。[基线来源与作者证据](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md)。E11 在 `60c55975eb87414601dba6fb05b1263249c193f2` 接受限定独立验收，不代表生产就绪。
+08 wheel SHA-256：`86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`。[基线来源与作者证据](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md)。相关内部限定审核不代表生产就绪。
 
 M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。目标仓库已确认为 [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory)。交付分支为 `milestone/m1-offline-integration`；没有 release tag 或 PyPI 发布。
 
@@ -49,7 +51,7 @@ uv sync
 STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
 ```
 
-也可使用已提供的本地检出目录。准确复现受测产品请检出 `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`；后续提交仅补文档与证据。S3 独立五项、W-C 独立七项证据分别获 E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1`、`1263a3d27ef2add85e58d7280ef58bc263bf8677` 接受；最终 M1 组合制品已通过 E03 独立安装与 E11 `c7d6656e896cc4f4be8d1dbcfada2d7fdeb6000c` 限定验收。
+也可使用已提供的本地检出目录。准确复现受测产品请检出 `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`；后续提交仅补文档与证据。细分检查范围及内部审核来源标记见[英文验证索引](docs/verification/README.md)与所链接的公开报告；内部审核提交号不作为本仓库的检出目标。
 
 ## 本地 MCP 用法（在 M1 检出目录中）
 
@@ -126,7 +128,7 @@ uv run strata-memory-mcp
 
 云端端点是可选项。一旦选用，记忆正文和召回查询会发到那个端点。SiliconFlow 的地址是 `https://api.siliconflow.cn/v1`，模型 `BAAI/bge-m3`。已经写了 `siliconflow` 的 `config.json` 不会被改掉。
 
-## 本地 stdio MCP 工具（13 个）
+## 工具（13 个）— 本地 stdio MCP
 
 | 工具 | 用途 |
 |------|------|
