@@ -1,0 +1,12 @@
+{
+  "collector.py": "116397ca271d34696c12d87c870e5545929e4b9c25438e4446a5b311006344cb",
+  "green-working.log": "43e0d30bfb1259663e8d49672f5e136b895d453980c480e4aaf04be51f72434b",
+  "handoff.md": "534e38611947aaaa866627289b5d113da94953cc6ab7081fc819a0d5dd4e1d46",
+  "red.json": "f69e802e50ba09ca06cbbb9f3d028bf51ef54c2efee6b3a4990a189bbb03939c",
+  "red.log": "953657937e8fedd712fe05dcb048320d4e6d17f3190af353fba148ef9f767438",
+  "verification/dependencies.json": "de51db6da54b0c9257bd363359fc9a6e55518ed42eeb0fa5a8b1f77a1fa058f4",
+  "verification/lint.json": "7105843f738f9b0c4da2c3f64136cd8e022fefb72a077a3f6e2745307d63ea3e",
+  "verification/lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "verification/snapshot.json": "da4e7f75461b3de2fc1fd5f5acd3718926e51b482061ad9c5f7d7217d9d7963a",
+  "verification/snapshot.log": "e9735c5d28025e6fead22b66e0037fdf7181f03c921b8e505d6c08362d49247a"
+}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/tmp/strata-explore-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/control/test_s1_snapshot.py",
+    "-k",
+    "fork_rejects"
+  ],
+  "started_at": "2026-12-08T12:57:21.938982+00:00",
+  "source_sha": "46ca1ced3594e6c461644d8b2d2c3f43977b4f78",
+  "note": "red: new test on original product source; test uncommitted",
+  "exit_code": 1,
+  "ended_at": "2026-12-08T12:57:22.281407+00:00"
+}

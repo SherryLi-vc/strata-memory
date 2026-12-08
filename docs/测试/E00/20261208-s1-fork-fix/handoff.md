@@ -1,0 +1,9 @@
+# S1-FORK-01 增量交回
+
+依据E11正式审核1578fdd782fe5d3cfe316fef30d5ff158281c98e，原设计/冻结不变。
+
+受测源码：5c80de8bd0c9ac91261674cff5eac728a73aeda8。service工厂记录creator PID，begin_context及_owned在任何ACL读取/句柄签发前检查PID。继承服务不可用，子进程必须重新构造。
+
+真实fork测试先在旧产品源码复现失败，再验证子进程snapshot/revalidate/close/begin拒绝且ACL读取计数0；新子服务正常、父服务仍正常。固定SHA snapshot文件61 passed、Ruff通过；命令/起止/退出/依赖见verification。只跑受影响文件，不重跑100/463/736历史全量。旧失败/旧候选/旧wheel证据保留，不能把原wheel当含本修复。
+
+S1修复提交0b5dd5b3d682bb765839b8a05ceb79e7b9587000；组合cherry-pick提交5c80de8bd0c9ac91261674cff5eac728a73aeda8，源文件字节相等。当前待E11仅复核本缺口及E01新SHA必要验收，不升级主库/Gate。

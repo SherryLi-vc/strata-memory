@@ -1,0 +1,14 @@
+{
+  "candidate_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/strata-memory-dev",
+  "candidate_sha": "5c80de8bd0c9ac91261674cff5eac728a73aeda8",
+  "supersedes_candidate_sha": "882f941a2191600ad7688c8f39621d2aa5af9b30",
+  "original_manifest": "docs/集成/E00/20261208-combined/sources.json",
+  "delta_source_sha": "0b5dd5b3d682bb765839b8a05ceb79e7b9587000",
+  "changed_files": [
+    "strata_memory/control/service.py",
+    "tests/control/test_s1_snapshot.py"
+  ],
+  "delta_evidence": "docs/测试/E00/20261208-s1-fork-fix",
+  "review_pending": "E11 S1-FORK-01 closure and E01 candidate delta",
+  "promotion": false
+}
