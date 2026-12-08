@@ -9,7 +9,8 @@ import pytest
 from strata_memory.application.project_memory import _remember_args
 from strata_memory.governance import ToolError
 from strata_memory.storage.truth_store import TruthStore
-from tests.test_project_memory import env, payload, store  # noqa: F401
+from tests.test_project_memory import env as env
+from tests.test_project_memory import payload, store
 
 META = dict(
     reason="Deployment must avoid the legacy listener.",

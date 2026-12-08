@@ -206,21 +206,26 @@ class ProjectAccessRegistry:
             raise _unauthenticated()
         return row
 
-    def authorize(self, token, operation):
+    def authenticate(self, token):
+        """Validate an active identity without inventing a tool permission for handshakes."""
         with self._conn() as conn:
             row = self._credential(conn, token)
             effective = set(json.loads(row["allowed_ops"])) & set(json.loads(row["credential_ops"]))
-            if operation not in effective:
-                raise ToolError(
-                    "FORBIDDEN",
-                    "Operation is not permitted for this credential.",
-                    fix="Request the required project permission from the administrator.",
-                    retry_safe=False,
-                )
             return {
                 **{key: row[key] for key in (*project_state.IDENTITY_FIELDS, "palace", "expires_at")},
                 "allowed_ops": sorted(effective),
             }
+
+    def authorize(self, token, operation):
+        binding = self.authenticate(token)
+        if operation not in binding["allowed_ops"]:
+            raise ToolError(
+                "FORBIDDEN",
+                "Operation is not permitted for this credential.",
+                fix="Request the required project permission from the administrator.",
+                retry_safe=False,
+            )
+        return binding
 
     def revoke(self, token):
         if not isinstance(token, str):
