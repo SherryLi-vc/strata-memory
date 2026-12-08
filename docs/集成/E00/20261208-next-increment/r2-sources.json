@@ -25,5 +25,11 @@
   "remote_review_sha": "8f578171d7961710c7f34e9914a670199414c841",
   "source_parent_equal_before_each_import": true,
   "S2B1_implementation_included": false,
-  "promotion": false
+  "promotion": false,
+  "required_test_fixture": {
+    "source_sha": "91d5b798c15345fff04ff39f781f5e1ed6dc59f5",
+    "path": "docs/\u8bbe\u8ba1/E10/ranking-r2/dev-vectors.json",
+    "sha256": "dbd5190b76263fc3565ea373e11825104dc129fdacbb58445dcacbf404581db4"
+  },
+  "first_combination_result": "95 pass / 1 failed due to omitted dev-vectors fixture; retained verification-final-increment-01; fix adds exact fixture only"
 }

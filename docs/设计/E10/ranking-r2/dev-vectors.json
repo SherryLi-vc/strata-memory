@@ -1,0 +1,313 @@
+{
+  "kind": "independent synthetic development vectors; no Bench question IDs/text/gold or score values reused",
+  "fixed_now": "2030-01-01T00:00:00Z",
+  "components": "explicit normalized signals; no real recall/model/DB execution",
+  "relevance_floor": 0.05,
+  "cases": [
+    {
+      "id": "frequency_inversion",
+      "candidates": [
+        {
+          "id": "coral",
+          "relevance": 0.8,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "dune",
+          "relevance": 0.7,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "coral",
+        "dune"
+      ]
+    },
+    {
+      "id": "access_recency_inversion",
+      "candidates": [
+        {
+          "id": "elm",
+          "relevance": 0.9,
+          "usage_count": 0,
+          "recency": 0.1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "fern",
+          "relevance": 0.3,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "elm",
+        "fern"
+      ]
+    },
+    {
+      "id": "importance_inversion",
+      "candidates": [
+        {
+          "id": "garnet",
+          "relevance": 0.75,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.05,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "hazel",
+          "relevance": 0.4,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 1,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "garnet",
+        "hazel"
+      ]
+    },
+    {
+      "id": "freshness_inversion",
+      "candidates": [
+        {
+          "id": "iris",
+          "relevance": 0.6,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 0.05,
+          "session_boost": 1
+        },
+        {
+          "id": "jade",
+          "relevance": 0.2,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "iris",
+        "jade"
+      ]
+    },
+    {
+      "id": "session_inversion",
+      "candidates": [
+        {
+          "id": "kelp",
+          "relevance": 0.7,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "linen",
+          "relevance": 0.65,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1.15
+        }
+      ],
+      "expected_order": [
+        "kelp",
+        "linen"
+      ]
+    },
+    {
+      "id": "equal_relevance_usage_tie",
+      "candidates": [
+        {
+          "id": "maple",
+          "relevance": 0.5,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "nectar",
+          "relevance": 0.5,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "nectar",
+        "maple"
+      ]
+    },
+    {
+      "id": "equal_relevance_recency_tie",
+      "candidates": [
+        {
+          "id": "opal",
+          "relevance": 0.5,
+          "usage_count": 31,
+          "recency": 0.1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "pearl",
+          "relevance": 0.5,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "pearl",
+        "opal"
+      ]
+    },
+    {
+      "id": "saturated_usage_id_tie",
+      "candidates": [
+        {
+          "id": "zinc",
+          "relevance": 0.5,
+          "usage_count": 1000000,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "reed",
+          "relevance": 0.5,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "reed",
+        "zinc"
+      ]
+    },
+    {
+      "id": "display_rounding_is_not_tie",
+      "candidates": [
+        {
+          "id": "a-low",
+          "relevance": 0.8000001,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "z-high",
+          "relevance": 0.8000002,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "z-high",
+        "a-low"
+      ]
+    },
+    {
+      "id": "unchanged_floor",
+      "candidates": [
+        {
+          "id": "below",
+          "relevance": 0.049,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "edge",
+          "relevance": 0.05,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "zero",
+          "relevance": 0,
+          "usage_count": 31,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "edge"
+      ]
+    },
+    {
+      "id": "zero_usage_stable_id",
+      "candidates": [
+        {
+          "id": "velvet",
+          "relevance": 0.25,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        },
+        {
+          "id": "umber",
+          "relevance": 0.25,
+          "usage_count": 0,
+          "recency": 1,
+          "importance": 0.5,
+          "freshness": 1,
+          "session_boost": 1
+        }
+      ],
+      "expected_order": [
+        "umber",
+        "velvet"
+      ]
+    }
+  ]
+}
