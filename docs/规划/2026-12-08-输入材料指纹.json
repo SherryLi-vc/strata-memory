@@ -1,0 +1,330 @@
+{
+  "root": "/Users/vizhangkk/Desktop/strata memory",
+  "note": "Inventory does not imply approval or complete content review; see roadmap for reviewed planning families. Credential-bearing legacy files are metadata only.",
+  "files": [
+    {
+      "path": "strata-memory.bundle",
+      "category": "owner_material",
+      "bytes": 9218122,
+      "sha256": "c0d5b94c5587cf3551fba70796b104b1fd44382e5881a81fea702d96362b7738"
+    },
+    {
+      "path": "2026-12-05-UAT代码类工作交Claude-Code编程-制度补充-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 11165,
+      "sha256": "6353288618ebc93228f959844b4a48afb4b1ee9543021f7e8db793acf7327d58"
+    },
+    {
+      "path": "Strata_Algorithm_Engine_Development_Spec_2026-12-08.md",
+      "category": "owner_material",
+      "bytes": 54392,
+      "sha256": "feb214ea94a54705d36054dea449ec587c616f0de0a472ab0d777b50e68a0404"
+    },
+    {
+      "path": "Strata_Document_Grounded_Memory_and_Context_Recovery_Plan_2026-12-07.md",
+      "category": "owner_material",
+      "bytes": 30297,
+      "sha256": "74a4175e3714942b09a3d9b07418a9f5a92b55a526f96f61d6462dca6e4fbffd"
+    },
+    {
+      "path": "Strata_Memory_Development_Roadmap_2026-12-07.md",
+      "category": "owner_material",
+      "bytes": 33922,
+      "sha256": "149539aef375b5556fb004a72e5e4ea969cb3a2f66176e81a80460d235f5d6b2"
+    },
+    {
+      "path": "2026-11-12-文档为唯一依据-规范正文修订稿-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 25233,
+      "sha256": "129aa65ee54fe394ed7bac221ed15a09d2640aeb47cffa4c79212858fdad5e39"
+    },
+    {
+      "path": "ACP_项目介绍与Strata_Memory工程协作交接_2026-12-07.md",
+      "category": "owner_material",
+      "bytes": 37663,
+      "sha256": "6d8f76a9f39f38af835c17318ed93aad5d50dcc47d2f2b049a13ff0bee36ed25"
+    },
+    {
+      "path": "Strata_Multi_Model_Intelligence_Development_Plan_2026-12-07.md",
+      "category": "owner_material",
+      "bytes": 27236,
+      "sha256": "be99a69eb859b76f06acc4ab72371cd7de932e87ba02d1e7782c4a48b0b49b7a"
+    },
+    {
+      "path": "Strata_Multi_Model_Local_Development_Plan_v2.1_2026-12-08.md",
+      "category": "owner_material",
+      "bytes": 28202,
+      "sha256": "6b724e1726f09fc2754a21ae32befcb3e688dbe8483e523bdf4a3574d3fdf483"
+    },
+    {
+      "path": "Strata_Paperclip_Integration_Development_Plan_2026-12-07.md",
+      "category": "owner_material",
+      "bytes": 30490,
+      "sha256": "9c84459ddefbedaeb406ef853bdadcfe6e763bd3d49c184ab6d72d4d212c1e78"
+    },
+    {
+      "path": "v1/memory.zip",
+      "category": "owner_material",
+      "bytes": 8667,
+      "sha256": "b719bcce4d43965560e92152fe082a8438907acb5d8b5eb468541d31c25ff537"
+    },
+    {
+      "path": "v1/memory/memory升级步骤.rtf",
+      "category": "owner_material",
+      "bytes": 5644,
+      "sha256": "1776c436e8b4206a3c58fe0606b847a30c10b69b14a67810b4bf9bbb5a18686e"
+    },
+    {
+      "path": "v1/memory/硅基流动api测试.txt",
+      "category": "owner_material",
+      "bytes": 329,
+      "sha256": "1bcbca8e03583c9e0e1641192091c656717291f1ec6194cf60e64859c7c2def0"
+    },
+    {
+      "path": "v1/memory/MEMORY.md 核心索引.txt",
+      "category": "owner_material",
+      "bytes": 1286,
+      "sha256": "69c8bb2a59946ba8c40e7e200271a2fa1c9bdecb9b73bee189fa4d8b6de0d679"
+    },
+    {
+      "path": "v1/memory/memoryFlush.txt",
+      "category": "owner_material",
+      "bytes": 75,
+      "sha256": "fc6e1532a758e26f12198c5c009ac87612c61d81a5b58bce6683ff2adc86e9d0"
+    },
+    {
+      "path": "v1/memory/memorySearch.txt",
+      "category": "owner_material",
+      "bytes": 671,
+      "sha256": "1a93968396cf008c388eaf918636b71bd008198cfa438eed7f95e4bb509886cf"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/材料完整性核验.md",
+      "category": "owner_material",
+      "bytes": 5553,
+      "sha256": "c8546afb29f60d5fa51d452e4b1b70ade1174b2cce12e4c66619aa202582f8bc"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/ACP-Strata-Engineering-Handoff.md",
+      "category": "owner_material",
+      "bytes": 14022,
+      "sha256": "9319fe2b16c270e615955fdfa5f33d2ce0ae8458d94465354007988f288d647e"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/doc-review/2026-12-07-ACP-Strata交接包-三项一般项最小修订-差量审核报告.md",
+      "category": "owner_material",
+      "bytes": 8002,
+      "sha256": "16925ebc16f712e6aee13fbdd3942d8ab100bcc19f247e7e2670331912308e61"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/doc-review/2026-12-07-ACP-Strata工程协作交接包-审核报告.md",
+      "category": "owner_material",
+      "bytes": 12836,
+      "sha256": "348b1cab07d81d7a7e4bdb9f7e9293d479d19c220dfbc7cfad20391bd3f661a3"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/evidence/Engineering-Standards-References.placeholder-20261207-181848.md",
+      "category": "owner_material",
+      "bytes": 487,
+      "sha256": "1a442095d93a82fc9e8f967ac1ea868176ea9a10069a6f791644eabc45939cc6"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/evidence/Engineering-Standards-References.restored-from-18-16-formal.md",
+      "category": "owner_material",
+      "bytes": 18823,
+      "sha256": "a2855fd917bebc63e3f322f8a88ae42397a7514eced325f228d4303766e152a9"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/evidence/ACP-Interfaces-and-Data-Models.as-delivered-20261207-182326.md",
+      "category": "owner_material",
+      "bytes": 34802,
+      "sha256": "b23cdec920da24916b89ca86c5434aad890cb76a2d09aedc32082ede0f9d2a2b"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/evidence/repo-head-verification.md",
+      "category": "owner_material",
+      "bytes": 3742,
+      "sha256": "50f1efe6c92f0db92b62fd2420f40b50b94743350bf1c9ead59605d540a3a434"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/evidence/security-scan-desensitized.md",
+      "category": "owner_material",
+      "bytes": 4456,
+      "sha256": "bc9ef8b68f9e8a36bc77d61a860e34cf48d43c4d41812a34ceedf9cdac620db0"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/evidence/acp-interface-verification-notes.md",
+      "category": "owner_material",
+      "bytes": 5363,
+      "sha256": "07aadc3415135c7871a4f5a4551b05974a69628f20ba75af7a670731d957482c"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/attachments/ACP-Interfaces-and-Data-Models.md",
+      "category": "owner_material",
+      "bytes": 34802,
+      "sha256": "b23cdec920da24916b89ca86c5434aad890cb76a2d09aedc32082ede0f9d2a2b"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/attachments/Security-and-Data-Sharing-Boundaries.md",
+      "category": "owner_material",
+      "bytes": 8871,
+      "sha256": "fb35ca9584ecaece18e3042d5087f36548cc87fd3e7c16a92811099dbbb45356"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/attachments/Engineering-Standards-References.md",
+      "category": "owner_material",
+      "bytes": 18823,
+      "sha256": "a2855fd917bebc63e3f322f8a88ae42397a7514eced325f228d4303766e152a9"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/acp-strata-engineering-handoff/attachments/ACP-Strata-Integration-Options.md",
+      "category": "owner_material",
+      "bytes": 9562,
+      "sha256": "a738ffab51009766de1288d7995ba7d56c5b610da77b67784decc7e54525fff1"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/README.md",
+      "category": "owner_material",
+      "bytes": 4166,
+      "sha256": "502d52dab57511e64924ecf7b18f24ea5003e338d91e3c256284ff8ae1614bc7"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/测试/2026-12-07-ACP-Strata-Synthetic-Samples-and-Validation-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 10768,
+      "sha256": "0ef6d946d7b2582d8be0fc0606c9a5363d45f91ac445cb8f34bda764674afcff"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/设计/2026-12-07-ACP-Strata-Identity-Mapping-桌面脱敏版-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 7289,
+      "sha256": "f584f2f2e9b8a1d5caf7b0894a2a25b1bb95b9e029b5d8f8c0aaca8e8476d727"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/设计/2026-12-07-ACP-Strata-Memory-Whitelist-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 17678,
+      "sha256": "ca7764ab4285eb10ba11a3804ec2199935d84bd78a4d26e1efdf6ddfd84149a2"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/设计/2026-12-07-ACP-Strata-Source-Reference-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 23665,
+      "sha256": "be4b13f70d5954e4467b285e84d4dbf5bd27a30edb3acfe298824b71b535af0d"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/设计/2026-12-07-ACP-Strata-Read-Contract-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 22216,
+      "sha256": "732ff2511fd0ca2dea630acf5f16c94ce2ee8a5a46b83d9b4763b8bc686ccaf0"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/需求/2026-12-07-ACP-Strata-Authorization-Policy-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 16496,
+      "sha256": "0e0ab2eb22f8b7ac25438c6117557f9c161a8c2cb35761907dc99fcf52f646b3"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/过程与交接/2026-12-07-ACP-Strata协作规范-仓外指纹交接总表-桌面过滤副本.md",
+      "category": "owner_material",
+      "bytes": 9636,
+      "sha256": "02153fda23d770b02899bd6889bf785cc205898fd49ed3c008f478177afebd6d"
+    },
+    {
+      "path": "handoff-inputs-2026-12-07/collaboration-contracts-desktop/docs/过程与交接/2026-12-07-Strata-Identity-Fields-核验说明-草稿待审.md",
+      "category": "owner_material",
+      "bytes": 10204,
+      "sha256": "a4821f585238c6332a757432d3a4b3c8032a743279ee3b79497bf2aab75ce05b"
+    },
+    {
+      "path": "v1升级/记忆管理升级.docx",
+      "category": "owner_material",
+      "bytes": 23742,
+      "sha256": "277e10b720cf40a1f7bbc7e5778c698fa2f6eee94e4fb679aea909eb43b8a574"
+    },
+    {
+      "path": "v1升级/strata-memory-openclaw-upgrade.md",
+      "category": "owner_material",
+      "bytes": 9070,
+      "sha256": "d1fbf8ef9ea55f03b2dc298f0ade948199f1cdbbc2687bb44b6b76ab3fda5ab4"
+    },
+    {
+      "path": "v1升级/strata-memory-目录结构.txt",
+      "category": "owner_material",
+      "bytes": 2698,
+      "sha256": "a0c3a2d69809c00b825720ef911ee8996623990b8b2d13b3c9b91fd2b374c7f7"
+    },
+    {
+      "path": "v1升级/strata-memory-audit-report.md",
+      "category": "owner_material",
+      "bytes": 8114,
+      "sha256": "d1e2ecbc547498c29b2440f3ab3c6f34416d71c65f6cbd13951a4442c30a8f58"
+    },
+    {
+      "path": "v1升级/记忆升级.docx",
+      "category": "owner_material",
+      "bytes": 15448,
+      "sha256": "2ae80ab27aaaaa1c0c3806e164fca88d0a3a55939c025a460443f1fb46777959"
+    },
+    {
+      "path": "v1升级/mcp文档/CONTRIBUTING.md.txt",
+      "category": "owner_material",
+      "bytes": 627,
+      "sha256": "9b6f87630f7ee876cb300b45bd4e84eb66f73d8523bf517f24ba1143f8345143"
+    },
+    {
+      "path": "v1升级/mcp文档/SECURITY.md.txt",
+      "category": "owner_material",
+      "bytes": 667,
+      "sha256": "a4c444a2ba472a4042b0d31cc1692519602585c768442e5e8b43951ac9f76d7f"
+    },
+    {
+      "path": "v1升级/mcp文档/DEVELOPMENT.md.txt",
+      "category": "owner_material",
+      "bytes": 310,
+      "sha256": "c6f3c364ca356caf67715dc24919e3439e767f1a5128ede13134bee6748fcc3a"
+    },
+    {
+      "path": "v1升级/mcp文档/.gitignore.txt",
+      "category": "owner_material",
+      "bytes": 207,
+      "sha256": "f31ab95f6d164e48b8c875232c583ae5ec4a1db4d456b98b0faa1206008665f1"
+    },
+    {
+      "path": "v1升级/mcp文档/ci.yml.txt",
+      "category": "owner_material",
+      "bytes": 651,
+      "sha256": "3aea1632279eee432748c0da3df93519c218734146ccac145351f58b4280f8cb"
+    },
+    {
+      "path": "v1升级/mcp文档/docker-compose.yml.txt",
+      "category": "owner_material",
+      "bytes": 646,
+      "sha256": "6635f6053f9db5c509358cf1ae39eb8c61e724e4d7b1fd2b873efedcf669e489"
+    },
+    {
+      "path": "v1升级/mcp文档/README.md.txt",
+      "category": "owner_material",
+      "bytes": 2614,
+      "sha256": "ff91cabda6060a5ba03f8e63c0554a43c6fc5162b759c885ca8abf958da167ba"
+    },
+    {
+      "path": "v1升级/mcp文档/License.md.txt",
+      "category": "owner_material",
+      "bytes": 1094,
+      "sha256": "f5770e550b16bc0a45d08b7288ae597d5ff901a22e1969816425c2ab7737a862"
+    },
+    {
+      "path": "v1升级/mcp文档/release.yml.txt",
+      "category": "owner_material",
+      "bytes": 741,
+      "sha256": "e136bce7c51f0cc0f3f3c75ac89a68ac7ebef7cb469d3332a1adc860de505c59"
+    },
+    {
+      "path": "exploration-2026-12-07/项目探索报告.md",
+      "category": "owner_material",
+      "bytes": 21379,
+      "sha256": "9950b46fa9df69a27559091aa33c7455f770d729df01e0f56c9aa11f52c5c84c"
+    }
+  ]
+}
