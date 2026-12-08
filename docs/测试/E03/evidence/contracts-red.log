@@ -1,0 +1,72 @@
+/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFF...F                                                                 [100%]
+=================================== FAILURES ===================================
+_____________________ test_runner_refuses_existing_output ______________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_runner_refuses_existing_o0')
+
+    def test_runner_refuses_existing_output(tmp_path):
+        marker = tmp_path / 'keep'
+        marker.write_text('untouched')
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/accept_install/run.py'),
+                                 '--python', sys.executable, '--output', str(tmp_path)], capture_output=True)
+        assert result.returncode == 2
+>       assert b'OUTPUT_EXISTS' in result.stderr
+E       assert b'OUTPUT_EXISTS' in b"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python: can't ope...emory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n"
+E        +  where b"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python: can't ope...emory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv...mory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n").stderr
+
+tests/test_install_contracts.py:20: AssertionError
+________________________ test_failure_dominates_blocked ________________________
+
+    def test_failure_dominates_blocked():
+>       from accept_install.run import result_code
+E       ModuleNotFoundError: No module named 'accept_install.run'
+
+tests/test_install_contracts.py:25: ModuleNotFoundError
+_________________ test_guard_blocks_child_and_records_no_text __________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_guard_blocks_child_and_re0')
+
+    def test_guard_blocks_child_and_records_no_text(tmp_path):
+>       from accept_install.run import guarded_env
+E       ModuleNotFoundError: No module named 'accept_install.run'
+
+tests/test_install_contracts.py:33: ModuleNotFoundError
+_______________ test_environment_removes_inherited_configuration _______________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_environment_removes_inher0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10797cb90>
+
+    def test_environment_removes_inherited_configuration(tmp_path, monkeypatch):
+>       from accept_install.run import clean_env
+E       ModuleNotFoundError: No module named 'accept_install.run'
+
+tests/test_install_contracts.py:47: ModuleNotFoundError
+__________ test_markdown_migration_preserves_source_and_deduplicates ___________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_markdown_migration_preser0')
+
+    def test_markdown_migration_preserves_source_and_deduplicates(tmp_path):
+        from strata_memory.ops.migrate_v02 import migrate_palace
+        from strata_memory.storage.truth_store import TruthStore
+        drawer = tmp_path / 'wings/users/synthetic/general/2026-01-01.md'
+        drawer.parent.mkdir(parents=True)
+        drawer.write_text('---\ncategory: fact\n---\nSynthetic violet endpoint uses port 9019.\n')
+        original = drawer.read_bytes()
+        assert migrate_palace(tmp_path).imported == 1
+>       assert not (tmp_path / 'truth/strata.db').exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_markdown_migration_preser0') / 'truth/strata.db').exists
+
+tests/test_install_contracts.py:134: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_install_contracts.py::test_runner_refuses_existing_output
+FAILED tests/test_install_contracts.py::test_failure_dominates_blocked - Modu...
+FAILED tests/test_install_contracts.py::test_guard_blocks_child_and_records_no_text
+FAILED tests/test_install_contracts.py::test_environment_removes_inherited_configuration
+FAILED tests/test_install_contracts.py::test_markdown_migration_preserves_source_and_deduplicates
+5 failed, 3 passed in 0.74s

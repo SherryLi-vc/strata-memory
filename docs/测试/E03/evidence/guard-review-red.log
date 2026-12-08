@@ -1,0 +1,24 @@
+/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_probe_without_guard_stops_before_creating_palace _____________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-80/test_probe_without_guard_stops0')
+
+    def test_probe_without_guard_stops_before_creating_palace(tmp_path):
+        from accept_install.run import clean_env
+        palace = tmp_path/'palace'
+        cp = subprocess.run([sys.executable, str(ROOT/'scripts/accept_install/probe.py'),
+            '--palace',str(palace),'--output',str(tmp_path/'probe.json')],
+            env=clean_env(tmp_path),cwd=tmp_path,capture_output=True,text=True)
+>       assert cp.returncode == 2
+E       assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv...stall/probe.py", line 43, in main\n    import strata_memory\nModuleNotFoundError: No module named \'strata_memory\'\n').returncode
+
+tests/test_install_contracts.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_install_contracts.py::test_probe_without_guard_stops_before_creating_palace
+1 failed in 0.13s

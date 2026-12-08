@@ -1,0 +1,9 @@
+Processing /Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: strata-memory-mcp
+  Building wheel for strata-memory-mcp (pyproject.toml): started
+  Building wheel for strata-memory-mcp (pyproject.toml): finished with status 'done'
+  Created wheel for strata-memory-mcp: filename=strata_memory_mcp-2.2.1-py3-none-any.whl size=150977 sha256=3b6ed335f3575626b0af7d560ebf470eaa55c884ad715919c36d41597ea36107
+  Stored in directory: /private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pip-ephem-wheel-cache-t_ye814b/wheels/ae/84/64/9b7e4509bc6bc19328e9dc2c361d7d423ded5336b1e049ab38
+Successfully built strata-memory-mcp

@@ -1,0 +1,192 @@
+/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 19%]
+....F................................................................... [ 38%]
+........................................................................ [ 57%]
+.......................................................E...........FFFF. [ 76%]
+........................................................................ [ 96%]
+...............                                                          [100%]
+==================================== ERRORS ====================================
+______ ERROR at setup of test_python_client_real_http_decision_roundtrip _______
+
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109b99370>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_python_client_real_http_d0'))
+
+    @pytest.fixture
+    def live(env):
+        from strata_memory.remote.server import RemoteSettings, create_app
+    
+        sock = socket.socket()
+>       sock.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+tests/test_remote_client.py:17: PermissionError
+=================================== FAILURES ===================================
+________________ test_markdown_dry_run_does_not_create_database ________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_markdown_dry_run_does_not0')
+
+    def test_markdown_dry_run_does_not_create_database(tmp_path):
+        from strata_memory.ops.migrate_v02 import migrate_palace
+        report = migrate_palace(tmp_path)
+        assert report.dry_run is True
+>       assert not (tmp_path / 'truth/strata.db').exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_markdown_dry_run_does_not0') / 'truth/strata.db').exists
+
+tests/test_install_contracts.py:146: AssertionError
+___________________ test_twenty_real_http_retries_are_atomic ___________________
+
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109c33500>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_twenty_real_http_retries_0'))
+
+    def test_twenty_real_http_retries_are_atomic(env):
+        _, registry, tokens, root = env
+>       with running(registry, max_concurrency=24, requests_per_window=1000) as (url, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_remote_faults.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+registry = <strata_memory.governance.project_access.ProjectAccessRegistry object at 0x109c306b0>
+configure = None
+settings = {'max_concurrency': 24, 'requests_per_window': 1000}
+
+    @contextmanager
+    def running(registry, *, configure=None, **settings):
+        sock = socket.socket()
+>       sock.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+tests/test_remote_faults.py:30: PermissionError
+__________ test_default_http_admission_rejects_overload_and_recovers ___________
+
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109bf7920>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_default_http_admission_re0'))
+
+    def test_default_http_admission_rejects_overload_and_recovers(env):
+        service, registry, tokens, _ = env
+        memory = asyncio.run(service.remember(tokens["a"], payload()))
+        admitted, rejected, release = threading.Event(), threading.Event(), threading.Event()
+        lock = threading.Lock()
+        count = 0
+    
+        def configure(app):
+            original = app.service.get
+    
+            def held(*args, **kwargs):
+                nonlocal count
+                value = original(*args, **kwargs)
+                with lock:
+                    count += 1
+                    if count == 8:
+                        admitted.set()
+                if not release.wait(10):
+                    raise RuntimeError("test gate timed out")
+                return value
+    
+            app.service.get = held
+    
+        try:
+>           with running(registry, configure=configure) as (url, app):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_remote_faults.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+registry = <strata_memory.governance.project_access.ProjectAccessRegistry object at 0x109bf43e0>
+configure = <function test_default_http_admission_rejects_overload_and_recovers.<locals>.configure at 0x109c163e0>
+settings = {}
+
+    @contextmanager
+    def running(registry, *, configure=None, **settings):
+        sock = socket.socket()
+>       sock.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+tests/test_remote_faults.py:30: PermissionError
+__________________ test_default_http_rate_window_is_enforced ___________________
+
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109badc70>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_default_http_rate_window_0'))
+
+    def test_default_http_rate_window_is_enforced(env):
+>       with running(env[1]) as (url, _):
+             ^^^^^^^^^^^^^^^
+
+tests/test_remote_faults.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+registry = <strata_memory.governance.project_access.ProjectAccessRegistry object at 0x109bac590>
+configure = None, settings = {}
+
+    @contextmanager
+    def running(registry, *, configure=None, **settings):
+        sock = socket.socket()
+>       sock.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+tests/test_remote_faults.py:30: PermissionError
+_______ test_real_tcp_loss_after_commit_and_restart_replays_original_id ________
+
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109bf5fd0>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_real_tcp_loss_after_commi0'))
+
+    def test_real_tcp_loss_after_commit_and_restart_replays_original_id(env):
+        _, registry, tokens, root = env
+        committed, release = threading.Event(), threading.Event()
+        original_result = []
+    
+        def configure(app):
+            original = app.service.remember
+    
+            async def held(*args, **kwargs):
+                result = await original(*args, **kwargs)
+                original_result.append(result)
+                committed.set()  # This event is after the real business transaction.
+                if not release.wait(10):
+                    raise RuntimeError("test gate timed out")
+                return result
+    
+            app.service.remember = held
+    
+        try:
+>           with running(registry, configure=configure) as (url, app):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_remote_faults.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+registry = <strata_memory.governance.project_access.ProjectAccessRegistry object at 0x109bf6c30>
+configure = <function test_real_tcp_loss_after_commit_and_restart_replays_original_id.<locals>.configure at 0x109c176a0>
+settings = {}
+
+    @contextmanager
+    def running(registry, *, configure=None, **settings):
+        sock = socket.socket()
+>       sock.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+tests/test_remote_faults.py:30: PermissionError
+=========================== short test summary info ============================
+FAILED tests/test_install_contracts.py::test_markdown_dry_run_does_not_create_database
+FAILED tests/test_remote_faults.py::test_twenty_real_http_retries_are_atomic
+FAILED tests/test_remote_faults.py::test_default_http_admission_rejects_overload_and_recovers
+FAILED tests/test_remote_faults.py::test_default_http_rate_window_is_enforced
+FAILED tests/test_remote_faults.py::test_real_tcp_loss_after_commit_and_restart_replays_original_id
+ERROR tests/test_remote_client.py::test_python_client_real_http_decision_roundtrip
+5 failed, 369 passed, 1 error in 39.92s

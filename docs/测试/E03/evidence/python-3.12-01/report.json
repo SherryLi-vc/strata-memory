@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "source_sha": "87969b4d449ed9e8ba5758828a36c49b6c5cc873",
+  "dirty": false,
+  "started_at": "2026-12-08T10:01:47.792227+00:00",
+  "os": "macOS-15.7.3-arm64-arm-64bit",
+  "arch": "arm64",
+  "commands": [
+    {
+      "argv": [
+        "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/bin/python3.12",
+        "-c",
+        "import sys;print(sys.version);assert sys.version_info >= (3,11)"
+      ],
+      "exit_code": 0,
+      "log": "python.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/build-env"
+      ],
+      "exit_code": 0,
+      "log": "build-venv.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/build-env/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "setuptools>=68",
+        "wheel"
+      ],
+      "exit_code": 0,
+      "log": "build-deps.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/build-env/bin/python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--wheel-dir",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/wheels",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev"
+      ],
+      "exit_code": 0,
+      "log": "wheel.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-env"
+      ],
+      "exit_code": 0,
+      "log": "base-venv.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-env/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/wheels/strata_memory_mcp-2.2.1-py3-none-any.whl"
+      ],
+      "exit_code": 0,
+      "log": "base-install.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-env/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "log": "base-check.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-env/bin/python",
+        "-m",
+        "pip",
+        "freeze",
+        "--all"
+      ],
+      "exit_code": 0,
+      "log": "base-freeze.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-env/bin/python",
+        "-c",
+        "import socket; socket.create_connection(('example.invalid',443))"
+      ],
+      "exit_code": 1,
+      "log": "base-guard-selftest.log",
+      "status": "pass",
+      "expected_exit_code": 1
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-env/bin/python",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py",
+        "--output",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-probe.json",
+        "--palace",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/base-palace",
+        "--profile",
+        "base"
+      ],
+      "exit_code": 0,
+      "log": "base-probe.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-env"
+      ],
+      "exit_code": 0,
+      "log": "remote-venv.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-env/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/wheels/strata_memory_mcp-2.2.1-py3-none-any.whl[remote]"
+      ],
+      "exit_code": 0,
+      "log": "remote-install.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-env/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "log": "remote-check.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-env/bin/python",
+        "-m",
+        "pip",
+        "freeze",
+        "--all"
+      ],
+      "exit_code": 0,
+      "log": "remote-freeze.log",
+      "status": "pass"
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-env/bin/python",
+        "-c",
+        "import socket; socket.create_connection(('example.invalid',443))"
+      ],
+      "exit_code": 1,
+      "log": "remote-guard-selftest.log",
+      "status": "pass",
+      "expected_exit_code": 1
+    },
+    {
+      "argv": [
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-env/bin/python",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/scripts/accept_install/probe.py",
+        "--output",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-probe.json",
+        "--palace",
+        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../runs/python-3.12-01/remote-palace",
+        "--profile",
+        "remote"
+      ],
+      "exit_code": 0,
+      "log": "remote-probe.log",
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "build": "pass",
+    "base-install": "pass",
+    "base-probe": "pass",
+    "base-network": "pass",
+    "remote-install": "pass",
+    "remote-probe": "pass",
+    "remote-network": "pass",
+    "semantic-local-no-egress": "blocked"
+  },
+  "inputs": {
+    "scripts/accept_install/network_guard.py": "4aa62f68ef1483d754aebcc3f481bbb0f90b758ba31164d2b98b8f4e8ad92557",
+    "scripts/accept_install/probe.py": "2113e4d0a0fbf733b8985b3d6dea2d6748fb578b36e8fbe6630697fd572d00ed",
+    "scripts/accept_install/run.py": "01c9ffb79c509e7fbe833eec10ab9af0bc02407284a8fbe3a5d2a3b24565332d"
+  },
+  "python": "3.12.8 (main, Dec  6 2024, 19:42:06) [Clang 18.1.8 ]",
+  "wheel": {
+    "file": "strata_memory_mcp-2.2.1-py3-none-any.whl",
+    "sha256": "eca39deccd2c524b2bf8274231d55887ab47a691be03447c1702c1e47f06ee38"
+  },
+  "limitations": [
+    "No semantic weights or native-network isolation supplied; hashing is not semantic acceptance.",
+    "No real HTTP/Gateway test; no historical release binary tested."
+  ],
+  "finished_at": "2026-12-08T10:02:39.485350+00:00",
+  "exit_code": 2
+}

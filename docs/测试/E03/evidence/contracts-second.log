@@ -1,0 +1,23 @@
+/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........F...                                                             [100%]
+=================================== FAILURES ===================================
+________________ test_markdown_dry_run_does_not_create_database ________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-78/test_markdown_dry_run_does_not0')
+
+    def test_markdown_dry_run_does_not_create_database(tmp_path):
+        from strata_memory.ops.migrate_v02 import migrate_palace
+        report = migrate_palace(tmp_path)
+        assert report.dry_run is True
+>       assert not (tmp_path / 'truth/strata.db').exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-78/test_markdown_dry_run_does_not0') / 'truth/strata.db').exists
+
+tests/test_install_contracts.py:146: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_install_contracts.py::test_markdown_dry_run_does_not_create_database
+1 failed, 11 passed in 0.47s
