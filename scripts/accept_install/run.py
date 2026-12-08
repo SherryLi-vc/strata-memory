@@ -10,6 +10,8 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -43,21 +45,59 @@ def guarded_env(output, events):
     return env
 
 
+def source_snapshot(root=ROOT):
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=root)
+    files = {}
+    for entry in git('ls-files', '-s', '-z').split(b'\0'):
+        if not entry:
+            continue
+        meta, name = entry.split(b'\t', 1)
+        mode = meta.split()[0].decode()
+        path = root / os.fsdecode(name)
+        data = os.fsencode(os.readlink(path)) if mode == '120000' else path.read_bytes()
+        files[os.fsdecode(name)] = {'mode': mode, 'sha256': hashlib.sha256(data).hexdigest()}
+    return {'sha': git('rev-parse', 'HEAD').decode().strip(),
+            'tree': git('rev-parse', 'HEAD^{tree}').decode().strip(),
+            'dirty': bool(git('status', '--porcelain')),
+            'content_sha256': hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
+            'files': files}
+
+
 def command(argv, *, cwd, env, log, timeout=180, input_text=None):
+    start = datetime.now(timezone.utc)
+    clock = time.monotonic()
+    timed_out = False
     with log.open('w') as stream:
-        proc = subprocess.Popen([str(a) for a in argv], cwd=cwd, env=env,
-            stdin=subprocess.PIPE, stdout=stream, stderr=subprocess.STDOUT,
-            text=True, start_new_session=True)
         try:
-            proc.communicate(input_text, timeout=timeout)
-            code = proc.returncode
-        except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
-            proc.communicate()
-            stream.write('\nE03_TIMEOUT\n')
-            code = 124
-    return {'argv': [str(a) for a in argv], 'exit_code': code, 'log': log.name,
-            'status': 'pass' if code == 0 else 'fail'}
+            proc = subprocess.Popen([str(a) for a in argv], cwd=cwd, env=env,
+                stdin=subprocess.PIPE, stdout=stream, stderr=subprocess.STDOUT,
+                text=True, start_new_session=True)
+            try:
+                proc.communicate(input_text, timeout=timeout)
+                code = proc.returncode
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.communicate()
+                stream.write('\nE03_TIMEOUT\n')
+                timed_out = True
+                code = 124
+        except OSError as exc:
+            stream.write('E03_COMMAND_START_FAILED: '+type(exc).__name__+'\n')
+            code = 127
+    end = datetime.now(timezone.utc)
+    executable = Path(argv[0]).resolve()
+    return {'argv': [str(a) for a in argv], 'cwd': str(cwd), 'exit_code': code, 'log': log.name,
+            'status': 'pass' if code == 0 else 'fail', 'timed_out': timed_out,
+            'started_at_utc': start.isoformat(), 'finished_at_utc': end.isoformat(),
+            'started_at_shanghai': start.astimezone(ZoneInfo('Asia/Shanghai')).isoformat(),
+            'finished_at_shanghai': end.astimezone(ZoneInfo('Asia/Shanghai')).isoformat(),
+            'duration_seconds': time.monotonic()-clock,
+            'log_sha256': hashlib.sha256(log.read_bytes()).hexdigest(),
+            'executable_sha256': hashlib.sha256(executable.read_bytes()).hexdigest() if executable.is_file() else None}
 
 
 def main(argv=None):
@@ -72,9 +112,9 @@ def main(argv=None):
     except FileExistsError:
         parser.error('OUTPUT_EXISTS: choose a new directory')
     env = clean_env(out)
-    report = dict(schema_version=1, source_sha=subprocess.check_output(
-        ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-        dirty=bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT)),
+    before = source_snapshot()
+    report = dict(schema_version=1, source_sha=before['sha'], source_before=before,
+        dirty=before['dirty'],
         started_at=datetime.now(timezone.utc).isoformat(), os=platform.platform(),
         arch=platform.machine(), commands=[], checks={},
         inputs={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -97,6 +137,7 @@ def main(argv=None):
                                  '--wheel-dir', out/'wheels', ROOT]))
             report['checks']['build'] = 'pass' if built else 'fail'
             if built:
+                run('build-freeze', [build, '-m', 'pip', 'freeze', '--all'])
                 wheel, = (out/'wheels').glob('strata_memory_mcp-*.whl')
                 report['wheel'] = {'file': wheel.name, 'sha256': hashlib.sha256(wheel.read_bytes()).hexdigest()}
                 for profile in ('base', 'remote'):
@@ -128,10 +169,15 @@ def main(argv=None):
     except Exception as exc:
         report['checks']['runner'] = 'fail'
         report['error'] = type(exc).__name__ + ': ' + str(exc)
+    after = source_snapshot()
+    report['source_after'] = after
+    report['checks']['source-unchanged'] = 'pass' if before == after and not before['dirty'] else 'fail'
     report['checks']['semantic-local-no-egress'] = 'blocked'
     report['limitations'] = ['No semantic weights or native-network isolation supplied; hashing is not semantic acceptance.',
                              'No real HTTP/Gateway test; no historical release binary tested.']
     report['finished_at'] = datetime.now(timezone.utc).isoformat()
+    report['started_at_shanghai'] = datetime.fromisoformat(report['started_at']).astimezone(ZoneInfo('Asia/Shanghai')).isoformat()
+    report['finished_at_shanghai'] = datetime.fromisoformat(report['finished_at']).astimezone(ZoneInfo('Asia/Shanghai')).isoformat()
     code = result_code([*report['checks'].values(), *(r['status'] for r in report['commands'])])
     report['exit_code'] = code
     (out/'report.json').write_text(json.dumps(report, indent=2)+'\n')

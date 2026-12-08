@@ -169,7 +169,8 @@ def test_runner_records_missing_interpreter_failure(tmp_path):
         '--python', str(tmp_path/'missing-python'), '--output', str(output)],capture_output=True)
     assert cp.returncode == 1
     report = json.loads((output/'report.json').read_text())
-    assert report['checks']['runner'] == 'fail'
+    assert report['checks']['python'] == 'fail'
+    assert report['commands'][0]['exit_code'] == 127
     assert report['exit_code'] == 1
 
 
@@ -182,3 +183,96 @@ def test_probe_without_guard_stops_before_creating_palace(tmp_path):
     assert cp.returncode == 2
     assert 'E03_GUARD_REQUIRED' in cp.stderr
     assert not palace.exists()
+
+
+@pytest.mark.parametrize('case,expected', [
+    ('missing-hash', 'E03_HASH_REQUIRED'),
+    ('semantic-hash', 'E03_HASH_REQUIRED'),
+    ('cloud-provider', 'E03_LOCAL_REQUIRED'),
+    ('runtime-dist', 'E03_MODEL_RUNTIME_PRESENT'),
+    ('runtime-module', 'E03_MODEL_RUNTIME_PRESENT'),
+    ('remote-version', 'E03_DEPENDENCY_INVALID'),
+])
+def test_guarded_probe_prerequisite_failure_has_no_product_side_effects(tmp_path, case, expected):
+    from accept_install.run import guarded_env
+    events = tmp_path/'events.jsonl'
+    env = guarded_env(tmp_path, events)
+    if case == 'missing-hash':
+        env.pop('STRATA_LOCAL_EMBED_BACKEND')
+    elif case == 'semantic-hash':
+        env['STRATA_LOCAL_EMBED_BACKEND'] = 'semantic'
+    elif case == 'cloud-provider':
+        env['STRATA_EMBEDDING_PROVIDER'] = 'openai_compatible'
+    fixture = tmp_path/'fixture'
+    fixture.mkdir()
+    marker = tmp_path/'product-imported'
+    runtime_marker = tmp_path/'runtime-imported'
+    if case in {'runtime-dist', 'remote-version'}:
+        name = 'fastembed' if case == 'runtime-dist' else 'mcp'
+        dist = fixture/(name+'-0.0.0.dist-info')
+        dist.mkdir()
+        (dist/'METADATA').write_text(f'Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n')
+    if case == 'remote-version':
+        dist = fixture/'strata_memory_mcp-2.2.1.dist-info'
+        dist.mkdir()
+        (dist/'METADATA').write_text('Metadata-Version: 2.1\nName: strata-memory-mcp\nVersion: 2.2.1\n')
+    if case == 'runtime-module':
+        (fixture/'fastembed.py').write_text(
+            f'from pathlib import Path\nPath({str(runtime_marker)!r}).touch()\nraise RuntimeError("never import")\n')
+    # The real guarded subprocess runs the probe; a product import itself is a
+    # forbidden side effect on prerequisite failure, stronger than counting embed calls.
+    worker = '''import sys,runpy
+from pathlib import Path
+class ProductImportSentinel:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'strata_memory':
+            Path(sys.argv[2]).touch()
+            raise RuntimeError('PRODUCT_IMPORTED_BEFORE_PREFLIGHT')
+sys.meta_path.insert(0, ProductImportSentinel())
+sys.path.insert(0, sys.argv[1])
+sys.argv = sys.argv[3:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+'''
+    cp = subprocess.run([sys.executable,'-c',worker,str(fixture),str(marker),
+        str(ROOT/'scripts/accept_install/probe.py'),'--palace',str(tmp_path/'palace'),
+        '--output',str(tmp_path/'result.json'),'--profile','remote' if case == 'remote-version' else 'base'],
+        env=env,cwd=tmp_path,capture_output=True,text=True)
+    assert cp.returncode == 2, cp.stderr
+    assert expected in cp.stderr
+    if case == 'remote-version':
+        assert 'remote dependency version mismatch' in cp.stderr
+    assert not marker.exists()
+    assert not runtime_marker.exists()
+    assert not (tmp_path/'palace').exists()
+    assert not events.exists() or not events.read_text().strip()
+
+
+def test_command_evidence_has_times_and_log_hash(tmp_path):
+    from accept_install.run import command, clean_env
+    import hashlib
+    row = command([sys.executable,'-c','import sys; print("synthetic"); print("error-stream",file=sys.stderr)'],
+                  cwd=tmp_path,env=clean_env(tmp_path),log=tmp_path/'evidence.log')
+    assert row['exit_code'] == 0
+    assert row['started_at_utc'] <= row['finished_at_utc']
+    assert row['started_at_shanghai'].endswith('+08:00')
+    assert row['duration_seconds'] >= 0
+    assert row['log_sha256'] == hashlib.sha256((tmp_path/'evidence.log').read_bytes()).hexdigest()
+    assert 'synthetic' in (tmp_path/'evidence.log').read_text()
+    assert 'error-stream' in (tmp_path/'evidence.log').read_text()
+
+
+def test_source_fingerprint_detects_edits_without_following_directory_symlink(tmp_path):
+    from accept_install.run import source_snapshot
+    def git(*args):
+        subprocess.run(['git', *args],cwd=tmp_path,check=True,capture_output=True)
+    git('init')
+    (tmp_path/'tracked.txt').write_text('one')
+    (tmp_path/'link').symlink_to('directory')
+    git('add','tracked.txt','link')
+    git('-c','user.name=E03','-c','user.email=e03@example.invalid','commit','-m','synthetic')
+    first = source_snapshot(tmp_path)
+    (tmp_path/'tracked.txt').write_text('two')
+    second = source_snapshot(tmp_path)
+    assert first['content_sha256'] != second['content_sha256']
+    assert first['dirty'] is False and second['dirty'] is True
+    assert first['files']['link']['mode'] == '120000'

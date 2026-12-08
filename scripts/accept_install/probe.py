@@ -1,7 +1,9 @@
 """Exercise the installed distribution from outside the repository, without network."""
 import argparse
 import asyncio
+import hashlib
 import importlib.metadata as metadata
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,6 +14,59 @@ TOOLS = ['strata_init', 'commit_memory', 'promote_session', 'recall_context',
          'expand_memory_detail', 'forget_memory', 'export_memories', 'strata_doctor',
          'strata_rebuild_index', 'strata_stats', 'strata_project', 'strata_digest', 'strata_hygiene']
 WRAPPER = "import sys,runpy; assert 'network_guard' in sys.modules; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')"
+
+
+MODEL_RUNTIMES = {'torch', 'tensorflow', 'onnxruntime', 'fastembed', 'sentence_transformers', 'chromadb'}
+
+
+def prerequisites(parser, profile):
+    if os.environ.get('STRATA_LOCAL_EMBED_BACKEND', '').strip().lower() not in {'hash', 'hashing'}:
+        parser.error('E03_HASH_REQUIRED: explicit hashing backend required')
+    if os.environ.get('STRATA_EMBEDDING_PROVIDER', '').strip().lower() != 'local':
+        parser.error('E03_LOCAL_REQUIRED: local provider required')
+    # Do not import semantic runtimes: even their module initialization can have side effects.
+    names = {d.metadata['Name'].lower().replace('-', '_') for d in metadata.distributions() if d.metadata['Name']}
+    if names & MODEL_RUNTIMES or any(importlib.util.find_spec(name) is not None for name in sorted(MODEL_RUNTIMES)):
+        parser.error('E03_MODEL_RUNTIME_PRESENT: use a clean base or remote environment')
+    try:
+        for name in ('mcp', 'pydantic', 'httpx', 'pyyaml', 'python-frontmatter', 'psutil', 'strata-memory-mcp'):
+            metadata.version(name)
+        if profile == 'remote':
+            for name, version in {'mcp':'1.27.2', 'uvicorn':'0.49.0', 'starlette':'1.2.1', 'jsonschema':'4.26.0'}.items():
+                if metadata.version(name) != version:
+                    parser.error('E03_DEPENDENCY_INVALID: remote dependency version mismatch')
+    except metadata.PackageNotFoundError:
+        parser.error('E03_DEPENDENCY_INVALID: required dependency missing')
+    spec = importlib.util.find_spec('strata_memory')
+    if spec is None or spec.origin is None or not Path(spec.origin).resolve().is_relative_to(Path(sys.prefix).resolve()):
+        parser.error('E03_WHEEL_REQUIRED: package must come from this virtual environment')
+    os.environ['STRATA_LOCAL_EMBED_BACKEND'] = 'hash'
+    os.environ['STRATA_EMBEDDING_PROVIDER'] = 'local'
+    return {'installed-wheel': {'status':'pass', 'detail':{'path':spec.origin, 'version':metadata.version('strata-memory-mcp')}},
+            'dependencies': {'status':'pass', 'detail':sorted(names)},
+            'hash-prerequisite': {'status':'pass'}}
+
+
+def tree_snapshot(root):
+    return {str(p.relative_to(root)): {'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+                                      'mtime_ns':p.stat().st_mtime_ns} if p.is_file() else None
+            for p in sorted(root.rglob('*'))}
+
+
+def dry_run_cli(executable, env, palace):
+    drawer = palace/'wings/users/synthetic/general/2026-12-08.md'
+    drawer.parent.mkdir(parents=True)
+    drawer.write_text('---\ncategory: fact\n---\nSynthetic violet endpoint uses port 9019.\n')
+    before = tree_snapshot(palace)
+    cp = subprocess.run([sys.executable, '-c', WRAPPER, str(executable), '--palace', str(palace)],
+                        env=env, capture_output=True, text=True, timeout=30)
+    after = tree_snapshot(palace)
+    assert cp.returncode == 0, cp.stderr + cp.stdout
+    data, _ = json.JSONDecoder().raw_decode(cp.stdout.lstrip())
+    assert data['dry_run'] is True and data['imported'] == 1 and data['errors'] == 0, cp.stdout
+    assert before == after, 'E03_DRY_RUN_MUTATED: ' + ', '.join(sorted(set(before) ^ set(after)))
+    assert not (palace/'truth/strata.db').exists()
+    return {'exit_code':cp.returncode, 'stdout':cp.stdout, 'stderr':cp.stderr, 'input_fingerprint':before}
 
 
 async def stdio(executable, env):
@@ -35,32 +90,20 @@ async def main():
     # Fail before filesystem or model activity when invoked outside the guarded runner.
     if 'network_guard' not in sys.modules or os.environ.get('E03_GUARD_ACTIVE') != '1':
         parser.error('E03_GUARD_REQUIRED: invoke through accept_install/run.py')
+    preflight = prerequisites(parser, args.profile)
+    import strata_memory
+    if metadata.version('strata-memory-mcp') != strata_memory.__version__:
+        parser.error('E03_WHEEL_REQUIRED: installed package version mismatch')
+    # No product/model activity or palace writes occur until every prerequisite passes.
     args.palace.mkdir(exist_ok=False)
-    result = {'checks': {}, 'profile': args.profile, 'backend': None}
+    result = {'checks': preflight, 'profile': args.profile, 'backend': None}
     def check(name, fn):
         try:
             detail = fn()
             result['checks'][name] = {'status': 'pass', 'detail': detail}
         except Exception as exc:
             result['checks'][name] = {'status': 'fail', 'error': type(exc).__name__+': '+str(exc)}
-    import strata_memory
     from strata_memory.config import load_config
-    def installed():
-        path = Path(strata_memory.__file__).resolve()
-        assert path.is_relative_to(Path(sys.prefix).resolve()), path
-        assert metadata.version('strata-memory-mcp') == strata_memory.__version__
-        assert 'network_guard' in sys.modules
-        return {'path': str(path), 'version': strata_memory.__version__}
-    check('installed-wheel', installed)
-    def dependencies():
-        names = {d.metadata['Name'].lower().replace('_','-') for d in metadata.distributions()}
-        assert not names & {'torch','tensorflow','onnxruntime','fastembed','sentence-transformers','chromadb'}
-        if args.profile == 'remote':
-            for name, version in {'mcp':'1.27.2','uvicorn':'0.49.0','starlette':'1.2.1','jsonschema':'4.26.0'}.items():
-                assert metadata.version(name) == version
-            import strata_memory.remote.server  # noqa: F401
-        return sorted(names)
-    check('dependencies', dependencies)
     def configurations():
         # Config compatibility is read-only: remove probe provider override temporarily.
         inherited = os.environ.pop('STRATA_EMBEDDING_PROVIDER', None)
@@ -81,7 +124,7 @@ async def main():
                 os.environ['STRATA_EMBEDDING_PROVIDER'] = inherited
     check('old-config', configurations)
     from strata_memory.embedding.local import LocalEmbeddingProvider
-    provider = LocalEmbeddingProvider(dimension=384)
+    provider = LocalEmbeddingProvider(model='hashing', dimension=384)
     try:
         vector = await provider.embed('Synthetic violet endpoint uses port 9019.')
         assert len(vector) == 384 and any(vector)
@@ -104,6 +147,7 @@ async def main():
     for cmd, args_, inp in [('--help',(),None), ('init',(),'\n\n'), ('doctor',(),None),
                            ('stats',(),None), ('export',('--user','synthetic'),None)]:
         check('cli-'+cmd, lambda cmd=cmd,args_=args_,inp=inp: cli(cmd,args_,inp))
+    check('cli-migrate-dry-run', lambda: dry_run_cli(executable.with_name('strata-memory-migrate'), env, args.palace/'legacy-dry-run'))
     if args.profile == 'remote':
         def remote_help():
             cp = subprocess.run([sys.executable, '-c', WRAPPER,
