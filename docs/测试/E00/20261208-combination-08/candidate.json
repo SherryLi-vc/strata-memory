@@ -1,0 +1,13 @@
+{
+  "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-08-next-combined/strata-memory-dev",
+  "tested_sha": "15f2877a06f1fba9325e467ef2d40ea9a43e89f0",
+  "wheel_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-08-next-combined/verification-wheel-01/wheel/strata_memory_mcp-2.2.1-py3-none-any.whl",
+  "wheel_sha256": "86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1",
+  "tests": 233,
+  "subtests": 186,
+  "product_promotion": false,
+  "independent_artifact_acceptance": "pending coordinator assignment",
+  "S3P1_implementation_included": false,
+  "RS1_public_factory_enabled": false,
+  "real_model_calls": 0
+}

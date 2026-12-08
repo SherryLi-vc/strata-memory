@@ -1,0 +1,31 @@
+strata_memory.control.trust_config installed import PASS
+strata_memory.algorithms.evidence_binding installed import PASS
+strata_memory.algorithms.evidence_assessment installed import PASS
+strata_memory.embedding.siliconflow_semantic installed import PASS
+strata_memory.intelligence.providers.remote_semantic installed import PASS
+strata_memory.algorithms.evidence_reference installed import PASS
+strata_memory.pipeline.recall installed import PASS
+strata_memory.remote.facade installed import PASS
+strata_memory.control.trust_stage installed import PASS
+strata_memory.control.trust_cli installed import PASS
+strata_memory.algorithms.budget_contracts installed import PASS
+strata_memory.algorithms.graph installed import PASS
+strata_memory.algorithms.recovery_optimizer installed import PASS
+strata_memory.control.service installed import PASS
+strata_memory.algorithms.contracts installed import PASS
+strata_memory.algorithms.evidence installed import PASS
+strata_memory.algorithms.temporal installed import PASS
+strata_memory.algorithms.decision_contracts installed import PASS
+strata_memory.intelligence.providers.openrouter_jev installed import PASS
+strata_memory.intelligence.configuration installed import PASS
+E07 real E05 DTO installed roundtrip PASS
+installed S2-A isolated stage/read remains unverified PASS
+installed B1 actual isolated publication/read configured only PASS
+installed RS1 private math PASS; provider not instantiated, no secret/network
+installed R2 real SQLite ordering/serialization/touch PASS
+installed Binding/Assessment/E08 real DTO declaration matching PASS; not trusted eligibility
+lite installed profile disabled PASS
+standard installed profile disabled PASS
+intelligent installed profile disabled PASS
+predictive-research installed profile disabled PASS
+openrouter-decision installed profile disabled PASS
