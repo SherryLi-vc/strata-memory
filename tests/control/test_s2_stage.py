@@ -857,3 +857,35 @@ def test_real_admin_cli_migrate_stage_and_read(tmp_path, capsys):
     assert stored["coverage_evaluated"] is False
     assert json.loads(stored["config_utf8"]) == config
     assert json.loads(stored["manifest_utf8"]) == manifest
+
+
+def test_cli_fifo_without_writer_is_rejected_without_blocking(tmp_path):
+    import subprocess
+    import sys
+
+    _, _, bootstrap, authority = setup_experiment(tmp_path)
+    fifo = tmp_path / "private-fifo"
+    os.mkfifo(fifo, 0o600)
+    argv = [
+        sys.executable,
+        "-m",
+        "strata_memory.control.trust_cli",
+        "stage",
+        "--experimental",
+        "--bootstrap",
+        str(bootstrap),
+        "--config",
+        str(fifo),
+        "--manifest",
+        str(tmp_path / "unused"),
+        "--expected-activation-id",
+        authority["activation_id"],
+        "--expected-activation-generation",
+        str(authority["activation_generation"]),
+        "--request-key",
+        "fifo-fixture",
+    ]
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=3)
+    assert result.returncode == 2
+    assert result.stdout == '{"status":"unavailable"}\n'
+    assert result.stderr == ""

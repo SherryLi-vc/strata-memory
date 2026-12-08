@@ -14,7 +14,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _read_limited(path, maximum):
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         before = os.fstat(fd)
         if (
