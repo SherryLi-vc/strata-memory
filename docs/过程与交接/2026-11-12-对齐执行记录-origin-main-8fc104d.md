@@ -20,7 +20,7 @@
 | 结果树 | `c26c2ef785c8ba8833382781a05e42078ec249b1` |
 | 说明 | `merge: 对齐到 origin/main 8fc104d（包版本 2.2.1）` |
 | CommitDate | 2026-11-12 16:06:26 +0800（Asia/Shanghai） |
-| 作者 | Vincy Zhang `<vizhangkk@gmail.com>` |
+| 作者 | Vincy Zhang `<[personal-email-redacted]>` |
 
 落档前只读复核（未再执行 merge / rebase / cherry-pick / reset / push）：
 

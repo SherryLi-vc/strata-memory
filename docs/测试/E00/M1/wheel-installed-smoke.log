@@ -1,4 +1,4 @@
-  File "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/check_installed.py", line 12
+  File "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/check_installed.py", line 12
     (out/'import-origins.json').write_text(json.dumps(modules,indent=2)+'
                                                                         ^
 SyntaxError: unterminated string literal (detected at line 12)

@@ -3629,7 +3629,7 @@
   "runs": [
     {
       "argv": [
-        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python",
+        "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python",
         "-m",
         "pytest",
         "tests/test_install_contracts.py",
@@ -3638,7 +3638,7 @@
         "tests/test_embedding_providers.py",
         "-q"
       ],
-      "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
+      "cwd": "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
       "exit_code": 1,
       "log": "targeted.log",
       "status": "fail",
@@ -3660,12 +3660,12 @@
     },
     {
       "argv": [
-        "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python",
+        "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python",
         "-m",
         "pytest",
         "-q"
       ],
-      "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
+      "cwd": "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
       "exit_code": 1,
       "log": "full.log",
       "status": "fail",

@@ -2,16 +2,16 @@
   "command": [
     "/usr/bin/sandbox-exec",
     "-f",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/deny-network.sb",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/bin/python",
+    "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/deny-network.sb",
+    "/redacted/home/Desktop/strata memory/parallel-development/E03/test-venv/bin/python",
     "-I",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/runner.py"
+    "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/runner.py"
   ],
-  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
+  "cwd": "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
   "environment": {
     "PATH": "/usr/bin:/bin",
-    "HOME": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
-    "TMPDIR": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
+    "HOME": "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
+    "TMPDIR": "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
     "PYTHONDONTWRITEBYTECODE": "1",
     "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
     "PIP_DISABLE_PIP_VERSION_CHECK": "1",

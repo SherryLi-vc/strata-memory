@@ -22,13 +22,13 @@ tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/p
 
 tests/control/test_s2_stage.py:875: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:550: in run
+/redacted/home/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:550: in run
     stdout, stderr = process.communicate(input, timeout=timeout)
                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:1209: in communicate
+/redacted/home/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:1209: in communicate
     stdout, stderr = self._communicate(input, endtime, timeout)
                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:2116: in _communicate
+/redacted/home/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:2116: in _communicate
     self._check_timeout(endtime, orig_timeout, stdout, stderr)
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
@@ -48,7 +48,7 @@ skip_check_and_raise = False
                     stderr=b''.join(stderr_seq) if stderr_seq else None)
 E           subprocess.TimeoutExpired: Command '['/tmp/strata-explore-venv/bin/python', '-m', 'strata_memory.control.trust_cli', 'stage', '--experimental', '--bootstrap', '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-251/test_cli_fifo_without_writer_i0/experiment/bootstrap.json', '--config', '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-251/test_cli_fifo_without_writer_i0/private-fifo', '--manifest', '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-251/test_cli_fifo_without_writer_i0/unused', '--expected-activation-id', '0aeb844e-c650-45d5-a60e-5c0a841e0755', '--expected-activation-generation', '1', '--request-key', 'fifo-fixture']' timed out after 3 seconds
 
-/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:1253: TimeoutExpired
+/redacted/home/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/subprocess.py:1253: TimeoutExpired
 =========================== short test summary info ============================
 FAILED tests/control/test_s2_stage.py::test_cli_fifo_without_writer_is_rejected_without_blocking
 1 failed, 54 deselected in 3.25s

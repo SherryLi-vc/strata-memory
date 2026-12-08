@@ -1,9 +1,9 @@
 {
   "argv": [
     "/tmp/strata-explore-venv/bin/python",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/check_installed.py"
+    "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/check_installed.py"
   ],
-  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01",
+  "cwd": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01",
   "started_at": "2026-12-08T14:44:38.891101+00:00",
   "change": "Fix smoke harness newline escaping only; no product/build/install changes",
   "exit_code": 0,

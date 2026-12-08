@@ -1,14 +1,14 @@
 {
   "argv": [
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/python-3.12-final/base-env/bin/python",
+    "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/python-3.12-final/base-env/bin/python",
     "-c",
     "import sys,runpy; assert 'network_guard' in sys.modules; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/python-3.12-final/base-env/bin/strata-memory-migrate",
+    "/redacted/home/Desktop/strata memory/parallel-development/E03/runs/python-3.12-final/base-env/bin/strata-memory-migrate",
     "--palace",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.12-base/palace/legacy-dry-run"
+    "/redacted/home/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.12-base/palace/legacy-dry-run"
   ],
   "exit_code": 0,
-  "stdout": "{\n  \"palace\": \"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.12-base/palace/legacy-dry-run\",\n  \"dry_run\": true,\n  \"files_scanned\": 1,\n  \"claims_found\": 1,\n  \"imported\": 1,\n  \"deduped\": 0,\n  \"skipped\": 0,\n  \"errors\": 0,\n  \"vector_rebuild\": null,\n  \"sample_items\": [\n    {\n      \"source_path\": \"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.12-base/palace/legacy-dry-run/wings/users/synthetic/general/2026-12-08.md\",\n      \"user_id\": \"synthetic\",\n      \"tenant_id\": \"\",\n      \"room\": \"general\",\n      \"memory_type\": \"factual_truth\",\n      \"fact_claim\": \"Synthetic violet endpoint uses port 9019.\",\n      \"content_hash\": \"ca9fbab5b03b2e607d40201a66556dd8\",\n      \"status\": \"imported\",\n      \"reason\": \"dry_run preview\",\n      \"memory_id\": \"\"\n    }\n  ]\n}\n\n[dry-run] No writes performed. Re-run with --apply to import into SQLite.\n",
+  "stdout": "{\n  \"palace\": \"/redacted/home/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.12-base/palace/legacy-dry-run\",\n  \"dry_run\": true,\n  \"files_scanned\": 1,\n  \"claims_found\": 1,\n  \"imported\": 1,\n  \"deduped\": 0,\n  \"skipped\": 0,\n  \"errors\": 0,\n  \"vector_rebuild\": null,\n  \"sample_items\": [\n    {\n      \"source_path\": \"/redacted/home/Desktop/strata memory/parallel-development/E03/revision-runs/20261208-03-final-old-wheel/3.12-base/palace/legacy-dry-run/wings/users/synthetic/general/2026-12-08.md\",\n      \"user_id\": \"synthetic\",\n      \"tenant_id\": \"\",\n      \"room\": \"general\",\n      \"memory_type\": \"factual_truth\",\n      \"fact_claim\": \"Synthetic violet endpoint uses port 9019.\",\n      \"content_hash\": \"ca9fbab5b03b2e607d40201a66556dd8\",\n      \"status\": \"imported\",\n      \"reason\": \"dry_run preview\",\n      \"memory_id\": \"\"\n    }\n  ]\n}\n\n[dry-run] No writes performed. Re-run with --apply to import into SQLite.\n",
   "stderr": "",
   "before": {
     "wings": null,

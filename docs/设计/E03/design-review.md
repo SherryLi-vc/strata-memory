@@ -2,7 +2,7 @@
 
 - 日期：2026-12-08（Asia/Shanghai）
 - 审核人：独立子代理 `/root/e11_design_review`，经用户授权承担本次 E11 设计审核；不是设计作者。
-- 仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`
+- 仓库：`/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev`
 - 分支：`engineer/e03`
 - 审核代码基线：`125ea91c624671170fc87e308d307ae5e78c56a2`
 - 审核文档：`docs/设计/E03/install-compatibility.md`

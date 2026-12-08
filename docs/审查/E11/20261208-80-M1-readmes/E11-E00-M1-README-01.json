@@ -18,7 +18,7 @@
   "next_action": "可执行纯文档事实更新，不需产品重跑；最终同步SherryLi-vc/strata-memory的milestone/m1-offline-integration由统筹负责",
   "review_id": "E11-E00-M1-README-01",
   "source": {
-    "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
+    "repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
     "sha": "e42d81a5fd6c5c29bfbd9edd854793d89da0ba2c",
     "path": "README.md",
     "sha256": "d144a6074725df3a8e1cfd9718d3f6b925ada39d27c459836de9cb47c1b583db"

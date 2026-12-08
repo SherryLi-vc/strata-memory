@@ -4,7 +4,7 @@
   "sources": [
     {
       "owner": "S1",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-03-s1/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-03-s1/strata-memory-dev",
       "source_sha": "46ca1ced3594e6c461644d8b2d2c3f43977b4f78",
       "files": {
         "scripts/control/s1_evidence.py": "4f561ba998ce5c7a66b9ab8c40d66ef8ae3ee832eb83fbc651f578ba68eb9584",
@@ -24,7 +24,7 @@
     },
     {
       "owner": "E06",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-02-e06-package/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-02-e06-package/strata-memory-dev",
       "source_sha": "0a9a672221b83bc2b68966b1703d054e70829eee",
       "files": {
         "pyproject.toml": "e74e78ed144ba5aab6537b18c122fee906734462b97dd72e0c5599d6710700be",
@@ -39,7 +39,7 @@
     },
     {
       "owner": "E05",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
       "source_sha": "7e82923f0ea7603d056c05582ef1aaae07cbb7bc",
       "files": {
         "docs/设计/E05/decision-profile-01/contract.md": "c998de9f7270606c7615a55d18bf32038a72ec43a41f1bb871fd54627e1c8de5",
@@ -59,7 +59,7 @@
     },
     {
       "owner": "E07",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
       "source_sha": "753d2166b22432fe4dfd8b886c8bdebcb979f109",
       "files": {
         "docs/测试/E07/20261208-04-parser/error-oracles.json": "1784c403ecfa1f3917b41847b7605f176fb612b9a9360d3bfdddc6df893c066e",
@@ -74,7 +74,7 @@
     },
     {
       "owner": "E08",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
       "source_sha": "1206af63a9dee0ed8649e293a70447bede8bab5e",
       "files": {
         "strata_memory/algorithms/evidence.py": "7c5b33fc02ccb312d86927b8cf8f76409294e69d203a32732f6f24733d46de5d",
@@ -83,7 +83,7 @@
     },
     {
       "owner": "E09",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
       "source_sha": "e8f52d1908d5955865320157006dcae87bc6c86f",
       "files": {
         "strata_memory/algorithms/temporal.py": "965da85d9f1efece676fc0dabfc6cb59f72846f55b6bf02d3879c69cebca8e15",

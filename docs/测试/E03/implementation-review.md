@@ -2,7 +2,7 @@
 
 - 日期：2026-12-08（Asia/Shanghai）。
 - 审核人：独立子代理 `/root/e11_design_review`，用户授权本次 E11 审查角色；非实现作者。
-- 仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`；分支 `engineer/e03`。
+- 仓库：`/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev`；分支 `engineer/e03`。
 - 实现审查 SHA：`87969b4d449ed9e8ba5758828a36c49b6c5cc873`。
 - 设计与设计审核 SHA：`3ca2bb56b57b0659d0023c08d73c101ca87e9a0c`。
 - 范围：`scripts/accept_install/{run,probe,network_guard}.py`、`tests/test_install_contracts.py`，以及截至审查时完成的 E03 日志。未修改代码或运行产品测试。

@@ -1,4 +1,4 @@
-/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+/redacted/home/Desktop/strata memory/parallel-development/E03/test-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
@@ -15,8 +15,8 @@ tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/p
                                  '--python', sys.executable, '--output', str(tmp_path)], capture_output=True)
         assert result.returncode == 2
 >       assert b'OUTPUT_EXISTS' in result.stderr
-E       assert b'OUTPUT_EXISTS' in b"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python: can't ope...emory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n"
-E        +  where b"/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python: can't ope...emory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv...mory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n").stderr
+E       assert b'OUTPUT_EXISTS' in b"/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python: can't ope...emory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n"
+E        +  where b"/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv/bin/python: can't ope...emory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev/../test-venv...mory/parallel-development/E03/strata-memory-dev/scripts/accept_install/run.py': [Errno 2] No such file or directory\n").stderr
 
 tests/test_install_contracts.py:20: AssertionError
 ________________________ test_failure_dominates_blocked ________________________

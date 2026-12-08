@@ -29,7 +29,7 @@ rpds-py==2026.9.1
 setuptools==65.5.0
 sse-starlette==3.7.1
 starlette==1.10.0
-strata-memory-mcp @ file:///Users/vizhangkk/Desktop/strata%20memory/parallel-development/E03/runs/python-3.11-01/wheels/strata_memory_mcp-2.2.1-py3-none-any.whl#sha256=871802f478b525fd4595ee750dfaa6e50577f976e2975cc9533c7f325eb1282e
+strata-memory-mcp @ file:///redacted/home/Desktop/strata%20memory/parallel-development/E03/runs/python-3.11-01/wheels/strata_memory_mcp-2.2.1-py3-none-any.whl#sha256=871802f478b525fd4595ee750dfaa6e50577f976e2975cc9533c7f325eb1282e
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 uvicorn==0.56.0

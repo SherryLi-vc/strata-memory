@@ -5,12 +5,12 @@
     {
       "task_id": "E01",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E01/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E01/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "2155f98884be37f1dbc88948a2945d7c8e235161",
       "handoff_path": "docs/测试/E01/handoff.md",
       "handoff_sha256": "3ca93324bb77326aeb50685244c6c757e65c53f93396090efd345a43d6bf7595",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E01/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E01/20261208-01-design/READY.json",
       "ready_sha256": "dc426d603029313a7b2fa8d8020abbdb09e37f463df8c3346db365fa46d12ad7",
       "ordered_commits": [
         "2155f98884be37f1dbc88948a2945d7c8e235161"
@@ -28,12 +28,12 @@
     {
       "task_id": "E02",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E02/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E02/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "12978f37fd1dc180776e4247b02a4b05137f616d",
       "handoff_path": "docs/测试/E02/handoff.md",
       "handoff_sha256": "45542ed8e01490d389363ffef6e028a4d5a252774bfa16ed8eb4fd397b8122e9",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E02/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E02/20261208-01-design/READY.json",
       "ready_sha256": "f38bc7a9bfee6c19f170df7e34ecd534fa9b9849dd80abf6e457212acca02f3b",
       "ordered_commits": [
         "b5cc39af737e0dd2bcbf58f95854ebca67e3b6e2",
@@ -52,12 +52,12 @@
     {
       "task_id": "E03",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "a75b14062a8f784314ae5c561cd8130fa9fdb8c3",
       "handoff_path": "docs/测试/E03/handoff.md",
       "handoff_sha256": "e103e810bbb018bedd90efb6af5ca3c8507a0ab0d083ec82be3ab371f2da0883",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E03/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E03/20261208-01-design/READY.json",
       "ready_sha256": "f23ba2aa69333827d43ae7071cbb2e5ac9cf3286dcd240b061bffc9edabec40f",
       "ordered_commits": [
         "3ca2bb56b57b0659d0023c08d73c101ca87e9a0c",
@@ -75,12 +75,12 @@
     {
       "task_id": "E03",
       "batch_id": "20261208-02-implementation",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "f8fbb12540d930ab08d7e6fd35b9a93ff7fcc6ce",
       "handoff_path": "docs/测试/E03/handoff.md",
       "handoff_sha256": "9ff95b5f351942a534fae14b04fe7c8ae9d130e96543350b2cff1e0ac74e10c8",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E03/20261208-02-implementation/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E03/20261208-02-implementation/READY.json",
       "ready_sha256": "a6b4f330919753a8242186ec3f5040cb93f1dd9acd3b7ac31ef2185d2748ff99",
       "ordered_commits": [
         "3ca2bb56b57b0659d0023c08d73c101ca87e9a0c",
@@ -207,12 +207,12 @@
     {
       "task_id": "E04",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E04/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E04/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "1c3684d2a22f3abd225331b15a578408f8db5b32",
       "handoff_path": "docs/测试/E04/handoff.md",
       "handoff_sha256": "aae49513a00085fc6e3803bd5694f576d4b8352785354d0e1b8a6023f6f8d61d",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E04/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E04/20261208-01-design/READY.json",
       "ready_sha256": "a9504eab5dac0b644b427176cd42315d38da561365ffe7c603febc74c996f24d",
       "ordered_commits": [
         "c19a248dc9e53ed147a2eb04c5b7fdc3ee0a42b3",
@@ -234,12 +234,12 @@
     {
       "task_id": "E05",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "956f1dff928ffa62546a2059a90f2723ac922424",
       "handoff_path": "docs/测试/E05/handoff.md",
       "handoff_sha256": "841fa36e0b945d7f338ba61e86631ea12408dbb11926f755d9df224c624d36cc",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E05/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E05/20261208-01-design/READY.json",
       "ready_sha256": "aca96162ec7fbf28a038bca3afbf4730d93246be06178968f417f610dafa30f0",
       "ordered_commits": [
         "2e6eadcc626dee8bd0c9e6913cf4b8bf81d27e17",
@@ -261,12 +261,12 @@
     {
       "task_id": "E06",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E06/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E06/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "3c90206a31042a7a7cd5d9af37e7fa890c8e438f",
       "handoff_path": "docs/测试/E06/handoff.md",
       "handoff_sha256": "f8f1a69e93de29b5e70e2cfcb99ab3f14aefe0e0da488935bf77db1d9ac35442",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E06/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E06/20261208-01-design/READY.json",
       "ready_sha256": "02137902af117b1cb21f62d16c8b82ce98cf7da3d78779976d4ba25015f3bc08",
       "ordered_commits": [
         "bf9099c81645ab1dd9d5e821899291c3960f3786",
@@ -287,12 +287,12 @@
     {
       "task_id": "E07",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "67e69e44ef610da1d9f4f7e1d0c8999ca23b0a81",
       "handoff_path": "docs/测试/E07/handoff.md",
       "handoff_sha256": "a752b3801cd67841d4b79ef8e32d41688eb731125ae5c72979841bf5f47c64c3",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E07/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E07/20261208-01-design/READY.json",
       "ready_sha256": "10795b187ddd1d725bbfc9bbf3dace4ee58a94d677423b270bdd00a84c5cd421",
       "ordered_commits": [
         "0392d86c889ae4454c59225132c50f3e600de560",
@@ -317,12 +317,12 @@
     {
       "task_id": "E08",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "2d20b37b53730cc761cba63584dfc33485f01d28",
       "handoff_path": "docs/测试/E08/handoff.md",
       "handoff_sha256": "f69541639c44707cb2b74785914a827b3a0510bd39b2ca6d63b1f2e7889f7ecb",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E08/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E08/20261208-01-design/READY.json",
       "ready_sha256": "1d4291aff2c35d768dc628cbad24259c310d5efc39c19461a741698676c55d2c",
       "ordered_commits": [
         "21f1cc9648f670a107426831082cb19ce0f4bc54",
@@ -343,12 +343,12 @@
     {
       "task_id": "E09",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "d21aeb97db47f2ba1058c438634cf308dbc1053c",
       "handoff_path": "docs/测试/E09/handoff.md",
       "handoff_sha256": "4cc23c13ecf76fb0690f59e8a7ae61cdfd5a07cf9b426c33f17eaff677147ddb",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E09/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E09/20261208-01-design/READY.json",
       "ready_sha256": "237a25fd3f41e1b13e666d56aa9644761626396d94865cc5fc0cda7e6329dae7",
       "ordered_commits": [
         "d21aeb97db47f2ba1058c438634cf308dbc1053c"
@@ -369,12 +369,12 @@
     {
       "task_id": "E10",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "27c79567e147b2e0479b1c22cbacd46d4a2ca621",
       "handoff_path": "docs/测试/E10/handoff.md",
       "handoff_sha256": "d32d640f3d8d2fc23bf090f0f03cb4012f34ead6488d712601a1ed7d3ed29b1b",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E10/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E10/20261208-01-design/READY.json",
       "ready_sha256": "92c07e7545995ae5c5cc30782baf7a6db3e952711ec15ff337c50b9396be4eac",
       "ordered_commits": [
         "f8d6c69cd92c20d1053b4a106be6a6a7c1c677a1",
@@ -397,12 +397,12 @@
     {
       "task_id": "E11",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "2ea469151109a4dd087db7224014fbb093f2213a",
       "handoff_path": "docs/测试/E11/handoff.md",
       "handoff_sha256": "9fbe43e3c4fd372e1170d0eeae2778c83c847494a5e6bd95a4f471a07003e0b5",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E11/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E11/20261208-01-design/READY.json",
       "ready_sha256": "a2c5deb7ebacf18d2cc275559124c69ef51c0eccf223c753ec10abd3765dfb51",
       "ordered_commits": [
         "1579432725193e2bfc2fe426138a0499586e60b3",
@@ -426,12 +426,12 @@
     {
       "task_id": "E12",
       "batch_id": "20261208-01-design",
-      "repository_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E12/strata-memory-dev",
+      "repository_path": "/redacted/home/Desktop/strata memory/parallel-development/E12/strata-memory-dev",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "head_sha": "ab3122c11beaddf3cad7dce801b14bb9b4daeed0",
       "handoff_path": "docs/测试/E12/handoff.md",
       "handoff_sha256": "f52cb015283b087fcf15a06c8803b91e474d19700739f36157885fb35f8fa187",
-      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E12/20261208-01-design/READY.json",
+      "ready_path": "/redacted/home/Desktop/strata memory/parallel-development/submissions/E12/20261208-01-design/READY.json",
       "ready_sha256": "23ebffa79aee2b69a7dbe95e00ecaa827db7656e097b7a44002096c40621c53b",
       "ordered_commits": [
         "c8b1a2aac34843eff1dc800a966840d239a69be0",

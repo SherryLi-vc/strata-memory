@@ -1,8 +1,12 @@
 # Strata Memory with Paperclip (unofficial integration)
 
-Strata stores project memory; Paperclip controls tasks, runs and approvals. The repository and approved documents remain authoritative. This integration uses Paperclip's existing Custom MCP connection, not a fork or a new memory engine. ACP is not a dependency.
+Strata stores project memory; Paperclip controls tasks, runs and approvals. The repository and approved documents remain authoritative. This integration uses Paperclip's existing Custom MCP connection, not a fork or a new memory engine.
 
-## Verified compatibility
+## Recorded integration verification
+
+This is a historical integration result, separate from the later M1 offline milestone. See the [English verification index](../../docs/verification/README.md), [35 passing check records](../../docs/测试/2026-12-08-paperclip/evidence.json) and [original run report](../../docs/测试/2026-12-08-paperclip/README.md). There are 28 distinct check names; approval steps repeat. This was internal engineering verification, not Paperclip endorsement or third-party certification.
+
+- Tested Strata code: `2e5702901b404ddda23f2d8626758183e7800386`. Launch HEAD was `8c62820a85a13baac75e53b57cc7b2bf87e211ec`; the evidence explains the unchanged code committed during execution and records file hashes.
 
 - Paperclip official source: `39ab339c76103f7731d7c6a9e81910985f3516a5` (server package 0.3.1).
 - Node 24.22.1, pnpm 9.15.4; macOS arm64, embedded PostgreSQL 18.1.
@@ -23,7 +27,7 @@ In this host revision, Ask first requires an issue-scoped active run/session. Fo
 
 ## Reproduce isolated acceptance
 
-Prepare a separate official checkout at the exact SHA above. With Node/pnpm available:
+Check out Strata at the tested code commit above (not the current M1 branch) to reproduce this recorded run. Prepare a separate official Paperclip checkout at its exact SHA above. With Node/pnpm available:
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --filter @paperclipai/server...

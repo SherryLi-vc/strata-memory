@@ -2,7 +2,7 @@
 
 2026-12-08，Asia/Shanghai。仅设计，implementation=null，review=null，freeze=null。候选ID `strata.decision/1`、`strata.jev-profile/1`、wire构造版本 `jev-wire/1` 均不是已冻结ID。独立于Budget、MIR、权限后端送审，不要求这些产品实现先完成。
 
-仓库 `/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev`；本文路径 `docs/设计/E05/decision-profile-01/contract.md`。需求源：E05-A §5/6 @57e1e5d1c8a27ae6edfe3539d87b44f84335fcef；主仓派单 `docs/集成/E00/20261208-08-combined-candidate/Decision-Budget分项派单.md` @21d2f1ebec9f531db7ed86e35a2a44faeff43667。E07私有映射固定其独立仓 `docs/设计/E07/在线适配设计.md` @2b0fd91a57e434a8f0c1e3d6aaf3d2280540fbdb；wire形状依据该版同仓 `docs/测试/E07/fixtures/jev-cases.json`，不是重新查供应商现网行为。实际alpha HTTP、身份映射和付费另审。
+仓库 `/redacted/home/Desktop/strata memory/parallel-development/E05/strata-memory-dev`；本文路径 `docs/设计/E05/decision-profile-01/contract.md`。需求源：E05-A §5/6 @57e1e5d1c8a27ae6edfe3539d87b44f84335fcef；主仓派单 `docs/集成/E00/20261208-08-combined-candidate/Decision-Budget分项派单.md` @21d2f1ebec9f531db7ed86e35a2a44faeff43667。E07私有映射固定其独立仓 `docs/设计/E07/在线适配设计.md` @2b0fd91a57e434a8f0c1e3d6aaf3d2280540fbdb；wire形状依据该版同仓 `docs/测试/E07/fixtures/jev-cases.json`，不是重新查供应商现网行为。实际alpha HTTP、身份映射和付费另审。
 
 本稿取代旧shared-contracts.md §7的Decision精确字段部分及E05-A附录未定细节；不修改A纯MIR许可。新增选择供E06/E07逐字段确认、E11分项审查、E00冻结。下列“必须”均为提案规范，不是已经生效的消费者接口。
 

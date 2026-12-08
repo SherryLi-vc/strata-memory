@@ -30,7 +30,7 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     from strata_memory.control import contracts as c
     from strata_memory.control.store import ControlStore, LEGACY_DDL
 >   from strata_memory.control.trust_stage import TrustStageService, TrustStageInitializationError
-E   ImportError: cannot import name 'TrustStageService' from 'strata_memory.control.trust_stage' (/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-06-s2a/strata-memory-dev/strata_memory/control/trust_stage.py)
+E   ImportError: cannot import name 'TrustStageService' from 'strata_memory.control.trust_stage' (/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-06-s2a/strata-memory-dev/strata_memory/control/trust_stage.py)
 
 tests/control/test_s2_stage.py:16: ImportError
 =========================== short test summary info ============================

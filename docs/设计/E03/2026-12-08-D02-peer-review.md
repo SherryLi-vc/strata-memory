@@ -2,7 +2,7 @@
 
 - 审查日期：2026-12-08（Asia/Shanghai）。
 - 审核角色：独立同行子代理 `/root/e11_design_review`；本次仅为同行预审，**不是指定 E11 工程师的正式增量签核**，不关闭 E11-D02、不批准候选提升。
-- 被审仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 `engineer/e03`。
+- 被审仓库：`/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 `engineer/e03`。
 - 前序 HEAD：`f8fbb12540d930ab08d7e6fd35b9a93ff7fcc6ce`。
 - 被审文档：`docs/设计/E03/2026-12-08-D02与probe返修.md`。
 - 被审文件 SHA256：`79bf315ab76bfad0a68202abe6b9aa6b767f6e98ab5b7a3739b301314a4d0fa8`。
@@ -24,7 +24,7 @@
 | E00 最新派单 | **主仓** `docs/集成/E00/20261208-04-formal-and-d04/E03-返修与安装复测.md` @ `d2a3c47125f72948522f727d5685354a4c5a8f3c` |
 | dry-run 代码认可边界 | E11 clone `docs/审查/E11/20261208-03-dryrun/正式审核.md` @ `9672cad77eb5012279a9c889febce79d139852d1` |
 
-主仓为 `/Users/vizhangkk/Desktop/strata memory/strata-memory-dev`；角色 clone 为同工作区 `parallel-development/E00/strata-memory-dev` 与 `parallel-development/E11/strata-memory-dev`。最新派单仓外 FEEDBACK 指向主仓，上述对象可从主仓读取，不能因 E00 clone 未包含该对象便当作其不存在。
+主仓为 `/redacted/home/Desktop/strata memory/strata-memory-dev`；角色 clone 为同工作区 `parallel-development/E00/strata-memory-dev` 与 `parallel-development/E11/strata-memory-dev`。最新派单仓外 FEEDBACK 指向主仓，上述对象可从主仓读取，不能因 E00 clone 未包含该对象便当作其不存在。
 
 实际读取当前 E03 `probe.py`、`run.py` 及产品 migration 入口。现有 probe 仅无 guard 时提前退出；hash 条件没有前置，dependency 失败被收集后仍可能继续构造 LocalEmbeddingProvider。设计针对这一真实缺口，将 hash/provider/runtime/依赖/安装来源检查提前，失败退出2且不创建 palace、不导入产品或模型；runner 将非零聚合为 fail，未降低阈值。现有 runner 缺逐命令完整时间/依赖构建环境/源码稳定指纹，设计的证据字段增量与 E00 新派单相符。未运行测试、未修改实现、未读取凭据或执行付费调用。
 

@@ -1,5 +1,5 @@
 import pathlib,subprocess,os,json,hashlib,datetime,time
-r=pathlib.Path(__file__).parent;b=json.loads((r/'binding.json').read_text());py='/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/bin/python'
+r=pathlib.Path(__file__).parent;b=json.loads((r/'binding.json').read_text());py='/redacted/home/Desktop/strata memory/parallel-development/E03/test-venv/bin/python'
 env={'PATH':'/usr/bin:/bin','HOME':str(r),'TMPDIR':str(r),'PYTHONDONTWRITEBYTECODE':'1','PYTEST_DISABLE_PLUGIN_AUTOLOAD':'1','PIP_DISABLE_PIP_VERSION_CHECK':'1','PIP_CONFIG_FILE':'/dev/null'}
 def run(name,args):
  cmd=['/usr/bin/sandbox-exec','-f',str(r/'deny-network.sb')]+args

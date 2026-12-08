@@ -1,7 +1,7 @@
 {
   "source_sha": "4dd6cc29d5681e7aa8273051f7d4bc9b149981d7",
-  "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
-  "wheel": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/wheel/strata_memory_mcp-2.2.1-py3-none-any.whl",
+  "repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
+  "wheel": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/wheel/strata_memory_mcp-2.2.1-py3-none-any.whl",
   "wheel_sha256": "4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87",
   "files": {
     "strata_memory/__init__.py": "3a37893c8a5757ae9233ebddbb34ec77770cfc0be648b4e3d81104ef3cf64856",

@@ -1,10 +1,10 @@
 
 ==================================== ERRORS ====================================
 _______________ ERROR collecting tests/control/test_s2_stage.py ________________
-ImportError while importing test module '/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-06-s2a/strata-memory-dev/tests/control/test_s2_stage.py'.
+ImportError while importing test module '/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-06-s2a/strata-memory-dev/tests/control/test_s2_stage.py'.
 Hint: make sure your test modules/packages have valid Python names.
 Traceback:
-/Users/vizhangkk/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+/redacted/home/.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
     return _bootstrap._gcd_import(name[level:], package, level)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 tests/control/test_s2_stage.py:16: in <module>

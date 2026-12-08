@@ -4,7 +4,7 @@
 
 ## 依据与范围
 
-代码基线 `125ea91c624671170fc87e308d307ae5e78c56a2`；派工 `fec6c49e8c5622aab75c1220130600be36c62018`；E00 协议 `10d79789581a734ec4b5e55292afac7e968d4ef1`；制度 `docs/文档为唯一依据.md` @ `d161a3d30b701c256fd275963baab6a876edb1b2`。本仓绝对路径 `/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 `engineer/e03`。
+代码基线 `125ea91c624671170fc87e308d307ae5e78c56a2`；派工 `fec6c49e8c5622aab75c1220130600be36c62018`；E00 协议 `10d79789581a734ec4b5e55292afac7e968d4ef1`；制度 `docs/文档为唯一依据.md` @ `d161a3d30b701c256fd275963baab6a876edb1b2`。本仓绝对路径 `/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 `engineer/e03`。
 
 覆盖 SM-004/007、PC-10 U01/U14/U16 的安装兼容证据；不签完整 UAT、Gate B 或真实宿主验收。只新增 `scripts/accept_install/`、`tests/test_install_contracts.py`、`docs/设计/E03/`、`docs/测试/E03/`。公共产品、依赖和 CI 文件不改，发现缺陷以建议交 E00。
 

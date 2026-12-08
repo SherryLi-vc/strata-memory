@@ -1,7 +1,7 @@
 import ast, datetime, hashlib, json, os, pathlib, subprocess, zipfile
-root=pathlib.Path('/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev')
+root=pathlib.Path('/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev')
 out=root.parent/'verification-wheel-01';out.mkdir(exist_ok=False)
-python='/Users/vizhangkk/Desktop/strata memory/parallel-development/E06/strata-memory-dev/.venv-e06/bin/python'
+python='/redacted/home/Desktop/strata memory/parallel-development/E06/strata-memory-dev/.venv-e06/bin/python'
 source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
 def run(name,argv,cwd):
  r=dict(source_sha=source,argv=argv,cwd=str(cwd),started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())

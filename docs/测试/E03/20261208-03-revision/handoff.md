@@ -4,7 +4,7 @@
 
 ## 仓库及版本
 
-仓库 `/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 engineer/e03。
+仓库 `/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 engineer/e03。
 
 - 本批base `f8fbb12540d930ab08d7e6fd35b9a93ff7fcc6ce`，原产品基线 `125ea91c624671170fc87e308d307ae5e78c56a2`。最终HEAD由仓外READY给出。
 - 派工 `fec6c49e8c5622aab75c1220130600be36c62018`；OpenRouter增量 `f6e7fc071ed6ae74c4a28d241ae98244f0794c63`；原交回协议 `10d79789581a734ec4b5e55292afac7e968d4ef1`；此次E00调度 `ad5fc486885eff8ef8dd52adc7233554205852bd` 及最新 `d2a3c47125f72948522f727d5685354a4c5a8f3c`。

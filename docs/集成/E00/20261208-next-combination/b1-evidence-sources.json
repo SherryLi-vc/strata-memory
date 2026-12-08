@@ -1,7 +1,7 @@
 {
   "imports": [
     {
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-07-s2b1/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-07-s2b1/strata-memory-dev",
       "source_sha": "2d1dfa875d3e7cd9a0db4eaee236379ce7c03f1e",
       "review_shas": [
         "30798c9986abd4c8d650318420904e936563ae91",
@@ -15,7 +15,7 @@
       }
     },
     {
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
       "source_sha": "c656a325c1ad6867964da5b25387cd5f8fc7a3cb",
       "review_shas": [
         "d054c5d4249bdf05e1a47c76a2fe39d261b6a3d9"
@@ -28,7 +28,7 @@
       }
     },
     {
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
       "source_sha": "f5906d5eb131daa7657a8d57a1ac9006a1667bbd",
       "review_shas": [
         "2e1bd4f89e4932d2bd237328fe605dea2186088f"
@@ -42,7 +42,7 @@
       }
     },
     {
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
       "source_sha": "abe2d27afa9d2192279b981ac2085a6c325836c4",
       "review_shas": [
         "d72afea1d6849f36f964dac465023a58d98335d1"

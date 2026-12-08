@@ -27,7 +27,7 @@
   "next_action": "继续M1最后独立制品验收，不重审未变单件",
   "review_id": "E11-E00-M1-COMBINATION-01",
   "source": {
-    "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
+    "repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
     "sha": "4dd6cc29d5681e7aa8273051f7d4bc9b149981d7",
     "path": "strata_memory/governance/project_access.py",
     "sha256": "61940e0922610bc45d6aa2bdccf26dd9810560a90f65453e6f427140b39ef174"

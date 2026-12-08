@@ -2,9 +2,9 @@
   "source_sha": "4dd6cc29d5681e7aa8273051f7d4bc9b149981d7",
   "argv": [
     "/tmp/strata-explore-venv/bin/python",
-    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/check_installed.py"
+    "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/check_installed.py"
   ],
-  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01",
+  "cwd": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01",
   "started_at": "2026-12-08T14:44:22.978729+00:00",
   "ended_at": "2026-12-08T14:44:23.018574+00:00",
   "exit_code": 1

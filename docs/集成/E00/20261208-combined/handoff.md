@@ -1,7 +1,7 @@
 # 独立组合候选交回
 
 候选源码 SHA：`882f941a2191600ad7688c8f39621d2aa5af9b30`。
-仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/strata-memory-dev`。
+仓库：`/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/strata-memory-dev`。
 分支：`integration/e00-combined`。本报告后续提交仅证据，产品/测试未变。
 
 ## 纳入结果

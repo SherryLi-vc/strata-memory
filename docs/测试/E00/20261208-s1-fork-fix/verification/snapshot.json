@@ -7,7 +7,7 @@
     "-q",
     "tests/control/test_s1_snapshot.py"
   ],
-  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/strata-memory-dev",
+  "cwd": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-04-combined/strata-memory-dev",
   "started_at": "2026-12-08T12:58:14.299841+00:00",
   "exit_code": 0,
   "ended_at": "2026-12-08T12:58:15.237705+00:00",

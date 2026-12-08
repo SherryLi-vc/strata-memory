@@ -5,7 +5,7 @@
   "environment": {
     "os": "macOS-15.7.3-arm64-arm-64bit",
     "python": "3.12.8",
-    "venv": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv",
+    "venv": "/redacted/home/Desktop/strata memory/parallel-development/E03/test-venv",
     "dependencies": "test-environment-freeze.txt"
   },
   "tests": [

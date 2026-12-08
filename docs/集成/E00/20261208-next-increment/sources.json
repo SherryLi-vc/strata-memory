@@ -6,7 +6,7 @@
   "sources": [
     {
       "owner": "E08",
-      "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "source_repository": "/redacted/home/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
       "source_sha": "9511a366ebc20092882627560c28d2eec75972f8",
       "review_sha": "42bfd39bc98ce0fb2d84ad50bfd25864b3aa73fb",
       "files": {
@@ -16,7 +16,7 @@
     },
     {
       "owner": "E10",
-      "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+      "source_repository": "/redacted/home/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
       "source_sha": "27e35b8ccbeb400fce575441ed81374e729b8b14",
       "review_sha": "7e4cf3e885f5aaa8d77b506075cadd89d589d006",
       "files": {

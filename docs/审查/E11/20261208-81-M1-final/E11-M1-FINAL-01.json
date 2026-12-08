@@ -33,7 +33,7 @@
   "next_action": "M1技术验收完成；统筹执行收尾同步后全部暂停。E11不再启动新审核/测试路线",
   "review_id": "E11-M1-FINAL-01",
   "source": {
-    "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
+    "repository": "/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
     "sha": "4406a8ef38864d2c1151e946e1050befc18783d1",
     "path": "docs/测试/E03/20261208-m1-install/handoff.md",
     "sha256": "e7237f7cdc22ce0790f435e508fd0c335459845d93b3258c9fb9a795d1c34e5d"

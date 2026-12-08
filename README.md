@@ -16,7 +16,7 @@ English · [简体中文](README.zh-CN.md)
 
 **Project-scoped memory that agents can share, inspect, and trace.**
 
-Strata uses SQLite as its source of truth and exposes read-only Markdown views. It provides MCP access, versioned memories, and project-scoped access checks. Strata owns memory; ACP owns task control; the project repository remains the authority for engineering facts.
+Strata uses SQLite as its source of truth and exposes read-only Markdown views. It provides access through the Model Context Protocol (MCP), versioned memories, and project-scoped access checks. Strata saves and retrieves memory; your agent or orchestration platform executes tasks and approves actions. The project repository remains the authority for engineering facts.
 
 When a fact changes, strata does not overwrite the row. The previous memory is archived and linked (`supersedes_id` / `superseded_by`). A `decision_record` keeps the choice, the date, and what it replaced, so a later session can explain why the current fact is the current fact.
 
@@ -33,9 +33,11 @@ Recall returns a short card. `expand_memory_detail` loads the chain: the new cla
 
 ---
 
+**Engineering evidence:** The [English verification index](docs/verification/README.md) separates the historical 35 Paperclip check records from M1 offline verification. “Independent” below and in archived reports means separate internal reviewers or validation agents, not a third-party audit, Paperclip endorsement or production certification.
+
 ## M1 integration status — 2026-12-08
 
-The latest accepted milestone is on [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration). M1 has completed scoped offline technical acceptance. The default `main` branch displays this progress summary; the M1 implementation has not been merged into `main`. It is not a published release. Strata owns memory, ACP owns task control, and the project repository owns engineering facts. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
+The latest accepted milestone is on [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration). M1 has completed scoped offline technical acceptance. The default `main` branch displays this progress summary; the M1 implementation has not been merged into `main`. It is not a published release. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
 
 | Scope | Current evidence |
 |---|---|
@@ -47,7 +49,7 @@ The latest accepted milestone is on [`milestone/m1-offline-integration`](https:/
 
 M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. Author checks and final independent acceptance are recorded separately: see [final acceptance](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/审查/E11/20261208-81-M1-final/handoff.md) and [independent installation evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E03/20261208-m1-install/handoff.md).
 
-Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
+Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md). The separate internal scoped review does not certify production readiness.
 
 M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The target repository is [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory). The delivery branch is `milestone/m1-offline-integration`; no release tag or PyPI release is included.
 
@@ -62,7 +64,7 @@ uv sync
 STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
 ```
 
-You can also use the supplied local checkout. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. S3 independent five-case evidence and W-C independent seven-case evidence were accepted at E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1` and `1263a3d27ef2add85e58d7280ef58bc263bf8677`. The final M1 artifact passed E03 independent installation and E11 scoped acceptance at `c7d6656e896cc4f4be8d1dbcfada2d7fdeb6000c`.
+You can also use the supplied local checkout. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. Detailed check scopes and internal provenance labels are in the [verification index](docs/verification/README.md) and linked public reports; internal reviewer commits are not checkout targets for this repository.
 
 ## Local MCP usage (M1 checkout)
 
@@ -185,7 +187,7 @@ Cloud endpoints are opt-in. They receive memory text and recall queries.
 
 A `config.json` that already names `siliconflow` keeps that provider. Set `STRATA_EMBEDDING_PROVIDER=local` to switch, then rebuild.
 
-## Local stdio MCP tools (13)
+## Tools (13) — local stdio MCP
 
 | Tool | Use |
 |------|-----|

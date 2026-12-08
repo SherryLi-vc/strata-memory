@@ -2,7 +2,7 @@
 
 - 日期：2026-12-08（Asia/Shanghai）。
 - 审核角色：独立同行子代理 `/root/e11_design_review`；不是指定 E11 正式签核，不关闭 D02，不批准候选提升。
-- 仓库：`/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 engineer/e03。
+- 仓库：`/redacted/home/Desktop/strata memory/parallel-development/E03/strata-memory-dev`，分支 engineer/e03。
 - 基础范围：`f8fbb12540d930ab08d7e6fd35b9a93ff7fcc6ce`。
 - 固定设计：`207b9b6e8d93ad652bec7f758ddaa140d613dd53`，`docs/设计/E03/2026-12-08-D02与probe返修.md`。
 - 固定受审实现：`5263114bb37f1c36b89b5a48b0470435f6f2a8ab`。

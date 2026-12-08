@@ -4,7 +4,7 @@
     {
       "task": "E10",
       "batch": "20261208-02-design",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
       "head": "d62bbf194d6480b9d46f6960b7d8b5d0a647b33e",
       "base": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "ready_sha256": "72053888afa6f04d8bf4eb7eebd62f6b693e3db8f59ab07cbdd588fb56129824",
@@ -34,7 +34,7 @@
     {
       "task": "E01",
       "batch": "20261208-02-d01-d04",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E01/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E01/strata-memory-dev",
       "head": "aa1d3b437c928b19a652abb3e69e7501b8ed710f",
       "base": "2155f98884be37f1dbc88948a2945d7c8e235161",
       "ready_sha256": "bd4b9c3c489cdac24a8ca4dca33b0f5979a42bb61dc1eb84a0b058ea941ff7b5",

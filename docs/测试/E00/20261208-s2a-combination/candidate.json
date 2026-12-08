@@ -1,5 +1,5 @@
 {
-  "candidate_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/strata-memory-dev",
+  "candidate_repository": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/strata-memory-dev",
   "candidate_sha": "4e1c745dabd7d1673420a1c84c6f51422a264aad",
   "s2_source_sha": "ea3b0b76d4fef5546da6141714fa880e14fb962f",
   "design_sha": "9e78e4458675d968d65572efe66ac40f3b97d18e",
@@ -18,7 +18,7 @@
     "subtests": 420
   },
   "wheel_sha256": "4203363ed02c086c5ac61ecbfa1954dc1bdb98dc93a392644dd2002aab928318",
-  "wheel_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-01/wheel",
+  "wheel_path": "/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-01/wheel",
   "promotion": false,
   "formal_implementation_review": "pending",
   "independent_acceptance": "pending"

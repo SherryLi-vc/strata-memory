@@ -1,0 +1,1582 @@
+{
+  "source_commit": "e5b0b31d2205c3042f0ab76148f09bda11974b9b",
+  "scope": "Current tracked documentation only; historical Git objects are unchanged. No test reruns or changed outcomes.",
+  "files": [
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/00-协调与开工.md",
+      "original_sha256": "1c5b24e4a78dd7f95dc04f71e14b0eb21dd4370bee2ead7c30a43b67bb3a27a1",
+      "public_sha256": "12b8123675e1e87e0623f8a4345900192116a5bbcfa27b5e11f7baeadfaf810a",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E00-集成负责人.md",
+      "original_sha256": "4a8166f584deb6cf4db00a36f95f3d48503483d384a479c43e0bc5c5e6f55e86",
+      "public_sha256": "54d003d4e170f0fcca8f70b7f398c4428332fd9c98415c42f8f1ad17b772cb5c",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E01-PC10独立UAT.md",
+      "original_sha256": "fe134b32df606c695d82d45046acf37b3d3cbb3e5165194cdf899561c03f0277",
+      "public_sha256": "00dfae4232b3c01de2579e3f509b8cfc16cd8c4e55d510eb7145496d72e93564",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E02-Gateway性能与容量.md",
+      "original_sha256": "443a94e4bc9f9bb888a45d50eaa25ef601b158b13cfd9554c08b01465592433b",
+      "public_sha256": "5aecb1f573823303714a71a466cfa817e0a9b5681983af669d45fe692c68f3ef",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E03-干净安装与兼容回归.md",
+      "original_sha256": "bca899e815004044bd2958f83d1dd6efb9a145c2352aecca6809642c23cc5f97",
+      "public_sha256": "debb8c3872cf81b3ddb4abdb8cadacf6f0a16b5b5d4d6de764551dee632e9ce4",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E04-StrataBench独立评测.md",
+      "original_sha256": "7d4eb2279ce27390b5595ce454f190e5c497e4e1ab97e81329e5299a693c287a",
+      "public_sha256": "a94e117b9bddc3a61bbf3e70d6abc91398fca76ab4c453143deddc38343b9ef1",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E05-共享MIR与权限契约.md",
+      "original_sha256": "7eb9db0bb958263444c1d14992982f8aa002c5fe56918f96b9ccc1abe3e3d902",
+      "public_sha256": "147c79382594434fdd97c9353b01b193496ce223e9f704e80264561653f2c107",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E06-多模型配置与路由.md",
+      "original_sha256": "ec47b510ed7667f23755d7faf9225356256ff2f5d61f2130e88881d62eb4353c",
+      "public_sha256": "159f1945a7bf0b720c22645fe15c7ea8b17dd805167651d6ed19aacca479d590",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E07-在线Reranker适配.md",
+      "original_sha256": "bdc01d3d92b117d0e33d3e0dfef1063194b084c936f22bd80600d707cf490bd2",
+      "public_sha256": "5ca827ed487d817682041f815473a3bbcae48393aa2dab7363dcb124f524f7d1",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E08-文档证据与权威验证.md",
+      "original_sha256": "ff9e1042f1132568220179942ce8671d8ddfa1c30ee1e4e1610e1a3a9bf806c8",
+      "public_sha256": "8191d2164059dabf2e37248ea99e5d9b756b4c0a8e0890801bb295518d6a3b5a",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E09-双时态与有界关系图.md",
+      "original_sha256": "2b37bc07d7a2d1568fac1b636e6fa3a3d8c050024fe9a67896f80bd586aaf465",
+      "public_sha256": "06b41a5607e44b310b4bf854f4362615f5f0157ad1bb79baa3f03a8342ed4d69",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E10-规则验证与上下文恢复.md",
+      "original_sha256": "2fad47e11de4d0bf995e8e1d342555190012d490691cdfe1818837aff6bea315",
+      "public_sha256": "f46cb64adb2eebbb03a2be05533053537213c740b67dee2f0d4b5851865e18da",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E11-独立文档与安全审查.md",
+      "original_sha256": "449a1affe5209cbddb85525ca5037873c56819eec41ee556a566024ed1be09fe",
+      "public_sha256": "3abfdadf8a2d5e3cedcdd383898b57ea5c4dddfb7719ffa529e5c8f137ac055f",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/plans/2026-12-08-parallel-engineering/E12-真实宿主与发布材料.md",
+      "original_sha256": "2c0ec750a20f951e4e3bfc5964b53965544db05c7ee099783903cfa38602e0a7",
+      "public_sha256": "31d123314e4f6c4735e67345991145738ed0aa2f1b6666424b3166faf4155e00",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/审查/E11/20261208-79-M1-combination/E11-E00-M1-COMBINATION-01.json",
+      "original_sha256": "1b225600252d3f83db22110a1a6d2b3fb51ffd2a70940254f5414323035efdd2",
+      "public_sha256": "93bacb8b96e0ed3318d58b8e8f893e0f749ffea0a809aec237e63eba858ce38d",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/审查/E11/20261208-80-M1-readmes/E11-E00-M1-README-01.json",
+      "original_sha256": "f82f083cf75a811703a65f78f0a5584fb287a6bd70dcebb2b1e0ac907ec35e19",
+      "public_sha256": "f77aa055275d3db1340cc87e0595b3cec49a23b18b49206289ee899d5342192b",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/审查/E11/20261208-81-M1-final/E11-M1-FINAL-01.json",
+      "original_sha256": "0c3efbacdc3ff4e3f31d029273913786c36aeabe093533afb7832b93f2e40249",
+      "public_sha256": "27917469184f5b29875cfa7bb95edfc85006206a56614b8d8f2b9a13a34a7c71",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/2026-12-07-core-foundation/baseline-benchmark.log",
+      "original_sha256": "04735b8a8da74ff4aedd55948051aed15bc25f9f998ec850ed05d7fb07ac1274",
+      "public_sha256": "34ae5d7cdef4de0e7f6e6d437abafb9a62f0ba1ad6141cb38bea7432ed810ed9",
+      "home_root_replacements": 8,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/candidate.json",
+      "original_sha256": "f08d8d654b0bd228658974ec64c876f9016960ade9b3078a80b05c8773317ca7",
+      "public_sha256": "7916fcf952f91854e35e726248e396ae5902aef43ddafae9d7b389a8b9901329",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/tests/result.json",
+      "original_sha256": "5c1d1aedd73437717bb9e80d3e6b4c6593479d6e2029d76c52456a8e23fc5ea6",
+      "public_sha256": "4d69fcb6746d1b63c504d84e97e257b8caccd1575cd72a96f073ff64e0d2231d",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/wheel/build.json",
+      "original_sha256": "54580d9e6f053018077376ffbe13c1b11f5959737cb247f5320f0ba867264d64",
+      "public_sha256": "e6b4dd7a43ca3d289427f96fe9bc3107b7a1d522563e1148510d3f176dd55f6d",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/wheel/build.log",
+      "original_sha256": "f5c2fb3feaa2c421658049fcec6667019c4ace1e1f84cc5a5689a453a202d039",
+      "public_sha256": "ee3cd12aa2c82b390dd895c74057d33bd9560e89151d3c62fdf8ab1e3376e21d",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/wheel/install.json",
+      "original_sha256": "d03fd860b718ae9ca85b0eb3a6b139fc5159d3bc91eb6b3a8dcb770497ebfadf",
+      "public_sha256": "ee45781cb7a48a6f7534803709194e577e377b8c688db93be8a6345ef0cca452",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/wheel/install.log",
+      "original_sha256": "45063777fcca2f409e1d949e49e2e8954c6275ee27da08fc38d2cc3319c11e2f",
+      "public_sha256": "0b5316126c80ff0f4675154dcc648f28f49c46bdc6c546e3a66fcb08afda65e9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/wheel/installed-smoke.json",
+      "original_sha256": "c59d89e04bea72cb4643a2a1b514d5f665cc7730ff6e79ce0f9b557c8d9e5b2b",
+      "public_sha256": "91bac0cbca6a13b48152fff69dedd16d021b95619c17dd2c75006b701182923e",
+      "home_root_replacements": 6,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-combination-08/wheel_runner.py",
+      "original_sha256": "13384122ad55f7e1ccfa08f222744f6cd6bca18a56637c0f62ee79a941ef68c8",
+      "public_sha256": "53a1fb1062631188c351feeac31392a65f2f960fd6a059c4ce5a59dd324aaedc",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/candidate.json",
+      "original_sha256": "149f23448a8e24fe33e31aa7bec6bc30066760353825089855b3b5ca4ea85478",
+      "public_sha256": "a8ca70aee2ffe70c0955a4d51c154688303b02b88b4674c3b0bfae04522f725b",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/first-run/result.json",
+      "original_sha256": "fd64d28d9aec312d72ebef0814f3a926a7cf7f34bc6fb1a747b6af1caba29c34",
+      "public_sha256": "a83f6c2734c006ef322ee866e132e54b5e76faf922c64c35f534c09ff30ef724",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/first-run/stdout.log",
+      "original_sha256": "cca53fa480573c99d77d19479021121a83d35364892f8565d8ecc63edb663805",
+      "public_sha256": "f8e1c939a54b091b38b41232ae58ac624ee7848ad174c45b3c2413902a827e26",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/fixture-fix-and-jev/result.json",
+      "original_sha256": "6dbc14d401ca1aba985d447689db6dc6e3b9644cfd0b2a459b1760126c005191",
+      "public_sha256": "ac4fb41d0e02722d4b19db6bceb5a37f1a40f3eeec6ec2bd0dd6d192c76fb58f",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/wheel/build.json",
+      "original_sha256": "d35a0795138d7422d66f8c933bc3b948dd369cdba092e45d86522a322c33c823",
+      "public_sha256": "82eb54cb0ceec29e689b02ad89d1bb972a53ca08fc9508a7e9d06d3a59bcac0f",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/wheel/build.log",
+      "original_sha256": "1c28d00f3884c563f885ffe90034a215b3fe0440642b638a172a71bc4133993a",
+      "public_sha256": "c36e36ab4e0df289bc1e980a92809b9d5e5453e5f50342523784c03ca39e4331",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/wheel/install.json",
+      "original_sha256": "02f29af8c8e8acd7105f1a585c85738defcea12009ce240a3ce4be69f12e86f4",
+      "public_sha256": "d1f414fd27c12f8ca611716bfc2bca6b2298c2752725be6fc02aaa04e4c2abaa",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/wheel/install.log",
+      "original_sha256": "45063777fcca2f409e1d949e49e2e8954c6275ee27da08fc38d2cc3319c11e2f",
+      "public_sha256": "0b5316126c80ff0f4675154dcc648f28f49c46bdc6c546e3a66fcb08afda65e9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/wheel/installed-smoke.json",
+      "original_sha256": "a66fe8428f699dd8ca6c1e26cd8e8e9b9209992c3d475dc721d2609cd605187e",
+      "public_sha256": "b6f9898fbe43e2fd8186edf94be27af4b5dbadb40a5552d8b7c33ebb0c91b8a6",
+      "home_root_replacements": 6,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-final-wheel/wheel_runner.py",
+      "original_sha256": "56be11d1585ee6b36ecc69543a6c331fb555af793f77cac1892954e108da7fec",
+      "public_sha256": "9d60e22a22e08dbe1adc63ffd630a7c84714f4f13269a46e5a7aa0aaa654ccf0",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s1-fork-fix/collector.py",
+      "original_sha256": "116397ca271d34696c12d87c870e5545929e4b9c25438e4446a5b311006344cb",
+      "public_sha256": "f874367f68aa8ea79332c8fc9ed79588426a095d3eb24276c6a1eb125cfb71d4",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s1-fork-fix/verification/lint.json",
+      "original_sha256": "7105843f738f9b0c4da2c3f64136cd8e022fefb72a077a3f6e2745307d63ea3e",
+      "public_sha256": "4b8045d0be029c7f254dcf59cd0436e2e24bcf04c9f6cbbf61f9f9a49a866674",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s1-fork-fix/verification/snapshot.json",
+      "original_sha256": "da4e7f75461b3de2fc1fd5f5acd3718926e51b482061ad9c5f7d7217d9d7963a",
+      "public_sha256": "5f20722092cc4356d81db2f215fb48f9b54282596b53dc066196c85ceba1c5e9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/candidate.json",
+      "original_sha256": "e2516017bacd0f3f8f0aa2ea07b916f2f981c0d2fba313797f2b4c8e2611f90a",
+      "public_sha256": "faf4a6eb81d8b1f82f28147dbcf448a7d6a4ea8f657bc97c05c9f3d2f0f9d40c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/combination/result.json",
+      "original_sha256": "27fdf853caa5d36c0a3f10bbc4135a164e55a15288e6f98d97b0c8fa8948fb16",
+      "public_sha256": "e4ceade6a343e69b5d4bca65b81420a1c27746aa1409e1e0faf30be3fb38c391",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/e00_increment_wheel.py",
+      "original_sha256": "983aa950aa728b8c6f69d5dfdf8ece1e0e195d2209f83b9ce41524d2352941f0",
+      "public_sha256": "11d4b120403786282343c06576210f7b27c1027b7d320a1fb657af6449187c69",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/s2-fixed/result.json",
+      "original_sha256": "b957eb533462ff06ca9c73401c873b50bc55f79c07f0f0053dbcb812cc50e33d",
+      "public_sha256": "5234ccfb8ba83b319e5585378dbb3653a84807550e3f8b0951be423dd8734add",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/wheel/build.json",
+      "original_sha256": "b41230195ac904e6e2f0ec54de9b7c42a38608e3fe75506d018c199ff46926c8",
+      "public_sha256": "e627e031978059572dd3310fbffd26d3ca4163709d6aeebdb7f688a656c402fc",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/wheel/build.log",
+      "original_sha256": "befeeb8e7ad350f1bb621338f09b3223580879dee6bacef2002b5fc5aff9e1e0",
+      "public_sha256": "80411bb84efd704f3f78044ed67327f59a1cd61e9620ad3af8c13c017bfb6a36",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/wheel/install.json",
+      "original_sha256": "343f209faae2ec5e4e176f1df347b7ead9d7767fc45a38e30c242e3e930509af",
+      "public_sha256": "d03fb7194cca245ff5feaadb68297ec798cf3841779bc8e69d2809efa5ac5d9b",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/wheel/install.log",
+      "original_sha256": "45063777fcca2f409e1d949e49e2e8954c6275ee27da08fc38d2cc3319c11e2f",
+      "public_sha256": "0b5316126c80ff0f4675154dcc648f28f49c46bdc6c546e3a66fcb08afda65e9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/wheel/installed-smoke.json",
+      "original_sha256": "783044627a827b1f37e37e658523f3809c626ef2f445706e964882202d22a6fd",
+      "public_sha256": "b0409c80ef649b00b5ad1620bb5a670d41466922444c5bc6a41fe18bb51a2267",
+      "home_root_replacements": 6,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/working-red-green/cli-integration-01.log",
+      "original_sha256": "103ed049cefa33ce794e940b312207da683afce734458b4a837c6fd148e16767",
+      "public_sha256": "9c9b04e2cbf318d39ef7e2670d0aa13ec9fc06f8d7cb70699e03de3ce7c3fa9a",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/working-red-green/stage-red-01.log",
+      "original_sha256": "cdbd0e0413611b2c2bb59ec46ee3ce5acb98ef94028d0a9b5153cb328c3525ec",
+      "public_sha256": "2531e4c1a8bfe3b07db30334c9b3f1a861e7fd9d66f2f1c62cad538b042c5c70",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-fifo/red.log",
+      "original_sha256": "a4135aea2c64129582a80b6e402cd249bde63dc1fd48954576d58464e6fb6c46",
+      "public_sha256": "1841be1ff93e4fbb307a0db75d5957a597c9af54803d750c71c4cc44022719e1",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-fifo/result.json",
+      "original_sha256": "c37b990f3dfd68cbce884d267b2c5e795b712390187b3bf74fd9da27705cdc88",
+      "public_sha256": "0496a4e8d96ce9b78063ba6742562c98e31536550fea312826598e802e41c43d",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/handoff.md",
+      "original_sha256": "4b02c15aac70aafa452960a9d4d5a27687e0227cae1c7fa90ba540961f75e5f9",
+      "public_sha256": "eb0d8b5f28325b06065f7f56646ce948577af6730e88d1b191ac677536e1b1a4",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/source-result.json",
+      "original_sha256": "9ccc0b0c52037ac683d8e24cf16284c2908a7cadfe1cf0d22c8bdfa6ed96224a",
+      "public_sha256": "5bffba1a21750b02b742b937cb3f090e2748cb56340fa76370cba0358d10714d",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-build.json",
+      "original_sha256": "b80b15d85008cd9cb51c57172b60b5d16e8d05fab71b46ad3af3b6a1c1c43fd1",
+      "public_sha256": "df8f8eaf2a4060cd501ccc6e76d8bc61ce6f7a4822a8c45a0cd60c25033ab63d",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-build.log",
+      "original_sha256": "242485e69d7333a53015abf32f47044787bc46c50b9f9af70b447fec7c7bb236",
+      "public_sha256": "7c7c961f219b940c9b4d2ddba292d1ea4b5b383bac6085cf58bf04e4dee22eea",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-import-origins.json",
+      "original_sha256": "ef48fff3049b96e2dabd00293b7ca4b99c5d5d8b47db4329ff28792ec57ddc5d",
+      "public_sha256": "5d6572b2e1d6cbc75b7bf6a0d403efedac5712cc28d07b4604f5ce593a6f2b42",
+      "home_root_replacements": 52,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-install.json",
+      "original_sha256": "00ceeca4a3e9d47dee3c3b8dca60877560e651145a347e6059880dbbd75a5a2c",
+      "public_sha256": "3d068de8c1427269dce0b2424c7d54c9cc72bd8c1bf5fbdd9bc2116f17cf2492",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-install.log",
+      "original_sha256": "45063777fcca2f409e1d949e49e2e8954c6275ee27da08fc38d2cc3319c11e2f",
+      "public_sha256": "0b5316126c80ff0f4675154dcc648f28f49c46bdc6c546e3a66fcb08afda65e9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-installed-smoke-retry.json",
+      "original_sha256": "07d5f9109903cd98206c86ccbb065d98bb028c60535567ccd165368cb850b790",
+      "public_sha256": "4950dacac9c51bd2efb8ffffa66619e0ea65a3fc2a9a5670a8e2af86c0544118",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-installed-smoke.json",
+      "original_sha256": "eef3aeed17a2d4e07f4c1317b404027cc312ad6f4be3e1942c39dd7077557d0d",
+      "public_sha256": "0eb818702054dc655f96bc5fc2408d0216b711d941241f8983586053cf94a718",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-installed-smoke.log",
+      "original_sha256": "e8ee89bff390ade3c0d083aee6738f5508baefbdf6740d3794cfcc9c20522760",
+      "public_sha256": "db0148b8acad97601074ae5b41d82cd13c177f09bea4f375a1873eca88c6996a",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E00/M1/wheel-runner.py",
+      "original_sha256": "4a13f5a026ae225917f9324d53e8f118bf4b8e4107e668564c9d69b0eaa45749",
+      "public_sha256": "4db73c58debedbd4b734f6254a54881de767a5915f4942178279bef10eb62841",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.11-base/dry-run-command.json",
+      "original_sha256": "051a318d5829488f716ad56da18d8107fcfcff8c845242b1995f957cf32b150d",
+      "public_sha256": "fa96628ac7b6a1e960f4661253a7812c779e15ba64a1c5db01ee00238c7f458d",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.11-base/probe.json",
+      "original_sha256": "24ff798749e943a2a8de5272e23d2ad898478f227573ea6ba7772b64ea4e135c",
+      "public_sha256": "4dbf750707ea9e1cdeb98c930b9b742f611d1734ddcd736b81aa5d718c39f905",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.11-base/run.json",
+      "original_sha256": "842498fdf3c8c7d03992b41755e9b922bd19663faa450c4128227f12238a0d8c",
+      "public_sha256": "07ddc2cedb6ce6a88d068251c6857693fcdce258519b0468161320fd972476e1",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.11-remote/dry-run-command.json",
+      "original_sha256": "44785006122de956f5176a0be345634f3ff08414f506c6222eef32b457db67f0",
+      "public_sha256": "77880a85ec3bdb3dc76d1a91f2641d8eedd4ba5c41ce98634bf5b3815d0802b9",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.11-remote/probe.json",
+      "original_sha256": "ad18ec3146f748f7e1b444981e456a498db719341eae81d22f90bb99e0cc1097",
+      "public_sha256": "c19c78b291c0c00121bc281dd873ee9e8e27b86767361bd5860fd284d78ec3d5",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.11-remote/run.json",
+      "original_sha256": "3ff7050e1999f708f9a5175239cabd4dccdb89243c1b0858dec7dad90a5d5d2e",
+      "public_sha256": "9603f62a4efe774b106e55e10e624d226733982f7dea4d7737eba10bbb8a1309",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.12-base/dry-run-command.json",
+      "original_sha256": "40738ad40ac4bb146e8cbea228a05dbbfbd2ffb49e0c3f8bf59628266b21c268",
+      "public_sha256": "85676c5809a02ef94f6c1c4d04607a823e6ed23f4776a93878a8303a34f114b7",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.12-base/probe.json",
+      "original_sha256": "50c66208f4d3f37c69dd4ee27aa41102c9d620fea9d722aacb5efee70093d938",
+      "public_sha256": "469d11a8e064c3217663ed2fcc7f04150e1ba8a50374c93818c9174fec477684",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.12-base/run.json",
+      "original_sha256": "9809dcbbe4cedbd684e69ccfb0d081f180623a8cd1dce28a704a12b896eccacc",
+      "public_sha256": "5bed952d93502819819538148514c879d60c51d904458602ed60d3bfc6aed8d5",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.12-remote/dry-run-command.json",
+      "original_sha256": "6cf052449e78f0df2adbc2ea0c3aacdf72385599614ff21d81e618995f2d0a68",
+      "public_sha256": "1c4eac0e334e49231696931d0ab93a171bc632498c64a765766f857933298c48",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.12-remote/probe.json",
+      "original_sha256": "6bed3bac36f34d74a45aee92545a559f64cbf4094f9cc03d42b3d66239b70c8d",
+      "public_sha256": "796faac9e22e5be84f6e4a80e75fd6cd0112daa8100c3b9be7f6bd891016f3e1",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/3.12-remote/run.json",
+      "original_sha256": "c7d5a9c1c51ede92e7d733517572adb00f617d31090e6ed102c98968e746e5f6",
+      "public_sha256": "5d7bee21aa28e19eae1330e9d8209aaa9f5108277b3592e79c2551b38566dcb7",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final-old-wheel/results.json",
+      "original_sha256": "a638823cf58bee1a81b9368e6da34d27426fe079e14896065937b528a5ddc41c",
+      "public_sha256": "88993160625d58d0f0cfb2975e913a21586abaa5e8eb8ebf6b56a950c1b614bb",
+      "home_root_replacements": 20,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final/environment.json",
+      "original_sha256": "56dc510c8ceff2d323059b95e91dc3da9ac5a21e0949619e98b9bf6130b8ade6",
+      "public_sha256": "8f207e11a24fdd2ea618b22eb7e78ced4118ddc0b610cc859cd85b4bc2a10f50",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final/full.log",
+      "original_sha256": "8b8841f156273ea19397ff49c16e6ff95098d9846b364763a2f14f7499e98cc1",
+      "public_sha256": "8fe556229bafeb14cc0d8a8a1fd55f98954318f714fd02d4bc39cfc4aa0fc52a",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final/results.json",
+      "original_sha256": "c5086dad4f40cd07616c6aa56f6f7bca184d7e30d733c2c63811034ca2fe4ef4",
+      "public_sha256": "92586793c9770eb54b0b1c1302b2d5f098515a1d57b0fd00769c9ef90f03be68",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final/targeted.log",
+      "original_sha256": "34674de511249298e90ffe15a749c49726cd25c45856f5ed9a05cfa3f29cf5ff",
+      "public_sha256": "338ec6cee4376c706e07470244d6036fc5150690e087a44c6a2e0e7185cc64ce",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.11-base/probe.json",
+      "original_sha256": "9d97d129afabd4529d13f9b8fce80fa97a8f28a3662df8a4fcdb7f2245578c02",
+      "public_sha256": "c98e4a224bfcb92c888335c1d12d42a5b165d9de17afe94e698e9adc123814fe",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.11-base/run.json",
+      "original_sha256": "a8ca458496d6a9ff89fd9a2a3916dbf7f8e512f5544c9ce91bd16433e86f8d68",
+      "public_sha256": "50cdb98c9ce9b94f9395a7b5bc03f5e070e655b84c2bf73c79288ffd3adfdef4",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.11-remote/probe.json",
+      "original_sha256": "5100a5bbc098e67195d6a8c1b315df623fa5ac74b346ff0ff961b7ec3376bf8c",
+      "public_sha256": "a03816620d3daab73b19b9b01634e147e7ee174c257b735e94cb47d07b000eb1",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.11-remote/run.json",
+      "original_sha256": "ea183f68d996229dd77c3489288ceab8a823916a2d988ab88d93748caa0a45c2",
+      "public_sha256": "2b181b4067342b153e0a25863db8b9d7d491818a17fe660298c3b0b68a40ebf2",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.12-base/probe.json",
+      "original_sha256": "d5645fa4b5277c33d4935052d3358bebbbfdded4226a00f7bf6cba06297d46e4",
+      "public_sha256": "b849d907b50770e268e15a974b33c53e0f645141993a93f7cae2d6a46be016e6",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.12-base/run.json",
+      "original_sha256": "3effba3a601f5d1a9a0da88d4f3d780b6b0e921a48a3f93a7c2d8bd5e526adb4",
+      "public_sha256": "7d764c0c9b7efcc9b962d8447c4135709897e354c6f4375d0d27af63a16f8c55",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.12-remote/probe.json",
+      "original_sha256": "3d9564c5c022fc78d6e255518efe5526d8c166248d109ec4a25b024493555bbe",
+      "public_sha256": "cc26e85a6fe2edd5fada280c007cb1de90c295591e018e9d799bc8722a3e586a",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/3.12-remote/run.json",
+      "original_sha256": "57e83f66b2c6d8a94762db8d35a1d385219d2faf87ae2697ad4904758f368e64",
+      "public_sha256": "2f2f3bc3d5eb52b67fc7fa8df7e14037acc4526500c8d36cf01d83b70afe38dd",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-old-wheel-diagnostic/results.json",
+      "original_sha256": "8319390f146ea884a653b7b967d97aab4c8f9b1295113892f04fb7e75b154ec8",
+      "public_sha256": "59c797cd4752b81c338d80a8948905cc83c40e5337a2063116f77c7c20b7b9ab",
+      "home_root_replacements": 20,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-run1/environment.json",
+      "original_sha256": "56dc510c8ceff2d323059b95e91dc3da9ac5a21e0949619e98b9bf6130b8ade6",
+      "public_sha256": "8f207e11a24fdd2ea618b22eb7e78ced4118ddc0b610cc859cd85b4bc2a10f50",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-run1/full.log",
+      "original_sha256": "a5eb5417af2f1d8c45199dca0bd08fb66dad0958fafd33e0b697d3708e419831",
+      "public_sha256": "cd1bb8ba7f7af3d562df69d7db6d51af19dd13f4ea3b51423950ff652e2d8f16",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-run1/results.json",
+      "original_sha256": "d1e09be991a27e117ff2bcf1ea2ed92c29dc1066cdfcf099f3e09498c1474a59",
+      "public_sha256": "d8d92ffe4527e306d158294270832505ab7b80e61e8723b611cbefed5472527e",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-run1/targeted.log",
+      "original_sha256": "407ae16a91f7d76b49b641ca21da684760b0c41e7034bb3594b44635ff7a034b",
+      "public_sha256": "feb52f8fe2af1feb48f56166fec5135c0fd058ca7458d33a76d178fcb9bfd658",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/prerequisites-green.log",
+      "original_sha256": "979b1574ae968999084ad544f774ca5b8a5e41fcdd643a648cf8ea550abf0047",
+      "public_sha256": "8877e03345773a896a7970f8e73f023c6bc3b0f9a3d0ec40a97f35e6b2c236c6",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/prerequisites-red.log",
+      "original_sha256": "e7adda91560e30bec53ceb7e34867a3541960b45b35c119c89bb25ddac563683",
+      "public_sha256": "a4455090a86b1b3acd874726bf97aae8aa088e078c818095d056c350b9b4f508",
+      "home_root_replacements": 38,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/report-preservation-green.log",
+      "original_sha256": "f6bb5c0946ae20e17b4345edd069316410eac53863c22a697c54f04bf850fe72",
+      "public_sha256": "2ec5450b6ca741dad5a310bfe0be2eb9f7f3c4ddf645677f41543f4ac284e5b0",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/review-green.log",
+      "original_sha256": "3a516aa0843619744ca0b7bc2852666c7e5264df0d09016ba36b9cc5471d2ba4",
+      "public_sha256": "9e75aa4547d30f934b588a4b3ffcd1dcaa49e3fa96f3a7f27566c9f35a004ecc",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/review-red.log",
+      "original_sha256": "d01d1ce808eca419ebe7ef4b5ed5210a62a75faa389a68cd14e87689572264a0",
+      "public_sha256": "4cbf2f131f0357ca64c7889a13985b0d6416a905ba33a316e4496f38fd188794",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/handoff.md",
+      "original_sha256": "fb61ba27afb00071e9666b94130fe62504e16abc8b579ee184adecc17e88c2d0",
+      "public_sha256": "570bb18ce67dfaa941f451d2b7b545c8eb6b70f363eaece46d46dbdd4f1bde43",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/implementation-review.md",
+      "original_sha256": "7e83e722d7ab401071e2e9ba363e67e9c9160b11dd82fe7e8cd45b143fabb525",
+      "public_sha256": "339f1ec361b15805c15baff0d26cf065225455ca569e6a648af5dc5a31605a8e",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-m1-install/binding.json",
+      "original_sha256": "74854a2dab9e0d7a90cf924e139ac7dbc4109a7962bdb79dabba48e6cb1698d5",
+      "public_sha256": "bfc89a16f629919e3b315bc39138d7e5e389631a087aa8d85589eeb2d716e959",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-m1-install/execute.py",
+      "original_sha256": "83c5d0f8b072ea0be2c40913de4500f9d4da6679fea08462d21376825fe40911",
+      "public_sha256": "803da13c4567bd204f755d79998d578f8ff3988a52f1461b667dea7cbcc6990f",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-m1-install/install.json",
+      "original_sha256": "1ab1c2712335aefd01763706e4e3da6408b459812c3eb9f62527eb195226305f",
+      "public_sha256": "db27475ba2571acc38192a87c8ce851a6ffe302ee23dc70bf250598b21e32bce",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-m1-install/loaded.json",
+      "original_sha256": "5ddad8a570d1a96ae48c97d7f6931e7f483260d6dc6abfb8312a70d8cb57524d",
+      "public_sha256": "13d124b1dd629aff05466955570e2f879c11179cc2a9cfa2474bad6e3b1a3307",
+      "home_root_replacements": 52,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/20261208-m1-install/tests.json",
+      "original_sha256": "43c034ebaba4cbeda2192cc102e55262ea672da4ef028874f422c7c4654dcecc",
+      "public_sha256": "cfea46f29cfd59525164a7cd0df492fdbf6bcdcaa84250c6d65dd56b0c3d594b",
+      "home_root_replacements": 6,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/contracts-first.log",
+      "original_sha256": "0729003d25176c2f209e2a9b23c289ae40c018422fe11bb0c6e1cb2025361e56",
+      "public_sha256": "3b79ab113973a5dbbc9623dd2f2c9f09d140d398b6fd0ab26aea849994d97bf2",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/contracts-red.log",
+      "original_sha256": "1244a4fa4661df7a3747f37d7fb9636041658dd6bb7cd02662049e2fe5d886d0",
+      "public_sha256": "872cdd431163351a5d865cd3b50676b44f7bc27615388cbf38c60b8e5212b265",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/contracts-second.log",
+      "original_sha256": "c7f55c316bbe58aba2d18dffaf5afb882e249643e891ae06269c8a0d750546de",
+      "public_sha256": "78327559de8cc12ac3c4e60bf0b7c2957f28afb7261a813d318304740b7391fd",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/full-regression-01.log",
+      "original_sha256": "63c80af3d33fd55a0aebde67a491a6206966e4c271f648d7d6bf3f4eeaccf52f",
+      "public_sha256": "9c3d9c178875ca99c87fa824ddb188b4d78ce9dbe09ef8665fa2c2d99fd54085",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/full-regression-02.log",
+      "original_sha256": "ee21c416a92f04d616ad4acc12f146c85971f436d46495cd41685048adc70807",
+      "public_sha256": "00c9e540a003fca283c1192a382e95ffaa2494a9c724d4ca2103cbdb7442dbd9",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/full-regression-final.log",
+      "original_sha256": "3e0cdb1c0a5511c7674b6bc9d48b66770ea199a26dd924ee972c0a3335016856",
+      "public_sha256": "e7879118e3d803edff0b2bad781995ce437265c43edef30c39162d1077a9970a",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/guard-review-green.log",
+      "original_sha256": "4ff04578efc887678543f0108a4ca841dd41c60278142ac4b4db2e2ce6c7d274",
+      "public_sha256": "e6c0a2c4e54340f21855f8e7cb1c4c63394c62bc60002a932db8e0ead67214ab",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/guard-review-red.log",
+      "original_sha256": "a4901eb1ee4eb33bf3aee4d8cb483c615610948db72b4f69ede43a52bd3c797d",
+      "public_sha256": "45ffc60d962998677bca4b50eede6ea9c0f8143d9a07c2b0b9d8bb6427b00fff",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/manifest.json",
+      "original_sha256": "14265266cb8cf0c59b422ac5491d2a8755d332b0d51a5762b5c2189531f195d4",
+      "public_sha256": "602c670786bc21012148297899325750f547aeb3a4005cff351431641833d5d4",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/base-freeze.log",
+      "original_sha256": "b85ea399419bc6c8f8bfadac67dcd914a7571e688e301cbc0338dec44c73b6e4",
+      "public_sha256": "844dbf551c2a741c484c2c1e3dee324793490e3d14b1f96a0b069d790bc6505f",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/base-guard-selftest.log",
+      "original_sha256": "7bbee8fa9efaecf15f399c72131661734b38bbda504da0ab2741cb2aa51abbd3",
+      "public_sha256": "39162fc5cbfbe6a03e8b9be40e641805464a2500e7be39f6e1c43e6d0244962c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/base-probe.json",
+      "original_sha256": "8eda71ec92b390681f29bef95457790b0c851dba157082d2f7e3cc8e4684df6e",
+      "public_sha256": "c6cc7fda860f04371aa043b03db91c9f080457ef150bd975e1929415a50b41da",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/remote-freeze.log",
+      "original_sha256": "3f2fd5741941289f29c4505715e494f00f864f0fea3451225892be6c7264b102",
+      "public_sha256": "4b9f98a3346b7daa90d7044368a28e0acf76281baaa7a5091dfe602895ea95b7",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/remote-guard-selftest.log",
+      "original_sha256": "7bbee8fa9efaecf15f399c72131661734b38bbda504da0ab2741cb2aa51abbd3",
+      "public_sha256": "39162fc5cbfbe6a03e8b9be40e641805464a2500e7be39f6e1c43e6d0244962c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/remote-probe.json",
+      "original_sha256": "e1790141af9ee99a71ec42799eb17dd18df25c78c35ed59fb3863039385651c1",
+      "public_sha256": "92cf1166bdce54eba6d19183c4aabdaefa67b373c5e7152c9f518b4bcf76e03a",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/report.json",
+      "original_sha256": "05bde539e21a0058d287a24ee5a302a19c8a8efaef049ba8331e40d2c85074d6",
+      "public_sha256": "0738ab571396dee16f0fbf9caec403092a06426c6be7217b883c459f1a7318d4",
+      "home_root_replacements": 29,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-01/wheel.log",
+      "original_sha256": "22e6ae5eb80d44d367071054102ea29afb0281b9c267ba9afc1ca1c99a5f1018",
+      "public_sha256": "bb829753d577f2a77416faa9e110eb0f47a4fa7967f9002f8dcdef9e2b2bd1f9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/base-freeze.log",
+      "original_sha256": "def0ee06f90ca05ef8850db458675813665054876847cac7c77998b67ed440f6",
+      "public_sha256": "380554c3b398d57d481caf13ef46d8df9a37440ee86451d4ad6c575d65fbfa4c",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/base-guard-selftest.log",
+      "original_sha256": "6194ec43570c11c773398afa15b255411ccd9098954dcbaddb4c7483b699bb4e",
+      "public_sha256": "cde5f766df9dd8911334bd35ca24febe15ae990e922111e3c5f76c4d10260d0c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/base-probe.json",
+      "original_sha256": "e9db8bee129ba822afc0941f37af58614a55121bbe7f5a8353a2c4a7d87c4066",
+      "public_sha256": "7d6d836043c8208951033bf2ce24e552f6f8ce434f3ff4ab43faea053b873cf2",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/remote-freeze.log",
+      "original_sha256": "57b1253485ec2343fa7aa2ae8c2ddf9b06aae29f20cd3eb3db28820fc1f5aa4b",
+      "public_sha256": "35f1f58ff3baec09bca1e651d55428f659f6101cac784da17d20a618b40b4bbb",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/remote-guard-selftest.log",
+      "original_sha256": "6194ec43570c11c773398afa15b255411ccd9098954dcbaddb4c7483b699bb4e",
+      "public_sha256": "cde5f766df9dd8911334bd35ca24febe15ae990e922111e3c5f76c4d10260d0c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/remote-probe.json",
+      "original_sha256": "af8588e54d879a2a6d59bbc1fde2cc8a71b57ea5bb011a6a9e4099c654936d2e",
+      "public_sha256": "ef89148609b4eda91d730bd74bc7ee88eda403f992f0997eb414392f970562db",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/report.json",
+      "original_sha256": "7be1ce66a56c42375b033b0bd5d1f210c5dab6b56e1851f947699aff17367070",
+      "public_sha256": "2f25420ba7365e1ed213a4143299cebc8dada4e8783b1c49addc89f30b0d67ca",
+      "home_root_replacements": 29,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.11-final/wheel.log",
+      "original_sha256": "765f9048070a7ada977ee0eb046c6d19a51cfbb10249dc49036e953db389bca1",
+      "public_sha256": "d03db8deb08936041d02ab3593b2c383278b9eb47df70ded4a5b11fcc502381b",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/base-freeze.log",
+      "original_sha256": "d9dddea934f25dd337327a94ac2bd12163b87d28a3066e561cb847d18bc04ecd",
+      "public_sha256": "f4c92d8c8c4938d68010a34fd9df31076addd5b24de2f0a68bf2ff7c72df2aa1",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/base-guard-selftest.log",
+      "original_sha256": "0dccf520766931d61257582ebb7426938fd9708091724dc2839217dbddc00977",
+      "public_sha256": "0b0a623c313013178173d36cc068f98e5409ccbb3fb6bbd4bfd70d50f4275f46",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/base-probe.json",
+      "original_sha256": "e3de5ec4477fea5c31b82406cf1da25ce2ae8b39ac808b49abc73e4a524d860c",
+      "public_sha256": "7902db73847aee8c3a30f350f43edef6a81a361f5ef9abf1e8b395a6626a8ab3",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/remote-freeze.log",
+      "original_sha256": "18f54eb5b7e974860396d9435ba7029848ec245505d54971e1d1c30ce39262d3",
+      "public_sha256": "9e2de2c700e36786da42ccf458c6e15410687e70dbd0f160b6e111937806ed77",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/remote-guard-selftest.log",
+      "original_sha256": "0dccf520766931d61257582ebb7426938fd9708091724dc2839217dbddc00977",
+      "public_sha256": "0b0a623c313013178173d36cc068f98e5409ccbb3fb6bbd4bfd70d50f4275f46",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/remote-probe.json",
+      "original_sha256": "656850f4e1c5b61293b820202cf690f22dbe7e9cd8f1bdca8c6333db997d00f4",
+      "public_sha256": "9777382afdd29dd098873b9aa0aca65e26dbbf4a7678351a2e8537c80f01cb80",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/report.json",
+      "original_sha256": "0011c4d97bcad8a22f9b56fc982ffbe2acb0e451e0b26a2e26d4b5662782c923",
+      "public_sha256": "a7aa8799b4dee41e3ead0965ceec64aa9f789cb01a01c98970bb4014e0fa571d",
+      "home_root_replacements": 29,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-01/wheel.log",
+      "original_sha256": "3439c9078e4c0e2691d6899746a597063d48fd624239905164affc5864d28830",
+      "public_sha256": "4aa4821354d8a04beb117a180b9d039960edf4edcfcc5a784ef1abf9377b3a5a",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/base-freeze.log",
+      "original_sha256": "b21836feb79d4119e48785a8a44e5f8cc0741422002f957b65db1ccb68c6e2ae",
+      "public_sha256": "5152aa0fc5d06ad909d812fd05672698b42f190d091256219d5170d11549bd8d",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/base-guard-selftest.log",
+      "original_sha256": "913984a8503f4f78ac8170843567ae3216e722e2f02125d3aa4a8750696ee64b",
+      "public_sha256": "ddebd9be33b6cebb351e605aebaa3c65b3f3eb1b0067fa8073cff62e8affb40c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/base-probe.json",
+      "original_sha256": "c49701e731ee3214c3317ce801b6977fa9aec1695760325ee03c332342d31d81",
+      "public_sha256": "385924a0301903cf2b0ffc31e174dd171814f7d5db19bbbb0e7b6007b6ec9a5e",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/remote-freeze.log",
+      "original_sha256": "648728753740356edb37c5cd01c8d483c170f7657ed3cf14f0ab9bc234617386",
+      "public_sha256": "82141c84f7412e74061238e2a17023dbc7c416e69a11dac490fe85e4934a876e",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/remote-guard-selftest.log",
+      "original_sha256": "913984a8503f4f78ac8170843567ae3216e722e2f02125d3aa4a8750696ee64b",
+      "public_sha256": "ddebd9be33b6cebb351e605aebaa3c65b3f3eb1b0067fa8073cff62e8affb40c",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/remote-probe.json",
+      "original_sha256": "edfa7c33a43869c1eecb11afbe1333e9249687e0dd2f468e397cb29b7204840b",
+      "public_sha256": "dee1ff709aec5b3d4725669cdf3e60ffd125e42961edff51de713f6cdf7469d6",
+      "home_root_replacements": 7,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/report.json",
+      "original_sha256": "0813b61b5da2816ff7a023f57ef8f19d8b16526f3dac060dcc7fa6bb7b51be89",
+      "public_sha256": "e51bc4d6507f495a29258299077c8a6ae098628177720d3abe1bebe87d3ac555",
+      "home_root_replacements": 29,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/python-3.12-final/wheel.log",
+      "original_sha256": "498cf3aa05c67a8c45e77c0c20cadeb87cc5f436fe75556ff454f88bf2bb59ee",
+      "public_sha256": "b591b76cdd752fc0aeb4c9c1b40676214e70ceb788b544365055d04e53c72fde",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/targeted-final.log",
+      "original_sha256": "0183296fd1045231ba9880b11ed6d9e7d36dfcb93b73b20fa108d07d15fe5262",
+      "public_sha256": "952411c2eb82b55f8b8d9ba6666bef3aa6d2646cd1c25ff72445ef14ce09e621",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/evidence/test-environment-install.log",
+      "original_sha256": "4d3bdd9ac35e822e48f9f69f212c403c67ab22c9ff96909c3728c83e2840d0b2",
+      "public_sha256": "061cd37339f4f1ee55420b28f30f382789af7866603c5a62c6ad9f6fc029db3d",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/handoff.md",
+      "original_sha256": "fb61ba27afb00071e9666b94130fe62504e16abc8b579ee184adecc17e88c2d0",
+      "public_sha256": "570bb18ce67dfaa941f451d2b7b545c8eb6b70f363eaece46d46dbdd4f1bde43",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/测试/E03/implementation-review.md",
+      "original_sha256": "5652e2400210ef91300f0e6fd75f16c43f50a4e6e64423afda7c8532da50d66f",
+      "public_sha256": "8a8d27464cd2a02a4a5e447090b5d769184cd5665da02e2020c7e40745e64978",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/规划/2026-12-08-OpenRouter-JEV接入与预算变更.md",
+      "original_sha256": "1722c279c6b267076c22f9125ba88f23d74282e9217f9f1f7d0c38180bd73ffd",
+      "public_sha256": "59fe16c6f3f4a75298afc246d5c2e0ebc13eb93565b8088c6f670c90474456ff",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/规划/2026-12-08-输入材料指纹.json",
+      "original_sha256": "8252670916fad2253302da6eac0aed2a65cabd76217da088548f98ea38ad2c55",
+      "public_sha256": "6bab370d177fa9b024fffe370795ed74a3d43ffedb6d31b5425f753b7ffc7c63",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": true
+    },
+    {
+      "path": "docs/设计/E00/2026-12-08-S2B2缺项与S3P1控制预留薄片.md",
+      "original_sha256": "5fea19bd2f652a576e7b26c9a1c4faccb808c40ee4d397eae8a363d0c8aaf1f5",
+      "public_sha256": "f3d6788efa2e8e507bdafbb360ecfee0842d410aa24179d4ddbe4ce4effb32b0",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/设计/E03/2026-12-08-D02-peer-review.md",
+      "original_sha256": "130f5f530d2d66ecdad60c7663638fe2120521c0ece540a8c989050782614c62",
+      "public_sha256": "f08b0dd6338c8c68b93bea305079b3dae783ed69cfc3fceeb6adaaceb8930ab3",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/设计/E03/2026-12-08-D02与probe返修.md",
+      "original_sha256": "79bf315ab76bfad0a68202abe6b9aa6b767f6e98ab5b7a3739b301314a4d0fa8",
+      "public_sha256": "88bcfb60d88e2e5fb2b1f7ba8d12667e297861fee0d2db47ad3a79c449e8d2fe",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/设计/E03/design-review.md",
+      "original_sha256": "574e8543594d5c9d0d639d0db8a9c59d4f999c09640e382e4d955c3e27256c56",
+      "public_sha256": "894d2e8aaaf6943ce87077a959d3c19691a18719c2c410ac6ad792cfd2718f04",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/设计/E03/install-compatibility.md",
+      "original_sha256": "b073ca33da3630f5a5dedc7fb7a7b240eee2675f44d41d1cf8029279aa96983a",
+      "public_sha256": "06f781dc184564f455ad73921e637a64f080b8ae2b72bcc02dc26b93215d3171",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/设计/E05/decision-profile-01/contract.md",
+      "original_sha256": "c998de9f7270606c7615a55d18bf32038a72ec43a41f1bb871fd54627e1c8de5",
+      "public_sha256": "8a213b01728807353a8143f7f56a85a20115dde8454c551a033f5ad55b064d30",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/过程与交接/2026-11-12-对齐执行记录-origin-main-8fc104d.md",
+      "original_sha256": "bef6ca46598a6f25a50d1cd405746d94fbef39734636a5e4348eaaa64411197b",
+      "public_sha256": "4864aa86dbcc98acc07b13d802d019faef5ab75e02e53025f53529c817b5f933",
+      "home_root_replacements": 0,
+      "personal_email_replacements": 1,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/过程与交接/2026-11-12-红蓝军-第4节对齐实施办法-讨论与决策记录-草稿.md",
+      "original_sha256": "bff04d9a29aff3e440040b909fc37a34967140649a458ba0f70ddf8b9111c51b",
+      "public_sha256": "2b4bd14e75d19ec30c75e81698d045d517538ed84403ec8f799d0a068efa2707",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/过程与交接/2026-11-13-红蓝军-产品待定点-讨论与决策记录-草稿.md",
+      "original_sha256": "3335542d209025fa4ad4167d8aa8b7eb4c2362d341d59227973275dbc9b0e609",
+      "public_sha256": "c0c92c3b39365e0250fc0232b5d6287a2c36000613eb21a2ab881e65d696bca7",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/过程与交接/2026-12-08-通用远程接口与SDK执行记录.md",
+      "original_sha256": "8a6fbe48494b4b5f0244f786d6434db93d7626c0cde0963fb152ca67d056b7b2",
+      "public_sha256": "61fda38a60042008cd1e0d61da05c5a5f1c6e898a9adc93bf79722d6f1d721f9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/2026-12-08-JEV接入核验与接口差异.md",
+      "original_sha256": "857bcb0cd8bbc054ab289de870c87989d44b83e1214aef163c216400eb237970",
+      "public_sha256": "abebdd4e49a6e7ee6c4a7f5ed6eeb4d2f0fe1607eb745232b7cc9bc6ed31b3d5",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-02-intake/总体决策.md",
+      "original_sha256": "9ca8248fc324d2c5221612a4e678d0310b8f6977528f5313e919aee4c6abe3d4",
+      "public_sha256": "d817e77c47df8435d3d3f793f7e2f96e5eb2a7959479c134458178862e95f863",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-02-intake/接收快照.json",
+      "original_sha256": "55ea80272ebbc7ac9bb5b2dd20dd4f632cb26d3a4c3bafb3422e897861bd39eb",
+      "public_sha256": "4d71ee45c7644d91f8b79cd10ad15e471a8cfddf0f28b9ca5cbb44ff9497d47b",
+      "home_root_replacements": 26,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-04-formal-and-d04/E01-独立复跑.md",
+      "original_sha256": "cdb7b83228b27f285851143060898814f578037f42c042eb41c49ffc406cc788",
+      "public_sha256": "b330f2876f733b8572251ee345b45dba36a179d98fdb9849ba4ac8bd3d2f9c59",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-04-formal-and-d04/E04-本地协议冻结.json",
+      "original_sha256": "5f2684cf6a6756cba66348af174d48223f6e2bd674de4ed963e266929548f19e",
+      "public_sha256": "c61bd8fcd43de601e18e1f9c388654850521f1756a708a1b86b86bec8cfdc7e6",
+      "home_root_replacements": 3,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-04-formal-and-d04/收件快照.json",
+      "original_sha256": "9ab428edf9266b30effbb54c10dbca9fa5c32823cf75bdbf557482f2f37591be",
+      "public_sha256": "48bb3da8dd42515815cde5c0be9bb3d9221b2dc0ecd04a0f3ec2744490cc94f0",
+      "home_root_replacements": 17,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-04-formal-and-d04/正式批准登记.json",
+      "original_sha256": "ddc08ca7507c6f65384b00d6e2b3a8a5985a2de07f302d1e2c3f944cdc4b8bef",
+      "public_sha256": "f6ec2647f3944fb5f2840acbf3725a0426b8236c937e29a875ad437dabe8cfb1",
+      "home_root_replacements": 15,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-06-e10-intake/E01新批接收复核.md",
+      "original_sha256": "fb1057cd00aa2019e45ea08ae8db56302d3c403249897e55a5ddf3480a45ab70",
+      "public_sha256": "4f22e6d74353f53470e3b5947b8a33e98c6ef28ae343862f02ea3c2d4cb1a790",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-06-e10-intake/E10第二批接收与依赖条件.md",
+      "original_sha256": "f49d55c79c2a00fe1b27ac5d0e5a921a2e2d5e2f16cc684cba56206234989c68",
+      "public_sha256": "889cafd903610cb801d42d265835f24b1b1e97fddb6d87d41ba356cc356845d7",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-06-e10-intake/接收快照.json",
+      "original_sha256": "b2eebec8bf1c17b6b58243f0503692e9734e80c5edef2dc7f5bfed46788524e4",
+      "public_sha256": "ede9f66d510d17a9e79b8eeb937f0cebfccf5e9bc211ca24a2b4edcd27b4234d",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/candidate-fork-fix.json",
+      "original_sha256": "97480ff553df2dfc8093840ed88ff74438430807def339832e03ef29f4572e45",
+      "public_sha256": "92c4d3688483eca8716a2103a005a353eb18bce348b27f5dd89dd6ff95dff64a",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/candidate.json",
+      "original_sha256": "cf7fbea3b70a60b49c8da36a57bcea2cc6ec9bd2e76d3f60e94bc16a42340bb0",
+      "public_sha256": "02a10385f916df0cddd0289d604e50b96a544e60fd69adf723aae62d7e4dced3",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/regression/result.json",
+      "original_sha256": "c97303239a0345f2c62abff3fa4b36f9ddd55379a8f37c2def3a40cb2c9771b4",
+      "public_sha256": "622024a3a35ab70cb459de3d65fde5d4f5681c0d82e78b9915600cbd681c0386",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/wheel/build.json",
+      "original_sha256": "df190d7a2772ff86b595cace131f9e2551690f250a47619cb10e7b8ced721d25",
+      "public_sha256": "fd8b59643581f3cc3a570759a1ff51e45d04cbe171c4d0d7cfb0da94c35bb5ce",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/wheel/build.log",
+      "original_sha256": "36a0c66d2d191bc15c9fce2544761fb16c829eceb5301dee6451cf840108978c",
+      "public_sha256": "025c24be78bdaa39b82e83f7b50ff4982232210da5b804baabca67d3ee4b8aa0",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/wheel/collector.py",
+      "original_sha256": "e50bd19e4f547b2eb80fb8f763c17e9e7f17a296ee3404896ee767e922f67ca7",
+      "public_sha256": "cd0d8cebd4022093b547fa4f5f5f70db867660099477e1f597f0e89429e43ea5",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/wheel/install.json",
+      "original_sha256": "83938ab7c007aec87c0ea536aa8868c78baa85565591120bf5cd7b1cabdc1063",
+      "public_sha256": "416b7cdb27f8216da97e0d7be55f272e708201835ec51168ec632f4ee1f70a29",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/wheel/install.log",
+      "original_sha256": "45063777fcca2f409e1d949e49e2e8954c6275ee27da08fc38d2cc3319c11e2f",
+      "public_sha256": "0b5316126c80ff0f4675154dcc648f28f49c46bdc6c546e3a66fcb08afda65e9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/evidence/wheel/installed-smoke.json",
+      "original_sha256": "880915a647cf57ee01826286609c5c7b36b9e4a4a0fd7a26128d1f28585ef60e",
+      "public_sha256": "ef29c967af6bc094a43b35fd2289af95d6a0baca0f8658f4ee9db446f1d16d76",
+      "home_root_replacements": 5,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/handoff.md",
+      "original_sha256": "49922005b3af7d757e18a3537e0f405e10433b43d52cc3ed2a45fd19fe938d52",
+      "public_sha256": "afc2b50d5d505e73dbdec5d9a7a3678d9c8bba59d495de62e96409ecb479bafa",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-combined/sources.json",
+      "original_sha256": "23701a6d49b7235a1ccdb28850dc30774eebc08f8a8cfdfedd34f6138a9616b9",
+      "public_sha256": "56dba69bed94d62a8269f91a51fe8fdb1eeadd9c0547cebbe33ad3299208c348",
+      "home_root_replacements": 6,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-combination/b1-evidence-sources.json",
+      "original_sha256": "13d4721f06648d5140e262d40f1a31ab4e967ddd5e0855700e325c0e76bcdbe7",
+      "public_sha256": "5ee8c29d70783d5958a347d0fc4e0c1fdc0d2d01a121af6e9c901583c4d8553f",
+      "home_root_replacements": 4,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-combination/dto-key-sources.json",
+      "original_sha256": "29e9ba5b8b47513cde36f18befef303832f4d97320ee3e2e072af0b0016ce219",
+      "public_sha256": "b1fbe575ce77a229c397ee7c1c7a79f590e4b40e0d1c5617e4c19005af563774",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-combination/rs1-source.json",
+      "original_sha256": "1ee1a3718484c1c5d9f34153afcb054ea8fe3ea3bc4eeeff66a6127211d39f37",
+      "public_sha256": "c76f99b94c02370f88f6747ece0c0b8d6e82bd9fe9ff1b92bd3e5a6e91213715",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-combination/source-label.json",
+      "original_sha256": "654d9786c3838628240a87a9a33ae4eb52be1db67c7ccd94226b1d330a3b80c9",
+      "public_sha256": "b2702838986b48aa8a7ca2eb86a540876b537337a624c17130a17e46f62162ea",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/budget-source.json",
+      "original_sha256": "23bb9a8556c85d7f2946490a0ec95b107153c8cfcb16e143ca8e8c810c591537",
+      "public_sha256": "d4361e278e27c4835fbebe655d7c0c06d957c966359d19d41714d9471cc2066c",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/candidate.json",
+      "original_sha256": "99edff1401d192e0c17cd7bff3d4daf76c0c0179db85bad1470446067a6ccaab",
+      "public_sha256": "4c98eb9e3a47018764ff656883a8c751df2928ca384b6a31cb47723698bf68fe",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/decision-budget-input-delta.json",
+      "original_sha256": "a1b7e442ebcf4185c2da283200913e6cb18cfdc48f84dc2effee5119de8be8d8",
+      "public_sha256": "a4ff59e9c0d22fd2615a3b0f01fcb3ba080c8589412e0d4e3ef5036d9e548fc9",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/e09-source.json",
+      "original_sha256": "602fa72e4a35e4025a963e5c656558117acffa336c30dbda09d5f9ef9ca9cd23",
+      "public_sha256": "d64d037f53819f3205c652c7b55a0b124d813d971b6ca695ee484a636c9522e1",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/evidence-reference-source.json",
+      "original_sha256": "ad50cd7e54f0062faf5dbf1348efbb66750e0961dcda58da1c9b7be9b00f2d01",
+      "public_sha256": "a514eb5748144b7cc0ec4504e93cf9f1c05d6069493e013fa5f40a4e73279699",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/r2-sources.json",
+      "original_sha256": "53984566f7b0bc86a8873a44789f0b2cbbecd387a2b2ddce5a71d2ddbb62ae48",
+      "public_sha256": "6a963edd51d360c921232ee0b5ca1e5a89bec9fb591fe0048a603edd2e602947",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/20261208-next-increment/sources.json",
+      "original_sha256": "c6d65bf26dcd88f42ead05666f8d786f1292ad0bd6129a60c091e3516a96bfef",
+      "public_sha256": "067f4b420ca953536ba02fd1185de01851354eea89f27b77b6c1e9ab75973521",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/M1/sources.json",
+      "original_sha256": "6df516248ff2038dbd42828bf57ae5aa924771e158ac8b773e70cb434eb43c23",
+      "public_sha256": "3330ae0092af66677a68e8c2dbe24b6d0f3efca2f0d68bc2b1ab49a8985e22e9",
+      "home_root_replacements": 14,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/交回模板.md",
+      "original_sha256": "a7fb0865629aed9c1b9cfb17a1e6248df8944b9d28be9020e209695255df7110",
+      "public_sha256": "b5f95730399bd01faed4e3ddea5b649632e54cbc105e5375d9ffbc53563fcbcd",
+      "home_root_replacements": 1,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    },
+    {
+      "path": "docs/集成/E00/成果交回与合并协议.md",
+      "original_sha256": "b44c672251f5fe45db75c4f2338cff4dbae7f05759dcf1bb34681ea6eb28b56f",
+      "public_sha256": "0dc619683f01b0e420f11c52f92851639d40ae496e4d7f2e18a3fb5326be0b18",
+      "home_root_replacements": 2,
+      "personal_email_replacements": 0,
+      "inventory_withheld": false
+    }
+  ]
+}

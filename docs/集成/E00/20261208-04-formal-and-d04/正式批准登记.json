@@ -1,7 +1,7 @@
 [
   {
     "task": "E02",
-    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_repository": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
     "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
     "review_path": "docs/审查/E11/20261208-02-formal/E02-正式审核.json",
     "review_sha256": "82fd333f731037ca3c1753b54c03e2eb0abf9d69a46e02dbdb10db9a3996eba4",
@@ -9,11 +9,11 @@
       "review_id": "E11-E02-FORMAL-01",
       "reviewer": "E11 / 本聊天负责工程师",
       "authority": {
-        "repository": "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev",
+        "repository": "/redacted/home/Desktop/strata memory/strata-memory-dev",
         "commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
         "path": "docs/集成/E00/20261208-02-intake/E11-反馈.md"
       },
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E02/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E02/strata-memory-dev",
       "head": "12978f37fd1dc180776e4247b02a4b05137f616d",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "design_sha": "b5cc39af737e0dd2bcbf58f95854ebca67e3b6e2",
@@ -47,7 +47,7 @@
   },
   {
     "task": "E04",
-    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_repository": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
     "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
     "review_path": "docs/审查/E11/20261208-02-formal/E04-正式审核.json",
     "review_sha256": "e32a0d24e52827a1ea8d9cb2a70c2693c8c434342f780de2474f72db8da45ddc",
@@ -55,11 +55,11 @@
       "review_id": "E11-E04-LOCAL-01",
       "reviewer": "E11 / 本聊天负责工程师",
       "authority": {
-        "repository": "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev",
+        "repository": "/redacted/home/Desktop/strata memory/strata-memory-dev",
         "commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
         "path": "docs/集成/E00/20261208-02-intake/E11-反馈.md"
       },
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E04/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E04/strata-memory-dev",
       "head": "1c3684d2a22f3abd225331b15a578408f8db5b32",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "design_sha": "c19a248dc9e53ed147a2eb04c5b7fdc3ee0a42b3",
@@ -93,7 +93,7 @@
   },
   {
     "task": "E12",
-    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_repository": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
     "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
     "review_path": "docs/审查/E11/20261208-02-formal/E12-正式审核.json",
     "review_sha256": "8bf9a86069c21d1eddca350bd96ccd7464765e522f71b25ef064179b7fd0e891",
@@ -101,11 +101,11 @@
       "review_id": "E11-E12-LOCAL-01",
       "reviewer": "E11 / 本聊天负责工程师",
       "authority": {
-        "repository": "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev",
+        "repository": "/redacted/home/Desktop/strata memory/strata-memory-dev",
         "commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
         "path": "docs/集成/E00/20261208-02-intake/E11-反馈.md"
       },
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E12/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E12/strata-memory-dev",
       "head": "ab3122c11beaddf3cad7dce801b14bb9b4daeed0",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "design_sha": "c8b1a2aac34843eff1dc800a966840d239a69be0",
@@ -139,7 +139,7 @@
   },
   {
     "task": "E08",
-    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_repository": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
     "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
     "review_path": "docs/审查/E11/20261208-02-formal/E08-正式审核.json",
     "review_sha256": "eec9a48659559c632984773acd66b304c11dc510d93f5e7b11b992663e36748f",
@@ -147,7 +147,7 @@
       "review_id": "E11-E08-DESIGN-01",
       "reviewer": "E11 / 本聊天负责工程师",
       "authority_commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
       "head": "2d20b37b53730cc761cba63584dfc33485f01d28",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "design_sha": "21f1cc9648f670a107426831082cb19ce0f4bc54",
@@ -175,7 +175,7 @@
   },
   {
     "task": "E09",
-    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_repository": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
     "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
     "review_path": "docs/审查/E11/20261208-02-formal/E09-正式审核.json",
     "review_sha256": "0e51878f5b0a661b908f0d30b5c6e2d87a343c7d5424e23401128fc2c8153b4a",
@@ -183,7 +183,7 @@
       "review_id": "E11-E09-DESIGN-01",
       "reviewer": "E11 / 本聊天负责工程师",
       "authority_commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
       "head": "d21aeb97db47f2ba1058c438634cf308dbc1053c",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "design_sha": "d21aeb97db47f2ba1058c438634cf308dbc1053c",
@@ -211,7 +211,7 @@
   },
   {
     "task": "E10",
-    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_repository": "/redacted/home/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
     "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
     "review_path": "docs/审查/E11/20261208-02-formal/E10-正式审核.json",
     "review_sha256": "ec4dd8278b4799fcc992b0db239ac9ee4cfce4480f8b5c58cd4cd210b76b740c",
@@ -219,7 +219,7 @@
       "review_id": "E11-E10-DESIGN-01",
       "reviewer": "E11 / 本聊天负责工程师",
       "authority_commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
-      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+      "repository": "/redacted/home/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
       "head": "27c79567e147b2e0479b1c22cbacd46d4a2ca621",
       "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
       "design_sha": "f8d6c69cd92c20d1053b4a106be6a6a7c1c677a1",

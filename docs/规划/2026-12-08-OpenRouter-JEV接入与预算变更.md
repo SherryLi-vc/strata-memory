@@ -1,6 +1,6 @@
 # OpenRouter JEV 接入与预算变更
 
-日期2026-12-08，Asia/Shanghai。主仓 `/Users/vizhangkk/Desktop/strata memory/strata-memory-dev`，变更前HEAD `10d79789581a734ec4b5e55292afac7e968d4ef1`。制度 `docs/文档为唯一依据.md` @ `d161a3d30b701c256fd275963baab6a876edb1b2`。
+日期2026-12-08，Asia/Shanghai。主仓 `/redacted/home/Desktop/strata memory/strata-memory-dev`，变更前HEAD `10d79789581a734ec4b5e55292afac7e968d4ef1`。制度 `docs/文档为唯一依据.md` @ `d161a3d30b701c256fd275963baab6a876edb1b2`。
 
 ## 已确定的路线
 

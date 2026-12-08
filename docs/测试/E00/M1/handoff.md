@@ -10,7 +10,7 @@
 
 固定产品源码210项受影响测试通过，依赖前后指纹相同。一次新wheel构建/安装，包内Python/JSON逐项匹配产品源码，五模板齐备。17项隔离安装smoke通过；所有已导入strata_memory模块来自安装target。无网络/真实模型/容量运行。首次smoke脚本换行转义语法错误，保留失败脚本、退出1日志及修复后的退出0；未重建wheel或重跑源码矩阵。首次Ruff命令工作目录错误报E902，正确候选目录执行后修复2项import顺序；发生于固定产品提交前。
 
-Wheel SHA256 `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`。制品位于 `/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/wheel`。此目录日志含真实argv、起止时间、退出码；source-dependencies文件记录环境。17项作者smoke不能替代独立安装验收；M1整体仍待统筹/E11接收。
+Wheel SHA256 `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`。制品位于 `/redacted/home/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/verification-wheel-01/wheel`。此目录日志含真实argv、起止时间、退出码；source-dependencies文件记录环境。17项作者smoke不能替代独立安装验收；M1整体仍待统筹/E11接收。
 
 ## GitHub同步说明
 
