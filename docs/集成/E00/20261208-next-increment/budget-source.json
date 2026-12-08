@@ -1,0 +1,13 @@
+{
+  "owner": "E05-Budget",
+  "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+  "source_sha": "9bf8eeea6a75f9a0eedeaed039d29d25b325740a",
+  "review_sha": "e726511b8d5aef77622d349e9ab8554ff2111349",
+  "evidence_sha": "1479ef58bb0a241ec9da360e0197a94d717baac3",
+  "files": {
+    "strata_memory/algorithms/budget_contracts.py": "07d40ac71bc8aa764cba542eb2ae93e98625f8331cf63e34dac9f377f3d33126",
+    "tests/test_budget_contracts.py": "b68068e305f47f30f839dd719b924dc0c4d524a6edcdba9224db8687f712db6a"
+  },
+  "tests": "not_run; await grouped increment with S2-A and E09",
+  "production": false
+}
