@@ -48,3 +48,11 @@ type: engineering-assignment
 ## Reading
 
 strata_memory/storage/truth_store.py；strata_memory/governance/project_access.py；strata_memory/intelligence/contracts.py；SAE§3/16
+
+## OpenRouter JEV Update
+
+2026-12-08用户已选择OpenRouter `typesafe/jev-1.14`，账户充值5美元。此增量取代此前后端未确定的表述；详见主仓 `docs/规划/2026-12-08-OpenRouter-JEV接入与预算变更.md`，版本以增量分发清单为准。
+
+追加Decision typed questions/answers、model/provider/revision、usage.cost、预算预留和权限版本契约；不将云JEV映射为本地0.8B/2B已验收。接口由E06/E07共用。
+
+代码基线和原文件归属保持，新增范围先设计审核；真实调用等待受控凭据及预算保护，不因账户开通增加完成百分比。

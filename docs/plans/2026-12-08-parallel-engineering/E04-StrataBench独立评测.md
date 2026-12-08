@@ -48,3 +48,11 @@ type: engineering-assignment
 ## Reading
 
 docs/测试/2026-12-08-pc10-baseline；总体路线§10；SAE§19
+
+## OpenRouter JEV Update
+
+2026-12-08用户已选择OpenRouter `typesafe/jev-1.14`，账户充值5美元。此增量取代此前后端未确定的表述；详见主仓 `docs/规划/2026-12-08-OpenRouter-JEV接入与预算变更.md`，版本以增量分发清单为准。
+
+为MM-05-OR/MM-10-OR建立规则/Null/在线JEV固定标签对照；分类macro-F1、重要记忆recall、适用校准/延迟/成本单列。使用E00统一运行结果，不自行重复付费；PC30题和模型专项集仍分开。
+
+代码基线和原文件归属保持，新增范围先设计审核；真实调用等待受控凭据及预算保护，不因账户开通增加完成百分比。

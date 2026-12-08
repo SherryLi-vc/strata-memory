@@ -48,3 +48,11 @@ type: engineering-assignment
 ## Reading
 
 strata_memory/intelligence/contracts.py；MM V2.1§4；strata_memory/pipeline/recall.py
+
+## OpenRouter JEV Update
+
+2026-12-08用户已选择OpenRouter `typesafe/jev-1.14`，账户充值5美元。此增量取代此前后端未确定的表述；详见主仓 `docs/规划/2026-12-08-OpenRouter-JEV接入与预算变更.md`，版本以增量分发清单为准。
+
+岗位扩展为在线模型适配，优先新增JEV，再推进原Reranker。独占新增 strata_memory/intelligence/providers/openrouter_jev.py 与 tests/test_openrouter_jev.py；接 /api/alpha/decisions 而非chat/completions。严格验证noul/choice/score、模型版本和usage；预算/secret由E06契约控制。合成mock先行，真实运行由E00统一执行，凭据不进入工作副本。两adapter分提交，不以JEV取代Reranker。
+
+代码基线和原文件归属保持，新增范围先设计审核；真实调用等待受控凭据及预算保护，不因账户开通增加完成百分比。
