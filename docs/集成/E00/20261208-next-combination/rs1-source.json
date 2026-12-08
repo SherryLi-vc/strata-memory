@@ -1,0 +1,16 @@
+{
+  "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+  "source_sha": "2762845620238f80d30cc2c28b607ce803cf7a72",
+  "review_sha": "4022950501d4bf2d63d5df877badb094ce763422",
+  "files": {
+    "strata_memory/embedding/siliconflow_semantic.py": "4a6dd027815874f00b51e1b56ca334a9e08506ee8037587babd216104fc4b223",
+    "strata_memory/intelligence/providers/remote_semantic.py": "16d571ff610a130115d1e8e29c4a78dea684c3e7f7b932952b8a8c799a10ae95",
+    "tests/test_remote_semantic.py": "f0801d85eac2c2509520fa4454747baf9cd01bfb583856fc69fd65616dc7e346",
+    "tests/test_siliconflow_semantic.py": "58e50e73fe495191fa8cc5e831a55f0c4f5bec24de8a179c434e059fc3ade467"
+  },
+  "author_evidence_sha": "333a6e868e5b60d735ef2367b2b2cde64f56bc76",
+  "validation": "static exact-source hashes only; no tests/build/key/network",
+  "scope": "private P/M only; no factory registration/enablement/calls",
+  "base_tested_sha": "adbf741640712e4f2149d7aa17cefc4ef2bde9c7",
+  "production_approval": false
+}
