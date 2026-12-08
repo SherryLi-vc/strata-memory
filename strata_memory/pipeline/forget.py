@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from ..governance import ToolError, success_payload
+from ..ops.projection_state import cleanup_projections
 from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
 
@@ -159,6 +160,11 @@ def forget_memories(
         except Exception:
             index_removed = False
 
+    projection_cleanup = cleanup_projections(store, tenant_id=tenant_id, user_id=user_id)
+    cleanup_complete = projection_cleanup["status"] != "error" and not (
+        chroma is not None and ids and not index_removed
+    )
+
     store.audit(
         "forget_memory",
         tenant_id=tenant_id,
@@ -172,6 +178,9 @@ def forget_memories(
             "deleted_count": len(ids),
             "deleted_ids": ids,
             "index_removed": index_removed,
+            "projection_cleanup": projection_cleanup,
+            "cleanup_complete": bool(cleanup_complete),
+            "status": "ok" if cleanup_complete else "partial",
             "user_id": user_id,
             "tenant_id": tenant_id,
             "include_chain": include_chain,
@@ -183,5 +192,10 @@ def forget_memories(
             # cursor at zero so callers following next_offset never skip them.
             "next_offset": None if memory_id or not remaining else 0,
         },
-        message=f"Forgot {len(ids)} memories.",
+        message=(
+            f"Forgot {len(ids)} memories."
+            if cleanup_complete
+            else f"Forgot {len(ids)} memories in SQLite; derived-data cleanup is incomplete. "
+            "Inspect projection ownership/permissions and rebuild affected projections or indexes."
+        ),
     )

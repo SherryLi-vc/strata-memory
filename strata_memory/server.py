@@ -723,8 +723,8 @@ async def handle_call_tool(name: str, arguments: dict) -> list[TextContent]:
                     "strata_digest, strata_hygiene."
                 ),
             )
-        if isinstance(result, dict) and result.get("status") == "error":
-            status = "error"
+        if isinstance(result, dict) and result.get("status") in {"error", "partial"}:
+            status = result["status"]
             err_code = result.get("error_code", "")
         out = _json(result) if isinstance(result, dict) else result
     except Exception as e:
