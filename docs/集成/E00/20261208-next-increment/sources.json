@@ -1,0 +1,35 @@
+{
+  "base_candidate_sha": "5c80de8bd0c9ac91261674cff5eac728a73aeda8",
+  "base_evidence_sha": "7cc98b4ab9e3abd2cbd5de9d73ccc268ff583bb8",
+  "base_s1_review_sha": "2a53956f72288b09e1cc176a11a2d82d680f77eb",
+  "base_independent_acceptance_sha": "8e07fdfd48d52596a6f86d3f0d82e5e0d4dd7eb4",
+  "sources": [
+    {
+      "owner": "E08",
+      "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "source_sha": "9511a366ebc20092882627560c28d2eec75972f8",
+      "review_sha": "42bfd39bc98ce0fb2d84ad50bfd25864b3aa73fb",
+      "files": {
+        "strata_memory/algorithms/evidence.py": "6998c2293a26db3cd80cbcb700558dc0472013c5ef3f6a8e23db4f6c16147444",
+        "tests/test_evidence_authority.py": "f2ceba9ef7b0176d64e4879bb00dbcc2e414b8a3815eeaa003536f5ff67e4260"
+      }
+    },
+    {
+      "owner": "E10",
+      "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+      "source_sha": "27e35b8ccbeb400fce575441ed81374e729b8b14",
+      "review_sha": "7e4cf3e885f5aaa8d77b506075cadd89d589d006",
+      "files": {
+        "strata_memory/algorithms/recovery_optimizer.py": "d701ee965d01573ba5b9e08a678379cea253bf33625f0e765ab672566123239a",
+        "tests/test_recovery_optimizer.py": "5fb795293cf0f2f9d06433cf15cad468a6659972591a060f757c251659787f2c",
+        "docs/设计/E10/fixtures.json": "451b9afe3ef41da2dca57b1f3619d7821fb2c2a7cf01b0f8ceee02cb62bcb95a"
+      }
+    }
+  ],
+  "pending_sources": [
+    "E09 T/C/P",
+    "Budget DTO"
+  ],
+  "verification": "Fingerprint only now; one incremental combination and new wheel after pending source delivery",
+  "production": false
+}
