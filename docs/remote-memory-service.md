@@ -55,6 +55,8 @@ schema 5 新增结构化 annotations，reason/source 与事实、幂等 ledger �
 
 召回目前使用 SQLite 词法检索，显式 `indexed=false`、`vector_unavailable=true`。卡片按字符估算的 JSON 预算不超过 2000 tokens，截断原因随结果返回。`include_history=true` 明确拒绝；不支持按 memory_types 过滤。来源可信度仅表示 caller_asserted/unknown，不表示独立验证。get 返回有界正文、理由、来源、标签、状态和可读版本链。
 
+get 与 recall 对同一记录沿用相同来源声明判定：存在 source 注解或 source_repo 声明即为 `caller_asserted`，两者均无则为 `unknown`。虚构或未验证的来源也仅是调用方声明，`source_verification` 仍为 `not_checked`。recall 不因此公开原始 source、仓库路径或内部存在性字段，也不新增可信判定。
+
 R2 分数迁移：`strata_recall` 卡片的 `score` 现在表示四位小数的查询相关性，不再是旧多信号乘积，不能与旧 score 混比。卡片新增闭集 `score_breakdown`，恰含 `ranking_policy: "relevance_first_v1"` 和数值 `secondary_score` 两键；后者是含 session 因子的旧完整乘积，仅用于精确相关性同分时排序。policy 是分数语义版本，封套 `schema_version=1.0` 不证明旧来源具有这一语义。排序使用未舍入值，展示同分不代表内部同分。
 
 facade 只从已验证的上游字段投影这两键，不默认补 policy，不公开完整 breakdown、why、usage、recency、importance、候选/过滤 ID 或内部 source。缺失或未知 policy，以及缺失、非数值、bool、NaN/Infinity 的 score/secondary_score，整次调用固定返回 `TEMPORARY_UNAVAILABLE`，不返回此前累积的卡片或内部错误内容。输入 schema 不变；现有 Python SDK 返回普通 dict，没有逐卡片闭集类型或输出 schema 需要扩展。

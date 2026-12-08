@@ -1,0 +1,13 @@
+{
+  "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+  "source_sha": "6ab5a12c8e5c1ea2ba791287257cbedea4aaa6d3",
+  "review_sha": "c9c5b9fde6faca802ad7a604782d24a4cbc37d11",
+  "files": {
+    "docs/remote-memory-service.md": "272e87c805b7c0888bf1dcb297ab6f10e4c3ca9680a913b8887790b342b446f8",
+    "strata_memory/application/project_memory.py": "0d9aa543c62ffaa0116106f445030f50ff8de775be6e765cd4380b4485825911",
+    "strata_memory/remote/facade.py": "98c15df6416f932587011c84dfc632e52252a45ca14f7b11e43193597e2bcd59",
+    "tests/test_remote_source_presence.py": "21d7ea87be34e3254d312e0f0c48a3c4ee969e7e715d1aeef02e7cbc8fc4df3f"
+  },
+  "parent_equal": true,
+  "validation": "static source bytes only; await DTO reviewed delta/bridge"
+}

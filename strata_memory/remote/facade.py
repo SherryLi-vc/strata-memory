@@ -29,6 +29,12 @@ ERRORS = {
 RETRYABLE = {"STORE_BUSY", "TEMPORARY_UNAVAILABLE", "RATE_LIMITED"}
 
 
+def _source_trust(raw):
+    """Presence of a caller declaration is not verification or authority."""
+    claimed = raw.get("_source_claim_present") is True or raw.get("source") or raw.get("source_repo")
+    return "caller_asserted" if claimed else "unknown"
+
+
 def result(data, request_id, *, error=False):
     value = {"schema_version": "1.0", "request_id": request_id, **data}
     return CallToolResult(
@@ -86,7 +92,7 @@ class MemoryFacade:
                             "ranking_policy": breakdown["ranking_policy"],
                             "secondary_score": secondary,
                         },
-                        "source_trust": "caller_asserted" if hit.get("source_repo") else "unknown",
+                        "source_trust": _source_trust(hit),
                     }
                     if len(json.dumps([*cards, card], ensure_ascii=False)) > 6000:
                         break
@@ -124,7 +130,7 @@ class MemoryFacade:
                 data.update(
                     fact_claim=raw["fact_claim"][:4000],
                     truncated=len(raw["fact_claim"]) > 4000,
-                    source_trust="caller_asserted" if raw.get("source") or raw.get("source_repo") else "unknown",
+                    source_trust=_source_trust(raw),
                 )
             return result(data, request_id)
         except ToolError as exc:

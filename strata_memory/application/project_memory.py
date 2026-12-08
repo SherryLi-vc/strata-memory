@@ -14,7 +14,7 @@ from ..config import Config, truth_db_path
 from ..governance import ToolError
 from ..governance.project_access import ProjectAccessRegistry
 from ..governance.secrets import contains_secret
-from ..governance.source_pointer import ALL_POINTER_KEYS, is_complete_pointer
+from ..governance.source_pointer import ALL_POINTER_KEYS, extract_pointer_fields, is_complete_pointer, row_provenance
 from ..pipeline.commit import commit_memory
 from ..pipeline.forget import forget_memories
 from ..pipeline.recall import expand_memory_detail, recall_context
@@ -220,6 +220,14 @@ class ProjectMemoryService:
             verify_source=False,
         )
         result["source_verification"] = "not_checked"
+        for hit in result["hits"]:
+            # Recall cards omit source_repo and annotations. Carry presence only,
+            # using the same source-or-repository criterion as detail's facade.
+            row = _owned(store, binding, hit["id"])
+            metadata = project_state.annotations(store, hit["id"]) or {}
+            hit["_source_claim_present"] = bool(
+                metadata.get("source") or extract_pointer_fields(row_provenance(row)).get("source_repo")
+            )
         return result
 
     def get(self, token, payload):
