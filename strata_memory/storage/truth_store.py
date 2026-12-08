@@ -11,15 +11,20 @@ Scope key (3-axis isolation):
 
 from __future__ import annotations
 
+import asyncio
 import json
 import sqlite3
+import threading
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
-SCHEMA_VERSION = 3
+from .project_state import install_schema
+
+SCHEMA_VERSION = 4
 
 MEMORIES_DDL = """
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -167,6 +172,7 @@ class TruthStore:
     """SQLite Single Source of Truth for all durable + scratch memories."""
 
     def __init__(self, db_path: Path):
+        self._transaction_connection = ContextVar(f"strata_transaction_{id(self)}", default=None)
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
@@ -198,6 +204,13 @@ class TruthStore:
 
     @contextmanager
     def _conn(self) -> Iterator[sqlite3.Connection]:
+        borrowed = self._transaction_connection.get()
+        if borrowed is not None:
+            conn, owner = borrowed
+            if owner != self._transaction_owner():
+                raise RuntimeError("Cannot share a transaction across tasks or threads")
+            yield conn
+            return
         conn = sqlite3.connect(str(self.db_path), timeout=30)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
@@ -211,37 +224,64 @@ class TruthStore:
         finally:
             conn.close()
 
+    @staticmethod
+    def _transaction_owner():
+        try:
+            task = asyncio.current_task()
+        except RuntimeError:
+            task = None
+        return threading.get_ident(), task
+
+    @contextmanager
+    def transaction(self):
+        """Share one write transaction with synchronous core calls in this task.
+
+        No nested transaction, child task, network or filesystem projection work.
+        Exceptions must escape this context to roll back every participating write.
+        """
+        if self._transaction_connection.get() is not None:
+            raise RuntimeError("Nested transactions are not supported")
+        with self._conn() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            token = self._transaction_connection.set((conn, self._transaction_owner()))
+            try:
+                yield self
+            finally:
+                self._transaction_connection.reset(token)
+
     def _init_db(self) -> None:
         with self._conn() as conn:
-            conn.executescript(MEMORIES_DDL)
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE name='schema_meta'").fetchone():
+                row = conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()
+                if row and int(row[0]) > SCHEMA_VERSION:
+                    raise ValueError("Database schema is newer than this binary")
+            # This static DDL has no trigger bodies. execute keeps DDL in the
+            # transaction; executescript would implicitly commit a partial upgrade.
+            for statement in MEMORIES_DDL.split(";"):
+                if statement.strip():
+                    conn.execute(statement)
             self._migrate_schema(conn)
-            row = conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()
-            if not row:
-                conn.execute(
-                    "INSERT INTO schema_meta(key, value) VALUES ('version', ?)",
-                    (str(SCHEMA_VERSION),),
-                )
-            else:
-                conn.execute(
-                    "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('version', ?)",
-                    (str(SCHEMA_VERSION),),
-                )
-            conn.executescript("""
-            CREATE TRIGGER IF NOT EXISTS memories_ai AFTER INSERT ON memories BEGIN
-              INSERT INTO memories_fts(rowid, id, fact_claim, summary, detail, context_tags)
-              VALUES (new.rowid, new.id, new.fact_claim, new.summary, new.detail, new.context_tags);
-            END;
-            CREATE TRIGGER IF NOT EXISTS memories_ad AFTER DELETE ON memories BEGIN
-              INSERT INTO memories_fts(memories_fts, rowid, id, fact_claim, summary, detail, context_tags)
-              VALUES ('delete', old.rowid, old.id, old.fact_claim, old.summary, old.detail, old.context_tags);
-            END;
-            CREATE TRIGGER IF NOT EXISTS memories_au AFTER UPDATE ON memories BEGIN
-              INSERT INTO memories_fts(memories_fts, rowid, id, fact_claim, summary, detail, context_tags)
-              VALUES ('delete', old.rowid, old.id, old.fact_claim, old.summary, old.detail, old.context_tags);
-              INSERT INTO memories_fts(rowid, id, fact_claim, summary, detail, context_tags)
-              VALUES (new.rowid, new.id, new.fact_claim, new.summary, new.detail, new.context_tags);
-            END;
-            """)
+            install_schema(conn)
+            conn.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES ('version',?)",
+                         (str(SCHEMA_VERSION),))
+            for statement in (
+                """CREATE TRIGGER IF NOT EXISTS memories_ai AFTER INSERT ON memories BEGIN
+                  INSERT INTO memories_fts(rowid,id,fact_claim,summary,detail,context_tags)
+                  VALUES(new.rowid,new.id,new.fact_claim,new.summary,new.detail,new.context_tags);
+                END""",
+                """CREATE TRIGGER IF NOT EXISTS memories_ad AFTER DELETE ON memories BEGIN
+                  INSERT INTO memories_fts(memories_fts,rowid,id,fact_claim,summary,detail,context_tags)
+                  VALUES('delete',old.rowid,old.id,old.fact_claim,old.summary,old.detail,old.context_tags);
+                END""",
+                """CREATE TRIGGER IF NOT EXISTS memories_au AFTER UPDATE ON memories BEGIN
+                  INSERT INTO memories_fts(memories_fts,rowid,id,fact_claim,summary,detail,context_tags)
+                  VALUES('delete',old.rowid,old.id,old.fact_claim,old.summary,old.detail,old.context_tags);
+                  INSERT INTO memories_fts(rowid,id,fact_claim,summary,detail,context_tags)
+                  VALUES(new.rowid,new.id,new.fact_claim,new.summary,new.detail,new.context_tags);
+                END""",
+            ):
+                conn.execute(statement)
 
     def _migrate_schema(self, conn: sqlite3.Connection) -> None:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(memories)").fetchall()}
