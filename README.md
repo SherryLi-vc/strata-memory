@@ -14,7 +14,9 @@
 
 English · [简体中文](README.zh-CN.md)
 
-**It remembers why you decided.**
+**Project-scoped memory that agents can share, inspect, and trace.**
+
+Strata uses SQLite as its source of truth and exposes read-only Markdown views. It provides MCP access, versioned memories, and project-scoped access checks. Strata owns memory; ACP owns task control; the project repository remains the authority for engineering facts.
 
 When a fact changes, strata does not overwrite the row. The previous memory is archived and linked (`supersedes_id` / `superseded_by`). A `decision_record` keeps the choice, the date, and what it replaced, so a later session can explain why the current fact is the current fact.
 
@@ -33,7 +35,7 @@ Recall returns a short card. `expand_memory_detail` loads the chain: the new cla
 
 ## M1 integration status — 2026-12-08
 
-This branch, `milestone/m1-offline-integration`, has completed scoped technical acceptance of the M1 offline integration milestone. It is not a published release. Strata owns memory, ACP owns task control, and the project repository owns engineering facts. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
+The latest accepted milestone is on [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration). M1 has completed scoped offline technical acceptance. The default `main` branch displays this progress summary; the M1 implementation has not been merged into `main`. It is not a published release. Strata owns memory, ACP owns task control, and the project repository owns engineering facts. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
 
 | Scope | Current evidence |
 |---|---|
@@ -43,9 +45,9 @@ This branch, `milestone/m1-offline-integration`, has completed scoped technical 
 | RS1 W-A/B/C | Integrated after scoped source review; synthetic inputs and MockTransport only. Default controller remains disabled; no live model validation in M1 |
 | M1 artifact | New wheel built and installed: 210 affected source checks and 17 installed smoke checks passed. Five final independent installed checks passed; E11 scoped acceptance complete |
 
-M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. Author checks and final independent acceptance are recorded separately: see [final acceptance](docs/审查/E11/20261208-81-M1-final/handoff.md) and [independent installation evidence](docs/测试/E03/20261208-m1-install/handoff.md).
+M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. Author checks and final independent acceptance are recorded separately: see [final acceptance](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/审查/E11/20261208-81-M1-final/handoff.md) and [independent installation evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E03/20261208-m1-install/handoff.md).
 
-Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
+Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
 
 M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The target repository is [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory). The delivery branch is `milestone/m1-offline-integration`; no release tag or PyPI release is included.
 
@@ -62,9 +64,9 @@ STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-me
 
 You can also use the supplied local checkout. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. S3 independent five-case evidence and W-C independent seven-case evidence were accepted at E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1` and `1263a3d27ef2add85e58d7280ef58bc263bf8677`. The final M1 artifact passed E03 independent installation and E11 scoped acceptance at `c7d6656e896cc4f4be8d1dbcfada2d7fdeb6000c`.
 
-## Quickstart
+## Local MCP usage (M1 checkout)
 
-Python 3.11+ and [uv](https://docs.astral.sh/uv/). No API key. Text stays on the machine.
+Python 3.11+ and [uv](https://docs.astral.sh/uv/). The explicitly selected local hash backend above needs no API key and makes no model calls. Dependency installation can use the network; existing configurations and optional model backends may enable downloads or remote providers.
 
 ```bash
 uv run strata-memory-mcp
@@ -89,7 +91,7 @@ uv run strata-memory-mcp setup --host claude-desktop
 | Claude Desktop | Settings → Developer → Edit Config |
 | Hermes | `~/.hermes/config.yaml` — see [skills/strata-memory/references/hermes-config.yaml](skills/strata-memory/references/hermes-config.yaml) |
 
-Cursor example (`setup --host cursor`):
+Example for the M1 checkout (edit the absolute paths; generated setup snippets may use a different launcher):
 
 ```json
 {
@@ -99,7 +101,9 @@ Cursor example (`setup --host cursor`):
       "command": "uv",
       "args": ["--directory", "/absolute/path/to/this/checkout", "run", "strata-memory-mcp"],
       "env": {
-        "STRATA_PALACE": "${userHome}/.strata/palace"
+        "STRATA_PALACE": "/absolute/path/to/palace",
+        "STRATA_EMBEDDING_PROVIDER": "local",
+        "STRATA_LOCAL_EMBED_BACKEND": "hash"
       }
     }
   }
@@ -181,12 +185,12 @@ Cloud endpoints are opt-in. They receive memory text and recall queries.
 
 A `config.json` that already names `siliconflow` keeps that provider. Set `STRATA_EMBEDDING_PROVIDER=local` to switch, then rebuild.
 
-## Tools (13)
+## Local stdio MCP tools (13)
 
 | Tool | Use |
 |------|-----|
 | `strata_init` | Create the palace and SQLite store |
-| `commit_memory` | Write one vetted fact |
+| `commit_memory` | Write one validated memory record |
 | `promote_session` | Promote that session's scratch rows |
 | `recall_context` | Ranked cards. `limit` covers every tier. `include_l0` controls L0 |
 | `expand_memory_detail` | Full text for one id |
@@ -207,7 +211,7 @@ A `config.json` that already names `siliconflow` keeps that provider. Set `STRAT
 SQLite under `STRATA_PALACE` (default `~/.strata/palace`) stores the source of truth and rebuildable vector index. Markdown from `strata_project` is a read-only view.
 
 **Does this phone home?**  
-Not with the default `local` provider. A cloud provider or a non-loopback `STRATA_EMBEDDING_BASE_URL` receives memory text and queries.
+The explicit local hash backend does not send memory text to a model service. Optional local semantic backends may download weights; configured cloud providers receive memory text and queries. Check the effective configuration with `strata_doctor`.
 
 **Why is a fact different from last month?**  
 Look at `decision_record` rows and at `supersedes_id` / `superseded_by` on the expanded card. The old row is archived, not destroyed, unless you `forget_memory`.
@@ -216,13 +220,13 @@ Look at `decision_record` rows and at `supersedes_id` / `superseded_by` on the e
 Yes. `forget_memory` by id, or by `memory_type` / `layer` / `session_id` / `query` with `confirm=true`. Deletion is scoped to `user_id` and `tenant_id`. A rebuild will not restore deleted rows.
 
 **How do I back up?**  
-`export_memories` or `strata-memory export --user USER --out memories.json`. `strata_project` is the Markdown view of the same store.
+`export_memories` or `strata-memory-mcp export --user USER --out memories.json` exports memory records. This is not a complete disaster-recovery backup of access credentials, control state, and every data copy. `strata_project` produces a read-only Markdown view.
 
 **Does recall dump the whole palace?**  
 No. You pass a query and a `limit` (1–20). L0 facts, preferences, and procedures are ranked against that query. They are not pinned to the front of the list with a score of 1.
 
 **Will it store a password or an API key?**  
-No. By default `commit_memory` masks a detected secret before anything is stored, embedded or audited: `key AKIA…` becomes `key [redacted:aws_access_key_id]`, and the response lists what was masked in `secrets_redacted`. Set `"on_secret": "reject"` in the palace `config.json` (or `STRATA_ON_SECRET=reject`) to refuse such writes with `SECRET_DETECTED` instead. Detection is pattern-based (cloud and API keys, tokens, private keys, JWTs, passwords, credentials in URLs), so it can miss a secret with no recognizable shape. The quality kernel also rejects emotion-only text, fuzzy times (`yesterday`, `刚才`), and speculation stored as `factual_truth`. Other memory tools also block or redact secrets; this is a write-time check, not a claim that the feature is unique.
+Detection is best-effort, not a guarantee. By default the local `commit_memory` path masks a detected secret before anything is stored, embedded or audited: `key AKIA…` becomes `key [redacted:aws_access_key_id]`, and the response lists what was masked in `secrets_redacted`. Set `"on_secret": "reject"` in the palace `config.json` (or `STRATA_ON_SECRET=reject`) to refuse such writes with `SECRET_DETECTED` instead. Detection is pattern-based (cloud and API keys, tokens, private keys, JWTs, passwords, credentials in URLs), so it can miss a secret with no recognizable shape. The quality kernel also rejects emotion-only text, fuzzy times (`yesterday`, `刚才`), and speculation stored as `factual_truth`. Other memory tools also block or redact secrets; this is a write-time check, not a claim that the feature is unique.
 
 **The doctor says the key is missing.**  
 You selected a cloud provider. Set the key in the host environment, not in chat. Or switch `STRATA_EMBEDDING_PROVIDER` back to `local`.
@@ -243,9 +247,15 @@ Indexes built before 2.2.1 have no embedder stamp (`l2_vector/embedder.json`). A
 
 `strata_rebuild_index` without `tenant_id` rebuilds every tenant. With `tenant_id` it deletes and re-adds only that tenant's vectors; other tenants are untouched. If the index is unstamped or was built by another embedder, a tenant-scoped call rebuilds all tenants instead (`scope: "all"`, `escalated_from_tenant`), because the other vectors are unusable anyway. Changing the embedding provider or model still requires a rebuild before vector recall resumes (`EMBEDDER_MISMATCH`).
 
-## Known issues
+## Acceptance boundaries and remaining work
 
-- The default install embeds with an offline hashing fallback, which matches shared words, not meaning. Install the `local` extra (fastembed) for semantic recall.
+- M1 is an offline integration milestone, not production approval. S3 only prepares/aborts control reservations; it cannot APPLY business writes. RS1 W-A/B/C was validated with synthetic data and MockTransport, not live inference.
+- The 13 tools above describe the local stdio server, not the remote Gateway. The tested Gateway memory surface is remember/recall/get; its final real-agent tool-schema and poisoning acceptance remain incomplete.
+- Project access and tenant isolation have scoped technical evidence; this is not a blanket enterprise-security certification. Input checks and CBT-related rules are not clinical validation or psychological-safety guarantees. Source labels remain caller assertions unless explicitly verified.
+- The recorded PC30 v2 baseline remains 14/30 correct, below the 27/30 target. A corrected single-case diagnostic does not update that aggregate; no full quality pass is claimed.
+- Formal capacity results from the separate Mac mini run are pending. Real local-model acceptance, real-host acceptance and human sign-off remain incomplete.
+- Local hash retrieval matches shared words, not semantic equivalence. Optional models and remote providers require their own configuration and validation. M1 completion does not establish their quality.
+- All subsequent module development is paused pending the user's next instruction. No release tag or PyPI release was created for M1.
 
 ## Develop
 
