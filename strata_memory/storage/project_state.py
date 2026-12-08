@@ -10,6 +10,9 @@ IDENTITY_FIELDS = ("binding_id", "project_id", "memory_space_id", "tenant_id", "
 
 def install_schema(conn: sqlite3.Connection) -> None:
     statements = (
+        """CREATE TABLE IF NOT EXISTS memory_annotations (
+            memory_id TEXT PRIMARY KEY REFERENCES memories(id) ON DELETE CASCADE,
+            reason TEXT, source_json TEXT)""",
         """CREATE TABLE IF NOT EXISTS project_identity (
             singleton INTEGER PRIMARY KEY CHECK(singleton=1),
             binding_id TEXT NOT NULL, project_id TEXT NOT NULL,
@@ -85,3 +88,23 @@ def tombstone(store, memory_id: str, binding: dict):
             (memory_id, binding["binding_id"], binding["tenant_id"], binding["user_id"]),
         ).fetchone()
     return dict(row) if row else None
+
+
+def annotations(store, memory_id):
+    with store._conn() as conn:
+        row = conn.execute(
+            "SELECT reason,source_json FROM memory_annotations WHERE memory_id=?", (memory_id,)
+        ).fetchone()
+    return (
+        {"reason": row["reason"], "source": json.loads(row["source_json"]) if row["source_json"] else None}
+        if row
+        else None
+    )
+
+
+def record_annotations(store, memory_id, metadata):
+    with store._conn() as conn:
+        conn.execute(
+            "INSERT INTO memory_annotations VALUES (?,?,?)",
+            (memory_id, metadata["reason"], json.dumps(metadata["source"], sort_keys=True)),
+        )

@@ -37,7 +37,7 @@ def test_schema3_migrates_preserving_rows_and_fts(tmp_path):
         assert store.get_by_id("old")["fact_claim"] == "Original amber fact"
         assert store.fts_search("amber", user_id="u")[0]["id"] == "old"
         with store._conn() as conn:
-            assert conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "4"
+            assert conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "5"
             for table in ("project_identity", "idempotency_ledger", "memory_tombstones"):
                 assert conn.execute("SELECT name FROM sqlite_master WHERE name=?", (table,)).fetchone()
 

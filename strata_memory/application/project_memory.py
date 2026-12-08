@@ -66,7 +66,7 @@ def _remember_args(payload):
     _object(
         payload,
         ("idempotency_key", "memory_type", "fact_claim", "confidence_score"),
-        (*ALL_POINTER_KEYS, "supersedes_id"),
+        (*ALL_POINTER_KEYS, "supersedes_id", "reason", "source", "context_tags"),
     )
     key = _text(payload["idempotency_key"], 128)
     memory_type = _text(payload["memory_type"], 64)
@@ -90,8 +90,34 @@ def _remember_args(payload):
         )
     if args["supersedes_id"] and not is_complete_pointer(args):
         raise _invalid()
-    serialized = json.dumps(args, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
-    return hashlib.sha256(key.encode()).hexdigest(), hashlib.sha256(serialized.encode()).hexdigest(), args
+    metadata = None
+    canonical = dict(args)
+    if {"reason", "source", "context_tags"} & payload.keys():
+        reason = payload.get("reason")
+        if reason is not None:
+            reason = _text(reason, 4000)
+        source = payload.get("source")
+        if source is not None:
+            _object(source, ("kind", "ref"))
+            if source["kind"] not in {"document", "issue_comment", "manual", "conversation", "other"}:
+                raise _invalid()
+            source = {"kind": source["kind"], "ref": _text(source["ref"], 512)}
+        tags = payload.get("context_tags", [])
+        if not isinstance(tags, list) or len(tags) > 10:
+            raise _invalid()
+        tags = [_text(tag, 64) for tag in tags]
+        metadata = dict(reason=reason, source=source, context_tags=tags)
+        if any(contains_secret(value) for value in [reason or "", source["ref"] if source else "", *tags]):
+            raise ToolError(
+                "SECRET_DETECTED",
+                "Metadata appears to contain a secret.",
+                fix="Remove credentials before retrying.",
+                retry_safe=False,
+            )
+        canonical.update(metadata)
+        args["context_tags"] = tags
+    serialized = json.dumps(canonical, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(key.encode()).hexdigest(), hashlib.sha256(serialized.encode()).hexdigest(), args, metadata
 
 
 class ProjectMemoryService:
@@ -115,7 +141,7 @@ class ProjectMemoryService:
 
     async def remember(self, token, payload):
         binding, store, config = self._context(token, "remember")
-        key_digest, digest, args = _remember_args(payload)
+        key_digest, digest, args, metadata = _remember_args(payload)
         with store.transaction():
             prior = project_state.lookup_request(store, binding["binding_id"], key_digest)
             if prior:
@@ -148,6 +174,21 @@ class ProjectMemoryService:
                 **args,
             )
             stored = _owned(store, binding, result["memory_id"])
+            if metadata is not None:
+                if result.get("deduplicated"):
+                    previous = project_state.annotations(store, result["memory_id"])
+                    tags = stored.get("context_tags") or []
+                    if isinstance(tags, str):
+                        tags = json.loads(tags)
+                    if previous != {k: metadata[k] for k in ("reason", "source")} or tags != metadata["context_tags"]:
+                        raise ToolError(
+                            "CONFLICT_REQUIRES_REVIEW",
+                            "Existing memory metadata differs.",
+                            fix="Review the existing fact before proposing a new version.",
+                            retry_safe=False,
+                        )
+                else:
+                    project_state.record_annotations(store, result["memory_id"], metadata)
             response = {
                 "status": "ok",
                 "memory_id": result["memory_id"],
@@ -185,7 +226,7 @@ class ProjectMemoryService:
         binding, store, config = self._context(token, "get")
         _object(payload, ("memory_id",))
         memory_id = _text(payload["memory_id"], 128)
-        _owned(store, binding, memory_id)
+        row = _owned(store, binding, memory_id)
         try:
             result = expand_memory_detail(
                 store=store,
@@ -196,6 +237,16 @@ class ProjectMemoryService:
                 verify_source=False,
             )
             result["source_verification"] = "not_checked"
+            result.update(project_state.annotations(store, memory_id) or {"reason": None, "source": None})
+            result.update(status=row["status"], updated_at=row["updated_at"])
+            tags = row.get("context_tags") or []
+            result["context_tags"] = json.loads(tags) if isinstance(tags, str) else tags
+            for field in ("supersedes_id", "superseded_by"):
+                if result.get(field):
+                    try:
+                        _owned(store, binding, result[field])
+                    except ToolError:
+                        result[field] = None
             return result
         except ToolError as exc:
             if exc.code in {"MEMORY_NOT_FOUND", "SCOPE_VIOLATION"}:

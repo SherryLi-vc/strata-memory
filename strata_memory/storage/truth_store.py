@@ -24,7 +24,7 @@ from typing import Any, Iterator, Optional
 
 from .project_state import install_schema
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 MEMORIES_DDL = """
 CREATE TABLE IF NOT EXISTS schema_meta (
