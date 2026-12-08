@@ -39,9 +39,11 @@ This branch, `milestone/m1-offline-integration`, prepares an offline integration
 |---|---|
 | Baseline 08 | Fixed source `15f2877a06f1fba9325e467ef2d40ea9a43e89f0`; wheel and 13 independent installed checks accepted within their stated scope |
 | Included baseline modules | Decision/Budget and evidence representations, local profiles, experimental control/configuration, private evidence consumer, R2 recall ranking and source annotations |
-| S3-P1 | Separate implementation submitted; not integrated into this branch yet. Control preparation and abort only, with no business-data APPLY |
-| RS1 W-A/B/C | Offline grant/guard/recall implementation submitted; final implementation review and integration pending. No live model validation in M1 |
-| M1 artifact | New combined wheel and independent acceptance pending; do not use baseline wheel results as evidence for new code |
+| S3-P1 | Integrated after scoped source review. Control preparation and abort only, with no business-data APPLY |
+| RS1 W-A/B/C | Integrated after scoped source review; synthetic inputs and MockTransport only. Default controller remains disabled; no live model validation in M1 |
+| M1 artifact | New wheel built and installed: 210 affected source checks and 17 installed smoke checks passed. Final independent M1 acceptance pending |
+
+M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. These are author checks, not independent M1 acceptance.
 
 Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
 
