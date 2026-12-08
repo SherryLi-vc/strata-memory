@@ -1,0 +1,52 @@
+{
+  "contract_version": "strata.decision/1",
+  "purpose": "synthetic_shadow",
+  "model": {
+    "gateway": "openrouter",
+    "requested_model": "typesafe/jev-1.14"
+  },
+  "scope": {
+    "tenant_id": "",
+    "user_id": "synthetic-user",
+    "binding_id": "synthetic-binding",
+    "project_id": "synthetic-project",
+    "memory_space_id": "synthetic-space",
+    "module_id": null
+  },
+  "authz_snapshot_ref": null,
+  "reservation_id": null,
+  "request_id": "synthetic-three",
+  "state": "Synthetic.",
+  "questions": [
+    {
+      "id": "z_check",
+      "type": "noul",
+      "instructions": "Check."
+    },
+    {
+      "id": "a_choice",
+      "type": "choice",
+      "instructions": "Choose.",
+      "criteria": [
+        {
+          "label": "z_last",
+          "description": "First option"
+        },
+        {
+          "label": "a_first",
+          "description": "Second option"
+        }
+      ]
+    },
+    {
+      "id": "m_score",
+      "type": "score",
+      "instructions": "Rate.",
+      "criteria": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,986 @@
+{
+  "kind": "synthetic_oracle_not_test_results",
+  "request": {
+    "model": "typesafe/jev-1.14",
+    "state": "Synthetic project Alpha: preserve the explicit requirement to use SQLite.",
+    "questions": {
+      "keep": {
+        "type": "noul",
+        "instructions": "Does the text contain an explicit preservation requirement?"
+      },
+      "relation": {
+        "type": "choice",
+        "instructions": "Classify the relation to the current SQLite decision.",
+        "criteria": {
+          "supports": "Supports SQLite",
+          "unrelated": "Unrelated to database selection"
+        }
+      },
+      "priority": {
+        "type": "score",
+        "instructions": "Rate the preservation priority.",
+        "criteria": [
+          "low",
+          "normal",
+          "high"
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "valid_three_types",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "ok",
+      "public_status": "ok",
+      "public_answers": "validated_request_order",
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": null
+    },
+    {
+      "id": "unordered_answers",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "ok",
+      "public_status": "ok",
+      "public_answers": "validated_request_order",
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": null
+    },
+    {
+      "id": "model_mismatch",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "other/model",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "MODEL_MISMATCH",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "MODEL_MISMATCH"
+    },
+    {
+      "id": "missing_answers",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {},
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "noul_boolean",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": true,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "noul_out_of_range",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 1.1,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "choice_unknown",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "delete_all",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "probability_sum",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.7,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "choice_not_max",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "unrelated",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "score_out_of_range",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 2.1,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "score_inconsistent",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 0.2,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "negative_cost",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": -1
+        }
+      },
+      "expected": "USAGE_UNVERIFIED",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "USAGE_UNVERIFIED"
+    },
+    {
+      "id": "string_cost",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": "0.1"
+        }
+      },
+      "expected": "USAGE_UNVERIFIED",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "USAGE_UNVERIFIED"
+    },
+    {
+      "id": "boolean_tokens",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": true,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "USAGE_UNVERIFIED",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "USAGE_UNVERIFIED"
+    },
+    {
+      "id": "refusal",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "refusal"
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "ANSWER_REFUSED",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "ANSWER_REFUSED"
+    },
+    {
+      "id": "wrong_type",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "score",
+            "score": 0.5
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "confidence_out_of_range",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 1.01
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "missing_question",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "missing_cost",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0
+        }
+      },
+      "expected": "USAGE_UNVERIFIED",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "USAGE_UNVERIFIED"
+    },
+    {
+      "id": "missing_provider",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "VERSION_UNVERIFIED",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "VERSION_UNVERIFIED"
+    },
+    {
+      "id": "optional_distribution_absent",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports"
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "ok_unknown_distribution",
+      "public_status": "ok",
+      "public_answers": "validated_request_order",
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": null
+    },
+    {
+      "id": "extra_question",
+      "response": {
+        "id": "synthetic-jev-001",
+        "model": "typesafe/jev-1.14",
+        "provider": "TypeSafe",
+        "answers": {
+          "keep": {
+            "type": "noul",
+            "noul": 0.9,
+            "confidence": 0.9
+          },
+          "relation": {
+            "type": "choice",
+            "choice": "supports",
+            "probabilities": {
+              "supports": 0.8,
+              "unrelated": 0.2
+            }
+          },
+          "priority": {
+            "type": "score",
+            "score": 1.7,
+            "probabilities": {
+              "0": 0.1,
+              "1": 0.1,
+              "2": 0.8
+            }
+          },
+          "extra": {
+            "type": "noul",
+            "noul": 0.5
+          }
+        },
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 0,
+          "cost": 4.2e-06
+        }
+      },
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "known_synthetic_usage",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "nonfinite_NaN",
+      "raw_response": "{\"id\": \"synthetic-jev-001\", \"model\": \"typesafe/jev-1.14\", \"provider\": \"TypeSafe\", \"answers\": {\"keep\": {\"type\": \"noul\", \"noul\": NaN, \"confidence\": 0.9}, \"relation\": {\"type\": \"choice\", \"choice\": \"supports\", \"probabilities\": {\"supports\": 0.8, \"unrelated\": 0.2}}, \"priority\": {\"type\": \"score\", \"score\": 1.7, \"probabilities\": {\"0\": 0.1, \"1\": 0.1, \"2\": 0.8}}}, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 0, \"cost\": 4.2e-06}}",
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "nonfinite_Infinity",
+      "raw_response": "{\"id\": \"synthetic-jev-001\", \"model\": \"typesafe/jev-1.14\", \"provider\": \"TypeSafe\", \"answers\": {\"keep\": {\"type\": \"noul\", \"noul\": Infinity, \"confidence\": 0.9}, \"relation\": {\"type\": \"choice\", \"choice\": \"supports\", \"probabilities\": {\"supports\": 0.8, \"unrelated\": 0.2}}, \"priority\": {\"type\": \"score\", \"score\": 1.7, \"probabilities\": {\"0\": 0.1, \"1\": 0.1, \"2\": 0.8}}}, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 0, \"cost\": 4.2e-06}}",
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "nonfinite_-Infinity",
+      "raw_response": "{\"id\": \"synthetic-jev-001\", \"model\": \"typesafe/jev-1.14\", \"provider\": \"TypeSafe\", \"answers\": {\"keep\": {\"type\": \"noul\", \"noul\": -Infinity, \"confidence\": 0.9}, \"relation\": {\"type\": \"choice\", \"choice\": \"supports\", \"probabilities\": {\"supports\": 0.8, \"unrelated\": 0.2}}, \"priority\": {\"type\": \"score\", \"score\": 1.7, \"probabilities\": {\"0\": 0.1, \"1\": 0.1, \"2\": 0.8}}}, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 0, \"cost\": 4.2e-06}}",
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    },
+    {
+      "id": "duplicate_question_key",
+      "raw_response": "{\"id\": \"synthetic-jev-001\", \"model\": \"typesafe/jev-1.14\", \"provider\": \"TypeSafe\", \"answers\": {\"keep\": {\"type\":\"noul\",\"noul\":0.1}, \"keep\": {\"type\": \"noul\", \"noul\": 0.9, \"confidence\": 0.9}, \"relation\": {\"type\": \"choice\", \"choice\": \"supports\", \"probabilities\": {\"supports\": 0.8, \"unrelated\": 0.2}}, \"priority\": {\"type\": \"score\", \"score\": 1.7, \"probabilities\": {\"0\": 0.1, \"1\": 0.1, \"2\": 0.8}}}, \"usage\": {\"input_tokens\": 100, \"output_tokens\": 0, \"cost\": 4.2e-06}}",
+      "expected": "RESPONSE_INVALID",
+      "public_status": "unavailable",
+      "public_answers": [],
+      "accounting_observation": "unknown",
+      "release_dispatched_reservation": false,
+      "public_reason": "DECISION_MISMATCH"
+    }
+  ],
+  "public_mapping_note": "Private wire RESPONSE_INVALID diagnostics map to public DECISION_MISMATCH for answer mismatch; raw syntax and identity mappings await exact frozen DTO. No implementation."
+}

@@ -1,0 +1,129 @@
+{
+  "kind": "static_design_oracles_not_product_test_results",
+  "base": "valid JEV response for three-types.request.json, known synthetic cost 0.10",
+  "cases": [
+    {
+      "id": "bool-answer",
+      "changes": {
+        "answers.z_check.noul": true
+      },
+      "reason": "DECISION_MISMATCH",
+      "cost_state": "known"
+    },
+    {
+      "id": "wrong-provider-type",
+      "changes": {
+        "provider": 123
+      },
+      "reason": "VERSION_UNVERIFIED",
+      "cost_state": "known"
+    },
+    {
+      "id": "bool-token",
+      "changes": {
+        "usage.input_tokens": true
+      },
+      "reason": "USAGE_UNVERIFIED",
+      "cost_state": "known"
+    },
+    {
+      "id": "string-wire-cost",
+      "changes": {
+        "usage.cost": "0.10"
+      },
+      "reason": "USAGE_UNVERIFIED",
+      "cost_state": "unknown"
+    },
+    {
+      "id": "null-answers-and-provider",
+      "changes": {
+        "answers": null,
+        "provider": null
+      },
+      "reason": "DECISION_MISMATCH",
+      "cost_state": "known"
+    },
+    {
+      "id": "bad-container-and-provider",
+      "changes": {
+        "answers": [],
+        "provider": 123
+      },
+      "reason": "RESPONSE_INVALID",
+      "cost_state": "known"
+    },
+    {
+      "id": "wrong-model-and-missing-cost",
+      "changes": {
+        "model": "other/model",
+        "usage.cost": null
+      },
+      "reason": "MODEL_MISMATCH",
+      "cost_state": "unknown"
+    },
+    {
+      "id": "null-model-and-usage",
+      "changes": {
+        "model": null,
+        "usage": null
+      },
+      "reason": "VERSION_UNVERIFIED",
+      "cost_state": "unknown"
+    },
+    {
+      "id": "missing-usage",
+      "remove": [
+        "usage"
+      ],
+      "reason": "USAGE_UNVERIFIED",
+      "cost_state": "unknown"
+    },
+    {
+      "id": "invalid-json",
+      "raw": "{\"usage\":{\"cost\":NaN}}",
+      "reason": "RESPONSE_INVALID",
+      "cost_state": "unknown"
+    },
+    {
+      "id": "refusal-and-missing-provider",
+      "changes": {
+        "answers.z_check": {
+          "type": "refusal"
+        },
+        "provider": null
+      },
+      "reason": "ANSWER_REFUSED",
+      "cost_state": "known"
+    },
+    {
+      "id": "extra-id-refusal",
+      "changes": {
+        "answers.extra": {
+          "type": "refusal"
+        }
+      },
+      "reason": "DECISION_MISMATCH",
+      "cost_state": "known"
+    },
+    {
+      "id": "provider-and-token-invalid",
+      "changes": {
+        "provider": 123,
+        "usage.input_tokens": true
+      },
+      "reason": "VERSION_UNVERIFIED",
+      "cost_state": "known"
+    },
+    {
+      "id": "answer-and-provider-invalid",
+      "changes": {
+        "answers.z_check.noul": true,
+        "provider": 123
+      },
+      "reason": "DECISION_MISMATCH",
+      "cost_state": "known"
+    }
+  ],
+  "all_unavailable_answers": [],
+  "all_execution": "not_run"
+}

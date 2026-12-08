@@ -1,0 +1,37 @@
+{
+  "contract_version": "strata.decision/1",
+  "purpose": "synthetic_shadow",
+  "model": {
+    "gateway": "openrouter",
+    "requested_model": "typesafe/jev-1.14"
+  },
+  "scope": {
+    "tenant_id": "",
+    "user_id": "synthetic-user",
+    "binding_id": "synthetic-binding",
+    "project_id": "synthetic-project",
+    "memory_space_id": "synthetic-space",
+    "module_id": null
+  },
+  "authz_snapshot_ref": null,
+  "reservation_id": null,
+  "request_id": "synthetic-unicode",
+  "state": "记忆\n\"Q\"\\path/\t",
+  "questions": [
+    {
+      "id": "z",
+      "type": "choice",
+      "instructions": "选一个。",
+      "criteria": [
+        {
+          "label": "后",
+          "description": "先列"
+        },
+        {
+          "label": "前",
+          "description": "后列"
+        }
+      ]
+    }
+  ]
+}
