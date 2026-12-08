@@ -32,6 +32,9 @@ async def main():
     parser.add_argument('--palace', required=True, type=Path)
     parser.add_argument('--profile', choices=['base', 'remote'], default='base')
     args = parser.parse_args()
+    # Fail before filesystem or model activity when invoked outside the guarded runner.
+    if 'network_guard' not in sys.modules or os.environ.get('E03_GUARD_ACTIVE') != '1':
+        parser.error('E03_GUARD_REQUIRED: invoke through accept_install/run.py')
     args.palace.mkdir(exist_ok=False)
     result = {'checks': {}, 'profile': args.profile, 'backend': None}
     def check(name, fn):

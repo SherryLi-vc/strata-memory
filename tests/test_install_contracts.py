@@ -171,3 +171,14 @@ def test_runner_records_missing_interpreter_failure(tmp_path):
     report = json.loads((output/'report.json').read_text())
     assert report['checks']['runner'] == 'fail'
     assert report['exit_code'] == 1
+
+
+def test_probe_without_guard_stops_before_creating_palace(tmp_path):
+    from accept_install.run import clean_env
+    palace = tmp_path/'palace'
+    cp = subprocess.run([sys.executable, str(ROOT/'scripts/accept_install/probe.py'),
+        '--palace',str(palace),'--output',str(tmp_path/'probe.json')],
+        env=clean_env(tmp_path),cwd=tmp_path,capture_output=True,text=True)
+    assert cp.returncode == 2
+    assert 'E03_GUARD_REQUIRED' in cp.stderr
+    assert not palace.exists()
