@@ -33,7 +33,8 @@ def _invalid():
 
 def _object(payload, required, optional=()):
     if (
-        not isinstance(payload, dict)
+        type(payload) is not dict
+        or any(type(key) is not str for key in payload)
         or not set(required) <= payload.keys()
         or not payload.keys() <= set(required) | set(optional)
     ):
@@ -41,8 +42,12 @@ def _object(payload, required, optional=()):
 
 
 def _text(value, limit):
-    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+    if type(value) is not str or not value.strip() or len(value) > limit:
         raise _invalid()
+    try:
+        value.encode("utf-8")
+    except UnicodeError:
+        raise _invalid() from None
     return value
 
 
@@ -60,6 +65,17 @@ def _owned(store, binding, memory_id):
     if not row or row["tenant_id"] != binding["tenant_id"] or row["user_id"] != binding["user_id"]:
         raise _missing()
     return row
+
+
+def _annotate_source_claims(store, binding, result):
+    for hit in result["hits"]:
+        # Recall cards omit source_repo and annotations. Carry presence only,
+        # using the same source-or-repository criterion as detail's facade.
+        row = _owned(store, binding, hit["id"])
+        metadata = project_state.annotations(store, hit["id"]) or {}
+        hit["_source_claim_present"] = bool(
+            metadata.get("source") or extract_pointer_fields(row_provenance(row)).get("source_repo")
+        )
 
 
 def _remember_args(payload):
@@ -121,8 +137,14 @@ def _remember_args(payload):
 
 
 class ProjectMemoryService:
-    def __init__(self, registry: ProjectAccessRegistry):
+    def __init__(self, registry: ProjectAccessRegistry, *, remote_semantic=None):
+        if remote_semantic is not None:
+            from .remote_semantic import OfflineRemoteRecallController
+
+            if type(remote_semantic) is not OfflineRemoteRecallController or remote_semantic.registry is not registry:
+                raise ValueError("OFFLINE_CONTROLLER_REQUIRED")
         self.registry = registry
+        self.remote_semantic = remote_semantic
 
     def _context(self, token, operation):
         binding = self.registry.authorize(token, operation)
@@ -208,6 +230,8 @@ class ProjectMemoryService:
         limit = payload.get("limit", 5)
         if type(limit) is not int or not 1 <= limit <= 20:
             raise _invalid()
+        if self.remote_semantic is not None:
+            return await self.remote_semantic.recall(token, store, config, query=query, limit=limit)
         result = await recall_context(
             config=config,
             store=store,
@@ -220,14 +244,10 @@ class ProjectMemoryService:
             verify_source=False,
         )
         result["source_verification"] = "not_checked"
-        for hit in result["hits"]:
-            # Recall cards omit source_repo and annotations. Carry presence only,
-            # using the same source-or-repository criterion as detail's facade.
-            row = _owned(store, binding, hit["id"])
-            metadata = project_state.annotations(store, hit["id"]) or {}
-            hit["_source_claim_present"] = bool(
-                metadata.get("source") or extract_pointer_fields(row_provenance(row)).get("source_repo")
-            )
+        _annotate_source_claims(store, binding, result)
+        result["semantic"] = dict(
+            state="disabled", reason=None, provider=None, model=None, dimension=None, sent_requests=0
+        )
         return result
 
     def get(self, token, payload):

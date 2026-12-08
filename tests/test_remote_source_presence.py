@@ -2,16 +2,27 @@
 
 import json
 
+import httpx
 import pytest
 
+from strata_memory.application.project_memory import ProjectMemoryService
+from strata_memory.application.remote_semantic import OfflineRemoteRecallController
 from strata_memory.remote.facade import MemoryFacade
 from tests.test_project_memory import env as env
 from tests.test_project_memory import payload
 
 
+@pytest.mark.parametrize("offline", [False, True])
 @pytest.mark.parametrize("source,pointer", [(False, False), (True, False), (False, True), (True, True)])
-async def test_source_presence_get_recall_consistency(env, source, pointer):
+async def test_source_presence_get_recall_consistency(env, source, pointer, offline):
     service, _, tokens, _ = env
+    if offline:
+        def no_send(request):
+            raise AssertionError("No grant: transport must not run")
+        controller = OfflineRemoteRecallController.open(
+            service.registry, transport=httpx.MockTransport(no_send), secret_values={}
+        )
+        service = ProjectMemoryService(service.registry, remote_semantic=controller)
     facade = MemoryFacade(service)
     fields = {}
     if source:

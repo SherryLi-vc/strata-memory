@@ -67,6 +67,9 @@ def _unauthenticated():
 
 class ProjectAccessRegistry:
     def __init__(self, path: Path):
+        from .remote_recall import PermitAuthority
+
+        self._remote_permits = PermitAuthority()
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as conn:
@@ -89,7 +92,10 @@ class ProjectAccessRegistry:
         path = Path(path)
         if not path.is_file() or path.is_symlink():
             raise ValueError("Existing registry required")
+        from .remote_recall import PermitAuthority
+
         registry = cls.__new__(cls)
+        registry._remote_permits = PermitAuthority()
         registry.path = path.resolve(strict=True)
         registry._must_exist = True
         with registry._conn() as conn:
@@ -113,7 +119,8 @@ class ProjectAccessRegistry:
                 "'control_purposes','activation_transition','control_migrations',"
                 "'trust_stage_candidates','trust_stage_audit',"
                 "'trust_config_objects','trust_config_publications','trust_config_heads',"
-                "'trust_config_operations','trust_config_audit')"
+                "'trust_config_operations','trust_config_audit',"
+                "'control_reservations','control_reservation_audit')"
             ).fetchone():
                 raise ValueError("Controlled registry requires the experimental control service")
             yield conn
@@ -257,6 +264,126 @@ class ProjectAccessRegistry:
                 retry_safe=False,
             )
         return binding
+
+    def _recall_binding(self, conn, token, store):
+        row = self._credential(conn, token)
+        if "recall" not in set(json.loads(row["allowed_ops"])) & set(json.loads(row["credential_ops"])):
+            raise ToolError(
+                "FORBIDDEN",
+                "Recall permission required.",
+                fix="Request recall permission from the administrator.",
+                retry_safe=False,
+            )
+        binding = dict(row)
+        if store.db_path != truth_db_path(Path(binding["palace"])):
+            raise ToolError(
+                "PROJECT_BINDING_INVALID",
+                "Project storage identity mismatch.",
+                fix="Repair the project binding before recall.",
+                retry_safe=False,
+            )
+        try:
+            project_state.verify_identity(store, binding)
+        except ValueError:
+            raise ToolError(
+                "PROJECT_BINDING_INVALID",
+                "Project storage identity mismatch.",
+                fix="Repair the project binding before recall.",
+                retry_safe=False,
+            ) from None
+        return binding
+
+    def dispatch_guard(
+        self, token, store, snapshot, grant_id, *, request_id, batch_index, request_bytes, input_count, lock_deadline
+    ):
+        """Commit authorizes one attempt, not zero network after later revocation.
+
+        A later socket may occur after a revocation in the post-commit gap.
+        This library does not itself send; only the offline controller consumes.
+        """
+        from .remote_recall import (
+            DispatchDecision,
+            RS1Error,
+            _commit,
+            check_cancelled,
+            current_grant,
+            offline_registry_transaction,
+            prepare_dispatch,
+            snapshot_valid,
+        )
+
+        check_cancelled()
+        commit_started = False
+        try:
+            with offline_registry_transaction(self.path, lock_deadline=lock_deadline) as conn:
+                conn.row_factory = sqlite3.Row
+                with store.transaction(lock_deadline=lock_deadline):
+                    binding = self._recall_binding(conn, token, store)
+                    current_grant(conn, grant_id, binding, snapshot)
+                    fields, failure = prepare_dispatch(
+                        conn,
+                        store,
+                        snapshot,
+                        grant_id,
+                        request_id=request_id,
+                        batch_index=batch_index,
+                        request_bytes=request_bytes,
+                        input_count=input_count,
+                        now_ms=time.time_ns() // 1000000,
+                    )
+                    self._recall_binding(conn, token, store)
+                    current_grant(conn, grant_id, binding, snapshot)
+                    check_cancelled()
+                    if failure is None and not snapshot_valid(store, snapshot):
+                        raise RS1Error("SNAPSHOT_CHANGED")
+                    # Keep the truth write lock through the authorization point.
+                    # Outer registry context sees no transaction and never commits twice.
+                    conn.execute(f"PRAGMA busy_timeout={store._remaining_ms(lock_deadline)}")
+                    commit_started = True
+                    _commit(conn)
+                    if conn.in_transaction:
+                        raise RS1Error("RS1_COMMIT_UNKNOWN")
+        except Exception as exc:
+            if commit_started or (type(exc) is RS1Error and str(exc) == "RS1_COMMIT_UNKNOWN"):
+                return DispatchDecision(failure="COMMIT_UNKNOWN")
+            raise
+        if failure is not None:
+            return DispatchDecision(failure=failure)
+        return DispatchDecision(permit=self._remote_permits.issue(fields))
+
+    def consume_dispatch_permit(self, permit, *, request_bytes):
+        return self._remote_permits.consume(permit, request_bytes=request_bytes)
+
+    @contextmanager
+    def delivery_guard(self, token, store, snapshot, grant_id, *, lock_deadline):
+        from .remote_recall import (
+            DeliveryView,
+            RS1Error,
+            check_cancelled,
+            current_grant,
+            offline_registry_transaction,
+            scope_of,
+            snapshot_valid,
+        )
+
+        check_cancelled()
+        with offline_registry_transaction(self.path, lock_deadline=lock_deadline) as conn:
+            conn.row_factory = sqlite3.Row
+            with store.transaction(lock_deadline=lock_deadline):
+                binding = self._recall_binding(conn, token, store)
+                valid, reason = False, None
+                if snapshot is not None:
+                    try:
+                        current_grant(conn, grant_id, binding, snapshot)
+                        valid = snapshot_valid(store, snapshot)
+                        reason = None if valid else "SNAPSHOT_CHANGED"
+                    except RS1Error:
+                        reason = "EGRESS_DENIED"
+                yield DeliveryView(scope_of(binding), valid, reason)
+                self._recall_binding(conn, token, store)
+                if valid:
+                    current_grant(conn, grant_id, binding, snapshot)
+                check_cancelled()
 
     def revoke(self, token):
         if not isinstance(token, str):

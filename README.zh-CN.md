@@ -18,24 +18,40 @@
 
 [English](README.md) · **简体中文**
 
+## M1 集成状态 — 2026-12-08
+
+当前分支为 `milestone/m1-offline-integration`，正在准备离线集成里程碑，尚未发布。**Strata 负责记忆，ACP 负责任务控制，项目正式仓库负责工程事实。** 目标是在相同用户、项目和记忆库下切换 Agent 时继承记忆，同时保留身份与权限边界。
+
+| 范围 | 当前证据 |
+|---|---|
+| 08 基线 | 固定源码 `15f2877a06f1fba9325e467ef2d40ea9a43e89f0`；wheel 及安装后 13 项独立检查已获限定验收 |
+| 基线已包含 | Decision/Budget 与证据表示、本地 profiles、实验控制与配置、私有证据消费、R2 召回排序和来源标注 |
+| S3-P1 | 单独实现已交回，尚未纳入本分支；仅控制预留与中止，不含业务数据 APPLY |
+| RS1 W-A/B/C | 离线授权、保护及召回接线实现已交回；最终实现审核与集成待完成，M1 不做真实模型验证 |
+| M1 制品 | 新组合 wheel 和独立验收待完成；不把旧 wheel 结果当作新增代码的证据 |
+
+08 wheel SHA-256：`86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`。[基线来源与作者证据](docs/测试/E00/20261208-combination-08/handoff.md)。E11 在 `60c55975eb87414601dba6fb05b1263249c193f2` 接受限定独立验收，不代表生产就绪。
+
+M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。发布仓库与 release tag 尚未确认，以下命令使用本地检出目录。
+
 ## 快速开始
 
 需要 Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。默认不需要 API key，正文留在本机。
 
 ```bash
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp
+uv run strata-memory-mcp
 ```
 
-PyPI 安装（`uvx strata-memory-mcp`）即将上线，首个版本发布前不可用。PyPI 项目名将是 `strata-memory-mcp`。`strata-memory` 是别人的包，不要安装那个名字。
+请在本地检出目录运行。发行包名为 `strata-memory-mcp`；未固定版本的包仓库或 Git 安装不能复现本里程碑。
 
 数据目录是 `STRATA_PALACE`（默认 `~/.strata/palace`）。新 palace 默认 `local`。已经写了提供方的 `config.json` 保持原样。配置片段不会设置 `STRATA_EMBEDDING_PROVIDER`。
 
 给宿主打印一段配置，合并进现有文件，不要整文件覆盖：
 
 ```bash
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp setup --host cursor
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp setup --host claude-code
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp setup --host claude-desktop
+uv run strata-memory-mcp setup --host cursor
+uv run strata-memory-mcp setup --host claude-code
+uv run strata-memory-mcp setup --host claude-desktop
 ```
 
 然后调用一次 `strata_init`，再调用 `strata_doctor`。默认提供方下 `summary.api_key.usable` 为 true，因为不需要密钥。
@@ -75,7 +91,7 @@ uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp se
 导出 JSON：
 
 ```bash
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp export --user user_001 --out memories.json
+uv run strata-memory-mcp export --user user_001 --out memories.json
 ```
 
 ## 默认嵌入
@@ -85,7 +101,8 @@ uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp ex
 语义模型：
 
 ```bash
-uvx --from 'strata-memory-mcp[local] @ git+https://github.com/SherryLi-vc/strata-memory' strata-memory-mcp
+uv sync --extra local
+uv run strata-memory-mcp
 ```
 
 这会安装可选的 `local` extra。第一次可能下载 `sentence-transformers/all-MiniLM-L6-v2`，之后留在本机。换提供方、模型或维度后要重建索引。

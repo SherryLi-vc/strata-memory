@@ -1,0 +1,100 @@
+[
+  {
+    "path": "strata_memory/control/reservation.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-09-s3p1/strata-memory-dev",
+    "source_sha": "bc8c72ad5372acc0ac5420fbf6596a9b7ca76c21",
+    "source_sha256": "c3549b93a2e411bb1cc4ef8851a5cb85b270428c06eeb68c66daf5a0a280261d",
+    "merge_exit": 0
+  },
+  {
+    "path": "strata_memory/control/trust_stage.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-09-s3p1/strata-memory-dev",
+    "source_sha": "bc8c72ad5372acc0ac5420fbf6596a9b7ca76c21",
+    "source_sha256": "528dd9207bad9f022c76c0857a4740ab0381ea384c2e51fd1d1c916f7695820d",
+    "merge_exit": 0
+  },
+  {
+    "path": "strata_memory/governance/project_access.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-09-s3p1/strata-memory-dev",
+    "source_sha": "bc8c72ad5372acc0ac5420fbf6596a9b7ca76c21",
+    "source_sha256": "da2d23367a86dba613a6454f187f7fe07a7ff00d5e6ce4c042ceb63ca319c01e",
+    "merge_exit": 0
+  },
+  {
+    "path": "tests/control/test_reservation.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-09-s3p1/strata-memory-dev",
+    "source_sha": "bc8c72ad5372acc0ac5420fbf6596a9b7ca76c21",
+    "source_sha256": "92dea35e2ce174b10e613e5f48b013ea92d43397310f850ef8e6700c18227950",
+    "merge_exit": 0
+  },
+  {
+    "path": "scripts/rs1_offline_admin.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "0960db02089503c65d9ae7dbeddecab95e4d671eabc8a43cb880a83a61128499",
+    "merge_exit": 0
+  },
+  {
+    "path": "strata_memory/application/project_memory.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "5e18a8f5c6cbdf2b9e830cd684e0b2e9cd43c1b13d063e10170ba542aa66a027",
+    "merge_exit": 1
+  },
+  {
+    "path": "strata_memory/application/remote_semantic.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "718235556fa0ad046ffd7fac7bf6e42dd0c3fec6af627c9292a89ef350d87c0d",
+    "merge_exit": 0
+  },
+  {
+    "path": "strata_memory/governance/project_access.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "754253f24de72bd81a08dff3a093c2b6850fb147a8ea8c0d2aae5dbed2a3fea6",
+    "merge_exit": 0
+  },
+  {
+    "path": "strata_memory/governance/remote_recall.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "1419718e0e0c5b55bd98c1610501ffa3f747b3576b8bdb30e0532a2f0b1db0aa",
+    "merge_exit": 0
+  },
+  {
+    "path": "strata_memory/pipeline/recall.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "5ced66a2f611c9d1990e9e72646b91fb63036b8f5af7e33d15a37e420a79cd1d",
+    "merge_exit": 1
+  },
+  {
+    "path": "strata_memory/storage/truth_store.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "6ed978bef298ce7e23eaba41283c376513acccbbccb4cbb363a3a88071f222eb",
+    "merge_exit": 0
+  },
+  {
+    "path": "tests/test_rs1_dispatch_guard.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "828714faa14a98cee16cd31a2b2c238ac841bd537ba472ff1d1f09f707a812cb",
+    "merge_exit": 0
+  },
+  {
+    "path": "tests/test_rs1_offline_admin.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "850d4e5f79dd02fe63f5ccee988bf3282c7fc0b53a1c77a703e0052337d387cb",
+    "merge_exit": 0
+  },
+  {
+    "path": "tests/test_rs1_project_recall.py",
+    "source_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+    "source_sha": "0b4180e0c1654141d1c9af9602529ec76a548d68",
+    "source_sha256": "43f1f90be70ac04f4538e8146713783b78f42e5b693ad84de6de178a2bce494e",
+    "merge_exit": 0
+  }
+]

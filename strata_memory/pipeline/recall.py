@@ -209,6 +209,53 @@ async def recall_context(
                 except Exception:
                     vector_ids = []
 
+    return _finish_recall(
+        config=config,
+        store=store,
+        user_id=user_id,
+        query=query,
+        tenant_id=tenant_id,
+        session_id=session_id,
+        limit=limit,
+        include_l0=include_l0,
+        current_turn_only=current_turn_only,
+        verify_source=verify_source,
+        shallow=shallow,
+        cbt=cbt,
+        filter_log=filter_log,
+        by_id=by_id,
+        vector_sim=vector_sim,
+        vector_ids=vector_ids,
+        fts_ids=fts_ids,
+        vector_skipped=vector_skipped,
+        warnings=warnings,
+        scan_limit_reached=scan_limit_reached,
+    )
+
+
+def _finish_recall(
+    *,
+    config,
+    store,
+    user_id,
+    query,
+    tenant_id,
+    session_id,
+    limit,
+    include_l0,
+    current_turn_only,
+    verify_source,
+    shallow,
+    cbt,
+    filter_log,
+    by_id,
+    vector_sim,
+    vector_ids,
+    fts_ids,
+    vector_skipped,
+    warnings,
+    scan_limit_reached,
+):
     candidates: list[dict[str, Any]] = []
     for row in by_id.values():
         # SoT is authoritative for scope: lexical and vector paths both filter
@@ -521,3 +568,63 @@ def _pointer_expand_fields(row: dict[str, Any], *, verify_source: bool = True) -
             out["pointer_warning"] = warning
     return out
 
+
+def _recall_from_authorized_rows(
+    *, config, store, tenant_id, user_id, query, limit, rows, semantic_scores, verify_source=False
+):
+    """Synchronous core for a held delivery guard; no model or arbitrary ID fetch."""
+    if not all(math.isfinite(w) for w in (config.fusion.lexical_weight, config.fusion.vector_weight)):
+        raise ToolError(
+            "NONFINITE_RANKING_CONFIG", "Recall weights must be finite.", fix="Configure finite fusion weights."
+        )
+    by_id = {row["id"]: row for row in rows}
+    authorized_ids = set(by_id)
+    vector_sim = {}
+    if semantic_scores is not None:
+        if type(semantic_scores) is not tuple:
+            raise ValueError("INVALID_INTERNAL_SEMANTIC_SCORES")
+        for item in semantic_scores:
+            if (
+                type(item) is not tuple
+                or len(item) != 2
+                or type(item[0]) is not str
+                or type(item[1]) not in (float, int)
+                or not math.isfinite(item[1])
+                or not 0 <= item[1] <= 1
+                or item[0] not in authorized_ids
+                or item[0] in vector_sim
+            ):
+                raise ValueError("INVALID_INTERNAL_SEMANTIC_SCORES")
+            vector_sim[item[0]] = item[1]
+    fts_ids = []
+    or_query = fts_or_query(query)
+    if or_query:
+        for row in store.fts_search(
+            query, tenant_id=tenant_id, user_id=user_id, limit=max(limit * 4, 20), fts_query=or_query
+        ):
+            # This fresh DB query is under the same truth transaction and enforces
+            # exact scope/active/expiry. Semantic IDs cannot expand this set.
+            fts_ids.append(row["id"])
+            by_id.setdefault(row["id"], row)
+    return _finish_recall(
+        config=config,
+        store=store,
+        user_id=user_id,
+        query=query,
+        tenant_id=tenant_id,
+        session_id="",
+        limit=limit,
+        include_l0=True,
+        current_turn_only=False,
+        verify_source=verify_source,
+        shallow=False,
+        cbt=CBTMiddleware(enabled=config.cbt.enabled, cooling_hours=config.cbt.cooling_hours),
+        filter_log=[],
+        by_id=by_id,
+        vector_sim=vector_sim,
+        vector_ids=list(vector_sim),
+        fts_ids=fts_ids,
+        vector_skipped="",
+        warnings=[],
+        scan_limit_reached=len(rows) >= _CANDIDATE_LIMIT,
+    )

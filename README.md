@@ -31,24 +31,40 @@ Recall returns a short card. `expand_memory_detail` loads the chain: the new cla
 
 ---
 
+## M1 integration status — 2026-12-08
+
+This branch, `milestone/m1-offline-integration`, prepares an offline integration milestone. It is not a published release. Strata owns memory, ACP owns task control, and the project repository owns engineering facts. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
+
+| Scope | Current evidence |
+|---|---|
+| Baseline 08 | Fixed source `15f2877a06f1fba9325e467ef2d40ea9a43e89f0`; wheel and 13 independent installed checks accepted within their stated scope |
+| Included baseline modules | Decision/Budget and evidence representations, local profiles, experimental control/configuration, private evidence consumer, R2 recall ranking and source annotations |
+| S3-P1 | Separate implementation submitted; not integrated into this branch yet. Control preparation and abort only, with no business-data APPLY |
+| RS1 W-A/B/C | Offline grant/guard/recall implementation submitted; final implementation review and integration pending. No live model validation in M1 |
+| M1 artifact | New combined wheel and independent acceptance pending; do not use baseline wheel results as evidence for new code |
+
+Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
+
+M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The publication repository and release tag are not yet confirmed; the commands below use this local checkout.
+
 ## Quickstart
 
 Python 3.11+ and [uv](https://docs.astral.sh/uv/). No API key. Text stays on the machine.
 
 ```bash
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp
+uv run strata-memory-mcp
 ```
 
-PyPI install (`uvx strata-memory-mcp`) is coming soon; it does not work until the first release is published. The PyPI project name will be `strata-memory-mcp`. `strata-memory` on PyPI is a different package. Do not install that name.
+Run from this checkout. The distribution name is `strata-memory-mcp`; an unpinned registry or Git installation does not reproduce this milestone.
 
 That starts the MCP server on stdio. Data lives in `STRATA_PALACE` (default `~/.strata/palace`). A new palace defaults to the local embedder. A `config.json` that already names a provider is left alone. Host snippets do not set `STRATA_EMBEDDING_PROVIDER`, because an environment value overrides the saved palace.
 
 Print a snippet for your host and merge it into the existing config. Do not replace the rest of the file.
 
 ```bash
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp setup --host cursor
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp setup --host claude-code
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp setup --host claude-desktop
+uv run strata-memory-mcp setup --host cursor
+uv run strata-memory-mcp setup --host claude-code
+uv run strata-memory-mcp setup --host claude-desktop
 ```
 
 | Host | Config |
@@ -65,8 +81,8 @@ Cursor example (`setup --host cursor`):
   "mcpServers": {
     "strata-memory": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/SherryLi-vc/strata-memory", "strata-memory-mcp"],
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/this/checkout", "run", "strata-memory-mcp"],
       "env": {
         "STRATA_PALACE": "${userHome}/.strata/palace"
       }
@@ -75,7 +91,7 @@ Cursor example (`setup --host cursor`):
 }
 ```
 
-Claude Desktop's snippet is the same shape and is valid JSON. Desktop does not expand `${VAR}`; edit the palace path in that file if you need to. Once the package is on PyPI (coming soon), `args` can shrink to `["strata-memory-mcp"]`.
+Claude Desktop's snippet is the same shape and is valid JSON. Desktop does not expand `${VAR}`; edit the palace path in that file if you need to. Use an absolute checkout path in the host configuration.
 
 Then call `strata_init` once and `strata_doctor`. Both report the effective embedding provider, model, and backend. With the default provider, `summary.api_key.usable` is true because no key is required.
 
@@ -122,7 +138,7 @@ Forget one memory, or a filtered set. A filter does nothing until `confirm` is t
 Export JSON (MCP `export_memories`, or the CLI):
 
 ```bash
-uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp export --user user_001 --out memories.json
+uv run strata-memory-mcp export --user user_001 --out memories.json
 ```
 
 ## What the default embedder is
@@ -132,7 +148,8 @@ uvx --from git+https://github.com/SherryLi-vc/strata-memory strata-memory-mcp ex
 For a semantic model:
 
 ```bash
-uvx --from 'strata-memory-mcp[local] @ git+https://github.com/SherryLi-vc/strata-memory' strata-memory-mcp
+uv sync --extra local
+uv run strata-memory-mcp
 ```
 
 That pulls the optional `local` extra (fastembed / ONNX). The first run downloads `sentence-transformers/all-MiniLM-L6-v2` and needs a network. Offline, that download fails quickly and tells you to set `STRATA_LOCAL_EMBED_BACKEND=hash` (or `STRATA_EMBEDDING_HASH_FALLBACK=1`) instead of hanging. After a successful download the weights stay on the machine. The index stores the embedder identity. A provider or model change refuses vector reads and writes until `strata_rebuild_index(confirm=true)`.
@@ -218,8 +235,7 @@ Indexes built before 2.2.1 have no embedder stamp (`l2_vector/embedder.json`). A
 ## Develop
 
 ```bash
-git clone https://github.com/SherryLi-vc/strata-memory.git
-cd strata-memory
+cd /absolute/path/to/this/checkout
 uv sync --extra dev
 uv run pytest -v
 uv run python scripts/recall_benchmark.py

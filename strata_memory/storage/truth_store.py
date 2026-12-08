@@ -15,6 +15,7 @@ import asyncio
 import json
 import sqlite3
 import threading
+import time
 import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -173,6 +174,7 @@ class TruthStore:
 
     def __init__(self, db_path: Path):
         self._transaction_connection = ContextVar(f"strata_transaction_{id(self)}", default=None)
+        self._transaction_deadline = ContextVar(f"strata_deadline_{id(self)}", default=None)
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
@@ -203,22 +205,31 @@ class TruthStore:
         return len(rows)
 
     @contextmanager
-    def _conn(self) -> Iterator[sqlite3.Connection]:
+    def _conn(self, *, lock_deadline: float | None = None) -> Iterator[sqlite3.Connection]:
         borrowed = self._transaction_connection.get()
         if borrowed is not None:
             conn, owner = borrowed
             if owner != self._transaction_owner():
                 raise RuntimeError("Cannot share a transaction across tasks or threads")
+            original_deadline = self._transaction_deadline.get()
+            if lock_deadline is not None and (original_deadline is None or lock_deadline > original_deadline):
+                raise RuntimeError("Cannot extend borrowed transaction deadline")
+            if original_deadline is not None:
+                conn.execute(f"PRAGMA busy_timeout={self._remaining_ms(original_deadline)}")
             yield conn
             return
-        conn = sqlite3.connect(str(self.db_path), timeout=30)
+        timeout = 30 if lock_deadline is None else self._remaining_ms(lock_deadline) / 1000
+        conn = sqlite3.connect(str(self.db_path), timeout=timeout)
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON")
-        conn.execute("PRAGMA journal_mode = WAL")
         try:
+            conn.execute("PRAGMA foreign_keys = ON")
+            if lock_deadline is None:
+                conn.execute("PRAGMA journal_mode = WAL")
+            else:
+                conn.execute(f"PRAGMA busy_timeout={self._remaining_ms(lock_deadline)}")
             yield conn
             conn.commit()
-        except Exception:
+        except BaseException:
             conn.rollback()
             raise
         finally:
@@ -233,7 +244,7 @@ class TruthStore:
         return threading.get_ident(), task
 
     @contextmanager
-    def transaction(self):
+    def transaction(self, *, lock_deadline: float | None = None):
         """Share one write transaction with synchronous core calls in this task.
 
         No nested transaction, child task, network or filesystem projection work.
@@ -241,13 +252,31 @@ class TruthStore:
         """
         if self._transaction_connection.get() is not None:
             raise RuntimeError("Nested transactions are not supported")
-        with self._conn() as conn:
+        with self._conn(lock_deadline=lock_deadline) as conn:
+            if lock_deadline is not None:
+                conn.execute(f"PRAGMA busy_timeout={self._remaining_ms(lock_deadline)}")
             conn.execute("BEGIN IMMEDIATE")
             token = self._transaction_connection.set((conn, self._transaction_owner()))
+            deadline_token = self._transaction_deadline.set(lock_deadline)
             try:
                 yield self
             finally:
+                self._transaction_deadline.reset(deadline_token)
                 self._transaction_connection.reset(token)
+
+    @staticmethod
+    def _remaining_ms(deadline):
+        from ..governance.errors import ToolError
+
+        remaining = int((deadline - time.monotonic()) * 1000)
+        if remaining <= 0:
+            raise ToolError(
+                "RECALL_BUSY",
+                "Recall transaction deadline expired.",
+                fix="Retry only as a new explicitly authorized operation.",
+                retry_safe=False,
+            )
+        return remaining
 
     def _init_db(self) -> None:
         with self._conn() as conn:
@@ -263,8 +292,7 @@ class TruthStore:
                     conn.execute(statement)
             self._migrate_schema(conn)
             install_schema(conn)
-            conn.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES ('version',?)",
-                         (str(SCHEMA_VERSION),))
+            conn.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES ('version',?)", (str(SCHEMA_VERSION),))
             for statement in (
                 """CREATE TRIGGER IF NOT EXISTS memories_ai AFTER INSERT ON memories BEGIN
                   INSERT INTO memories_fts(rowid,id,fact_claim,summary,detail,context_tags)
@@ -412,9 +440,7 @@ class TruthStore:
                     (now, now, mid, supersedes_id, tenant_id or "", user_id, memory_type),
                 )
                 if cur.rowcount != 1:
-                    raise ValueError(
-                        "supersede target is missing, no longer valid, or outside tenant/user/type scope"
-                    )
+                    raise ValueError("supersede target is missing, no longer valid, or outside tenant/user/type scope")
         return self.get_by_id(mid)  # type: ignore[return-value]
 
     def find_near_duplicates(
