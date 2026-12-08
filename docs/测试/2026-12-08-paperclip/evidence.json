@@ -1,0 +1,182 @@
+{
+  "paperclip_sha": "39ab339c76103f7731d7c6a9e81910985f3516a5",
+  "strata_sha": "8c62820a85a13baac75e53b57cc7b2bf87e211ec",
+  "agent_mode": "deterministic_process",
+  "approval_mode": "board_api",
+  "checks": [
+    {
+      "name": "paperclip_real_server_ready",
+      "passed": true
+    },
+    {
+      "name": "three_tools_discovered_a",
+      "passed": true
+    },
+    {
+      "name": "three_tools_discovered_b",
+      "passed": true
+    },
+    {
+      "name": "ungranted_agent_has_no_strata_tools",
+      "passed": true
+    },
+    {
+      "name": "write_off_initially",
+      "passed": true
+    },
+    {
+      "name": "granted_agent_has_three_tools",
+      "passed": true
+    },
+    {
+      "name": "ungranted_agent_direct_call_denied",
+      "passed": true
+    },
+    {
+      "name": "no_write_before_approval",
+      "passed": true,
+      "action_request_id": "8d1eebf3-2c8c-480e-af11-0d8c3b2ea060"
+    },
+    {
+      "name": "declined_write_has_no_effect",
+      "passed": true
+    },
+    {
+      "name": "no_write_before_approval",
+      "passed": true,
+      "action_request_id": "c0a60582-e243-41f4-b23a-f924437feebd"
+    },
+    {
+      "name": "approved_write_committed_once",
+      "passed": true,
+      "action_request_id": "c0a60582-e243-41f4-b23a-f924437feebd"
+    },
+    {
+      "name": "approved_fact_read_through_gateway",
+      "passed": true,
+      "action_request_id": "c0a60582-e243-41f4-b23a-f924437feebd",
+      "memory_id": "c44b37e9fcd34a63",
+      "verification_request_id": "51f81253-a40c-41fa-86e4-ac5e54082ce2"
+    },
+    {
+      "name": "approval_replay_no_duplicate",
+      "passed": true
+    },
+    {
+      "name": "new_agent_run_recovers_reason_after_restart",
+      "passed": true,
+      "run_id": "b95916e3-d69d-4ffe-86f7-49539a3ff0c6"
+    },
+    {
+      "name": "new_agent_recalls_decision",
+      "passed": true
+    },
+    {
+      "name": "no_write_before_approval",
+      "passed": true,
+      "action_request_id": "9dca5c10-d30a-40ee-8cbb-73b5ed01629b"
+    },
+    {
+      "name": "approved_write_committed_once",
+      "passed": true,
+      "action_request_id": "9dca5c10-d30a-40ee-8cbb-73b5ed01629b"
+    },
+    {
+      "name": "approved_fact_read_through_gateway",
+      "passed": true,
+      "action_request_id": "9dca5c10-d30a-40ee-8cbb-73b5ed01629b",
+      "memory_id": "69a03b2c5a1840fd",
+      "verification_request_id": "eb166f34-ea3c-4216-8f49-9c016a4de17f"
+    },
+    {
+      "name": "approval_replay_no_duplicate",
+      "passed": true
+    },
+    {
+      "name": "only_current_decision_recalled",
+      "passed": true
+    },
+    {
+      "name": "history_chain_preserved",
+      "passed": true
+    },
+    {
+      "name": "other_company_empty_recall",
+      "passed": true
+    },
+    {
+      "name": "other_company_id_denied",
+      "passed": true
+    },
+    {
+      "name": "scope_override_denied",
+      "passed": true
+    },
+    {
+      "name": "cross_scope_supersede_denied",
+      "passed": true
+    },
+    {
+      "name": "cross_scope_has_no_write",
+      "passed": true
+    },
+    {
+      "name": "refresh_does_not_expand_tools",
+      "passed": true
+    },
+    {
+      "name": "no_write_before_approval",
+      "passed": true,
+      "action_request_id": "64ca929b-d1a7-4cdd-be46-29f8d9dc7088"
+    },
+    {
+      "name": "declined_write_has_no_effect",
+      "passed": true
+    },
+    {
+      "name": "refresh_preserves_ask_first",
+      "passed": true
+    },
+    {
+      "name": "paperclip_health_survives_memory_outage",
+      "passed": true
+    },
+    {
+      "name": "paperclip_run_query_survives_outage",
+      "passed": true
+    },
+    {
+      "name": "agent_reports_memory_unavailable",
+      "passed": true
+    },
+    {
+      "name": "restored_service_reads_existing_fact",
+      "passed": true
+    },
+    {
+      "name": "provider_revocation_blocks_gateway",
+      "passed": true
+    }
+  ],
+  "status": "passed",
+  "cleanup": {
+    "passed": true,
+    "failed_steps": []
+  },
+  "tested_code_commit": "2e5702901b404ddda23f2d8626758183e7800386",
+  "code_hashes": {
+    "integrations/paperclip/agent.py": "2cf14050066e65dcb5fb855b6a6b888a5eb43c5ec277d749baeb160ad3ee126c",
+    "integrations/paperclip/common.py": "149b56ccdf96da4003e8f0a768c7e5b2e878da12c0f08cc7e991fa329ebd1a93",
+    "integrations/paperclip/run_acceptance.py": "12930a6ce91aac3e7d0b06444b25fab6df18de7918ef8364cb820546c9038ae8",
+    "tests/test_paperclip_acceptance.py": "cc45d6e39746f3b8967f5cd2ee30c2d18e645d7f5a778ec441a9bfc139ee9ce6"
+  },
+  "provenance_note": "strata_sha is HEAD at launch; code was committed unchanged during the run; file bytes match tested_code_commit.",
+  "environment": {
+    "node": "24.22.1",
+    "pnpm_in_upstream": "9.15.4",
+    "python": "3.12.8",
+    "platform": "macOS arm64",
+    "mcp": "1.27.2",
+    "paperclip_lock_sha256": "983284b889823b2574857b82a27adeeca0564a8d287257feacbf9729aa595f19"
+  }
+}
