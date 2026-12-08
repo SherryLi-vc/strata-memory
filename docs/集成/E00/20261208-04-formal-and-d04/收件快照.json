@@ -1,0 +1,159 @@
+{
+  "observed_at_utc": "2026-12-08T10:49:47.484436+00:00",
+  "entries": [
+    {
+      "task": "E00",
+      "batch": "20261208-03-dryrun",
+      "head": "3f57c7dad13d16482b61de45b55243932e0d6e5c",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E00/20261208-03-dryrun/READY.json",
+      "ready_sha256": "c3668d21db027b8feab8932ea51d5f6929c5d4ca88de3fabd8731cb1595448ef",
+      "handoff_sha256": "fb9bacd177c6242da9ba77a1cb2c8cdf14eb60fda8b40cbad5aa3c66e040b13c",
+      "validated": true
+    },
+    {
+      "task": "E01",
+      "batch": "20261208-01-design",
+      "head": "2155f98884be37f1dbc88948a2945d7c8e235161",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E01/20261208-01-design/READY.json",
+      "ready_sha256": "dc426d603029313a7b2fa8d8020abbdb09e37f463df8c3346db365fa46d12ad7",
+      "handoff_sha256": "3ca93324bb77326aeb50685244c6c757e65c53f93396090efd345a43d6bf7595",
+      "validated": true
+    },
+    {
+      "task": "E02",
+      "batch": "20261208-01-design",
+      "head": "12978f37fd1dc180776e4247b02a4b05137f616d",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E02/20261208-01-design/READY.json",
+      "ready_sha256": "f38bc7a9bfee6c19f170df7e34ecd534fa9b9849dd80abf6e457212acca02f3b",
+      "handoff_sha256": "45542ed8e01490d389363ffef6e028a4d5a252774bfa16ed8eb4fd397b8122e9",
+      "validated": true
+    },
+    {
+      "task": "E03",
+      "batch": "20261208-01-design",
+      "head": "a75b14062a8f784314ae5c561cd8130fa9fdb8c3",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E03/20261208-01-design/READY.json",
+      "ready_sha256": "f23ba2aa69333827d43ae7071cbb2e5ac9cf3286dcd240b061bffc9edabec40f",
+      "handoff_sha256": "e103e810bbb018bedd90efb6af5ca3c8507a0ab0d083ec82be3ab371f2da0883",
+      "validated": true
+    },
+    {
+      "task": "E03",
+      "batch": "20261208-02-implementation",
+      "head": "f8fbb12540d930ab08d7e6fd35b9a93ff7fcc6ce",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E03/20261208-02-implementation/READY.json",
+      "ready_sha256": "a6b4f330919753a8242186ec3f5040cb93f1dd9acd3b7ac31ef2185d2748ff99",
+      "handoff_sha256": "9ff95b5f351942a534fae14b04fe7c8ae9d130e96543350b2cff1e0ac74e10c8",
+      "validated": true
+    },
+    {
+      "task": "E04",
+      "batch": "20261208-01-design",
+      "head": "1c3684d2a22f3abd225331b15a578408f8db5b32",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E04/20261208-01-design/READY.json",
+      "ready_sha256": "a9504eab5dac0b644b427176cd42315d38da561365ffe7c603febc74c996f24d",
+      "handoff_sha256": "aae49513a00085fc6e3803bd5694f576d4b8352785354d0e1b8a6023f6f8d61d",
+      "validated": true
+    },
+    {
+      "task": "E05",
+      "batch": "20261208-01-design",
+      "head": "956f1dff928ffa62546a2059a90f2723ac922424",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E05/20261208-01-design/READY.json",
+      "ready_sha256": "aca96162ec7fbf28a038bca3afbf4730d93246be06178968f417f610dafa30f0",
+      "handoff_sha256": "841fa36e0b945d7f338ba61e86631ea12408dbb11926f755d9df224c624d36cc",
+      "validated": true
+    },
+    {
+      "task": "E06",
+      "batch": "20261208-01-design",
+      "head": "3c90206a31042a7a7cd5d9af37e7fa890c8e438f",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E06/20261208-01-design/READY.json",
+      "ready_sha256": "02137902af117b1cb21f62d16c8b82ce98cf7da3d78779976d4ba25015f3bc08",
+      "handoff_sha256": "f8f1a69e93de29b5e70e2cfcb99ab3f14aefe0e0da488935bf77db1d9ac35442",
+      "validated": true
+    },
+    {
+      "task": "E07",
+      "batch": "20261208-01-design",
+      "head": "67e69e44ef610da1d9f4f7e1d0c8999ca23b0a81",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E07/20261208-01-design/READY.json",
+      "ready_sha256": "10795b187ddd1d725bbfc9bbf3dace4ee58a94d677423b270bdd00a84c5cd421",
+      "handoff_sha256": "a752b3801cd67841d4b79ef8e32d41688eb731125ae5c72979841bf5f47c64c3",
+      "validated": true
+    },
+    {
+      "task": "E08",
+      "batch": "20261208-01-design",
+      "head": "2d20b37b53730cc761cba63584dfc33485f01d28",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E08/20261208-01-design/READY.json",
+      "ready_sha256": "1d4291aff2c35d768dc628cbad24259c310d5efc39c19461a741698676c55d2c",
+      "handoff_sha256": "f69541639c44707cb2b74785914a827b3a0510bd39b2ca6d63b1f2e7889f7ecb",
+      "validated": true
+    },
+    {
+      "task": "E09",
+      "batch": "20261208-01-design",
+      "head": "d21aeb97db47f2ba1058c438634cf308dbc1053c",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E09/20261208-01-design/READY.json",
+      "ready_sha256": "237a25fd3f41e1b13e666d56aa9644761626396d94865cc5fc0cda7e6329dae7",
+      "handoff_sha256": "4cc23c13ecf76fb0690f59e8a7ae61cdfd5a07cf9b426c33f17eaff677147ddb",
+      "validated": true
+    },
+    {
+      "task": "E10",
+      "batch": "20261208-01-design",
+      "head": "27c79567e147b2e0479b1c22cbacd46d4a2ca621",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E10/20261208-01-design/READY.json",
+      "ready_sha256": "92c07e7545995ae5c5cc30782baf7a6db3e952711ec15ff337c50b9396be4eac",
+      "handoff_sha256": "d32d640f3d8d2fc23bf090f0f03cb4012f34ead6488d712601a1ed7d3ed29b1b",
+      "validated": true
+    },
+    {
+      "task": "E11",
+      "batch": "20261208-01-design",
+      "head": "2ea469151109a4dd087db7224014fbb093f2213a",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E11/20261208-01-design/READY.json",
+      "ready_sha256": "a2c5deb7ebacf18d2cc275559124c69ef51c0eccf223c753ec10abd3765dfb51",
+      "handoff_sha256": "9fbe43e3c4fd372e1170d0eeae2778c83c847494a5e6bd95a4f471a07003e0b5",
+      "validated": true
+    },
+    {
+      "task": "E11",
+      "batch": "20261208-02-formal-review",
+      "head": "bd4c2032322f590ba3976ed1084fbb65b19bf685",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E11/20261208-02-formal-review/READY.json",
+      "ready_sha256": "ca090efd83fe2de446e8a19205550ff3808783b1b25979bdf3587cabc35f042f",
+      "handoff_sha256": "ea8b9637f919eee8300bc1ea37c520d5643faf6207daba27b9c733f7c84bb71c",
+      "validated": true
+    },
+    {
+      "task": "E11",
+      "batch": "20261208-03-dryrun-review",
+      "head": "9d642d86d13e375768816009b74e48ec35e4a5a5",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E11/20261208-03-dryrun-review/READY.json",
+      "ready_sha256": "7cf2f85b899d878b090eb02cf85a572f30bfe4975c964fa7d6b4547e77975558",
+      "handoff_sha256": "37d39e8b6663bfbcc8726c60ce7a691216311950c792f162f4532761fd6ccbbd",
+      "validated": true
+    },
+    {
+      "task": "E11",
+      "batch": "20261208-04-followup",
+      "head": "26890d0cf19bcd67338e3a449d3964701c0009cc",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E11/20261208-04-followup/READY.json",
+      "ready_sha256": "ed19ea3f495387d6e868a23971e0065059f59b1474c08a8b97743738c531d765",
+      "handoff_sha256": "8efee38085c734618c4de95a8751842e7c5162a259dea6988212e36565879a85",
+      "validated": true
+    },
+    {
+      "task": "E12",
+      "batch": "20261208-01-design",
+      "head": "ab3122c11beaddf3cad7dce801b14bb9b4daeed0",
+      "ready_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/submissions/E12/20261208-01-design/READY.json",
+      "ready_sha256": "23ebffa79aee2b69a7dbe95e00ecaa827db7656e097b7a44002096c40621c53b",
+      "handoff_sha256": "f52cb015283b087fcf15a06c8803b91e474d19700739f36157885fb35f8fa187",
+      "validated": true
+    }
+  ],
+  "validation": "git objects, ancestry, full ordered chain, handoff SHA256"
+}

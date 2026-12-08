@@ -1,0 +1,250 @@
+[
+  {
+    "task": "E02",
+    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
+    "review_path": "docs/审查/E11/20261208-02-formal/E02-正式审核.json",
+    "review_sha256": "82fd333f731037ca3c1753b54c03e2eb0abf9d69a46e02dbdb10db9a3996eba4",
+    "decision": {
+      "review_id": "E11-E02-FORMAL-01",
+      "reviewer": "E11 / 本聊天负责工程师",
+      "authority": {
+        "repository": "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev",
+        "commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
+        "path": "docs/集成/E00/20261208-02-intake/E11-反馈.md"
+      },
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E02/strata-memory-dev",
+      "head": "12978f37fd1dc180776e4247b02a4b05137f616d",
+      "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
+      "design_sha": "b5cc39af737e0dd2bcbf58f95854ebca67e3b6e2",
+      "design_path": "docs/设计/E02/测量设计.md",
+      "design_sha256": "1d220925c82dc9812709a78cb5a14d15d34cf28b8fa8994a64423220bfe476eb",
+      "status": "reviewed",
+      "design_accepted": true,
+      "approved_for_implementation": true,
+      "scope": [
+        "在scripts/bench_gateway/和tests/test_bench_gateway.py实现fixture/统计/资源/三层adapter及单元测试",
+        "自有隔离合成库Core与loopback remote/Gateway轻量集成；固定产品和Paperclip基线",
+        "预约后按原矩阵运行正式容量测量；容量运行条件另行检查"
+      ],
+      "dependencies": [
+        "E00登记本审核SHA；不再要求作者重做原设计",
+        "正式重负载须E00/E02/E12协调独占窗口；不阻塞已签轻量实现",
+        "真实Gateway固定39ab339c76103f7731d7c6a9e81910985f3516a5与自有实例"
+      ],
+      "excluded_scope": [
+        "修改产品默认、公共依赖和公共文件",
+        "模型/云调用、生产数据、性能或Gate B通过声明"
+      ],
+      "open_design_blockers": [],
+      "closure_evidence": [
+        "E00交叉复核E11已生效；本批输入核验及设计源码对照见相邻记录"
+      ],
+      "product_tests": "not_run",
+      "product_acceptance": false,
+      "gate_b_approved": false
+    }
+  },
+  {
+    "task": "E04",
+    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
+    "review_path": "docs/审查/E11/20261208-02-formal/E04-正式审核.json",
+    "review_sha256": "e32a0d24e52827a1ea8d9cb2a70c2693c8c434342f780de2474f72db8da45ddc",
+    "decision": {
+      "review_id": "E11-E04-LOCAL-01",
+      "reviewer": "E11 / 本聊天负责工程师",
+      "authority": {
+        "repository": "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev",
+        "commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
+        "path": "docs/集成/E00/20261208-02-intake/E11-反馈.md"
+      },
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E04/strata-memory-dev",
+      "head": "1c3684d2a22f3abd225331b15a578408f8db5b32",
+      "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
+      "design_sha": "c19a248dc9e53ed147a2eb04c5b7fdc3ee0a42b3",
+      "design_path": "docs/设计/E04/StrataBench-v1-design.md",
+      "design_sha256": "1c0557bd81dddc514361274c57108d3267fdab68f78693bfdc677a5b0db20134",
+      "status": "reviewed",
+      "design_accepted": true,
+      "approved_for_implementation": true,
+      "scope": [
+        "独立Bench仓的stratabench.dataset/1、adapter/1、result/1本地runner/评分器/无记忆和词法及故意错误adapter",
+        "手算指标单元测试；固定Core基线本地application API隔离合成库适配和集成测试",
+        "PC30与安全/删除/冲突分开出结果及逐题人工审核支持"
+      ],
+      "dependencies": [
+        "E00登记精确设计SHA和本审核SHA，发布dataset/adapter/result三个协议冻结记录后实施",
+        "无需等待E05或全套模型栈；Core仅接文档，Bench保持独立仓库/bundle"
+      ],
+      "excluded_scope": [
+        "JEV result-import/1转换实现或真实结果导入",
+        "云请求、凭据读取、模型下载、生成模型比较",
+        "公开数据下载/许可认证、生产权限/数据库修改、质量通过/Gate B签核"
+      ],
+      "open_design_blockers": [],
+      "closure_evidence": [
+        "E00交叉复核E11已生效；本批输入核验及设计源码对照见相邻记录"
+      ],
+      "product_tests": "not_run",
+      "product_acceptance": false,
+      "gate_b_approved": false
+    }
+  },
+  {
+    "task": "E12",
+    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
+    "review_path": "docs/审查/E11/20261208-02-formal/E12-正式审核.json",
+    "review_sha256": "8bf9a86069c21d1eddca350bd96ccd7464765e522f71b25ef064179b7fd0e891",
+    "decision": {
+      "review_id": "E11-E12-LOCAL-01",
+      "reviewer": "E11 / 本聊天负责工程师",
+      "authority": {
+        "repository": "/Users/vizhangkk/Desktop/strata memory/strata-memory-dev",
+        "commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
+        "path": "docs/集成/E00/20261208-02-intake/E11-反馈.md"
+      },
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E12/strata-memory-dev",
+      "head": "ab3122c11beaddf3cad7dce801b14bb9b4daeed0",
+      "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
+      "design_sha": "c8b1a2aac34843eff1dc800a966840d239a69be0",
+      "design_path": "docs/设计/E12/真实宿主演示设计.md",
+      "design_sha256": "1cd91503c2866abe7e2ce65530a037ba896cd45b0af5668d6753b3a9ce8094a6",
+      "status": "reviewed",
+      "design_accepted": true,
+      "approved_for_implementation": true,
+      "scope": [
+        "在scripts/paperclip_demo/实现交互runner、单元测试及E12自有文档",
+        "固定产品基线和官方Paperclip 39ab339c76103f7731d7c6a9e81910985f3516a5，自有完整clone/依赖/合成库/回环端口的HTTP/process/Gateway/UI rehearsal、故障与清理测试",
+        "英文材料、人工操作与180–300秒媒体准备；实际人工签认另行留证"
+      ],
+      "dependencies": [
+        "所有实例/数据库/端口/依赖归E12独占；高负载时段避开E02预约",
+        "缺实际人工参与或媒体签认不得标人工验收通过；浏览器自动化单独标注",
+        "不依赖E05/E06/JEV冻结；变更基线内部辅助接口需重新审核"
+      ],
+      "excluded_scope": [
+        "公共产品修改、生产访问、真实模型或付费调用、JEV接线",
+        "Gate B或RC验收通过、发布tag、推送或上游PR"
+      ],
+      "open_design_blockers": [],
+      "closure_evidence": [
+        "E00交叉复核E11已生效；本批输入核验及设计源码对照见相邻记录"
+      ],
+      "product_tests": "not_run",
+      "product_acceptance": false,
+      "gate_b_approved": false
+    }
+  },
+  {
+    "task": "E08",
+    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
+    "review_path": "docs/审查/E11/20261208-02-formal/E08-正式审核.json",
+    "review_sha256": "eec9a48659559c632984773acd66b304c11dc510d93f5e7b11b992663e36748f",
+    "decision": {
+      "review_id": "E11-E08-DESIGN-01",
+      "reviewer": "E11 / 本聊天负责工程师",
+      "authority_commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "head": "2d20b37b53730cc761cba63584dfc33485f01d28",
+      "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
+      "design_sha": "21f1cc9648f670a107426831082cb19ce0f4bc54",
+      "design_path": "docs/设计/E08/evidence-design.md",
+      "design_sha256": "bb2d205c0bbc58359d7b621052ee7fee5328cfabc205badb40cf1a324d4c34b4",
+      "status": "blocked",
+      "design_accepted": true,
+      "approved_for_implementation": false,
+      "scope": [
+        "继续设计、字段映射及独立合成样本/oracle准备；不批准生产实现或新纯实现切片"
+      ],
+      "conclusion": "证据设计和43项静态攻击oracle方向可接受；不批准生产Resolver或新增纯实现切片。",
+      "dependencies": [
+        "E05/E00发布MIR/EvidenceRef、principal、policy/deletion revision及原子授权交付契约ID/冻结SHA",
+        "E00明确可信repository登记与approval/conflict映射维护主体、版本及加载信任边界",
+        "E08逐字段对齐resolve/verify/eligibility/reason/section及隐藏冲突策略，提交新设计SHA；E11复审后E00冻结Resolver"
+      ],
+      "excluded_scope": [
+        "生产模块、公共DTO、数据库迁移/持久化、应用/recall集成、运行验收通过声明"
+      ],
+      "open_findings": [],
+      "product_tests": "not_run",
+      "gate_b_approved": false
+    }
+  },
+  {
+    "task": "E09",
+    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
+    "review_path": "docs/审查/E11/20261208-02-formal/E09-正式审核.json",
+    "review_sha256": "0e51878f5b0a661b908f0d30b5c6e2d87a343c7d5424e23401128fc2c8153b4a",
+    "decision": {
+      "review_id": "E11-E09-DESIGN-01",
+      "reviewer": "E11 / 本聊天负责工程师",
+      "authority_commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
+      "head": "d21aeb97db47f2ba1058c438634cf308dbc1053c",
+      "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
+      "design_sha": "d21aeb97db47f2ba1058c438634cf308dbc1053c",
+      "design_path": "docs/设计/E09/双时态与有界关系图设计.md",
+      "design_sha256": "cd69f73f23392503225d92e0386c55450aeeeb840df3de3a07d995e171803667",
+      "status": "blocked",
+      "design_accepted": true,
+      "approved_for_implementation": false,
+      "scope": [
+        "继续设计、字段映射及独立合成样本/oracle准备；不批准生产实现或新纯实现切片"
+      ],
+      "conclusion": "时态/图设计逻辑与独立oracle方向可接受；生产temporal.py/graph.py及存储集成不批准。",
+      "dependencies": [
+        "E05/E00裁定逐端unknown与整区间valid_semantics映射；不得unknown转open，known-end-excludes暂仅语义oracle",
+        "E08/E00明确known_at历史内容采用当前资格，或提供历史审批版本接口；当时记录不等于当时审批",
+        "E05/E08准确冻结SHA及E00授权快照、当前删除、事务/CAS、返回栅栏契约；E09映射设计复审"
+      ],
+      "excluded_scope": [
+        "生产模块、公共DTO、数据库迁移/持久化、应用/recall集成、运行验收通过声明"
+      ],
+      "open_findings": [],
+      "product_tests": "not_run",
+      "gate_b_approved": false
+    }
+  },
+  {
+    "task": "E10",
+    "review_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E11/strata-memory-dev",
+    "review_commit": "0cf1c4964c5a053dbf2ebfbca40c32b078965897",
+    "review_path": "docs/审查/E11/20261208-02-formal/E10-正式审核.json",
+    "review_sha256": "ec4dd8278b4799fcc992b0db239ac9ee4cfce4480f8b5c58cd4cd210b76b740c",
+    "decision": {
+      "review_id": "E11-E10-DESIGN-01",
+      "reviewer": "E11 / 本聊天负责工程师",
+      "authority_commit": "ad5fc486885eff8ef8dd52adc7233554205852bd",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E10/strata-memory-dev",
+      "head": "27c79567e147b2e0479b1c22cbacd46d4a2ca621",
+      "base_sha": "125ea91c624671170fc87e308d307ae5e78c56a2",
+      "design_sha": "f8d6c69cd92c20d1053b4a106be6a6a7c1c677a1",
+      "design_path": "docs/设计/E10/design.md",
+      "design_sha256": "e2e52b398273e9cd9581f26ae1c7c5845b22f21e6d53c3b07731c32f6c2614ed",
+      "status": "needs_changes",
+      "design_accepted": false,
+      "approved_for_implementation": false,
+      "scope": [
+        "继续设计、字段映射及独立合成样本/oracle准备；不批准生产实现或新纯实现切片"
+      ],
+      "conclusion": "组合算法主体可接受；正式恢复用途资格映射需修订，生产validation.py/recovery_optimizer.py不批准。",
+      "dependencies": [
+        "E10关闭E11-D03：明确可信E08 eligibility的正向门禁及非eligible不得满足正式依据的规则和负例",
+        "E05可信MIR/scope/revision/删除，E08验证与用途资格，E09时间/图/完整性三个实际依赖分别取得契约ID和冻结SHA",
+        "E10逐字段映射并复审；dependencies方向需显式转换为前置优先，不直接套E09 source-first拓扑；E00明确最终输出授权栅栏"
+      ],
+      "excluded_scope": [
+        "生产模块、公共DTO、数据库迁移/持久化、应用/recall集成、运行验收通过声明"
+      ],
+      "open_findings": [
+        "E11-D03"
+      ],
+      "product_tests": "not_run",
+      "gate_b_approved": false
+    }
+  }
+]
