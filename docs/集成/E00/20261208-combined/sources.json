@@ -1,0 +1,94 @@
+{
+  "base_sha": "dde797a7ae727aa830f786e68f0aa33d1dbb5a1c",
+  "strategy": "Exact source snapshots of changed code/tests and required fixtures; source ownership preserved, no main dirty files",
+  "sources": [
+    {
+      "owner": "S1",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-03-s1/strata-memory-dev",
+      "source_sha": "46ca1ced3594e6c461644d8b2d2c3f43977b4f78",
+      "files": {
+        "scripts/control/s1_evidence.py": "4f561ba998ce5c7a66b9ab8c40d66ef8ae3ee832eb83fbc651f578ba68eb9584",
+        "strata_memory/control/__init__.py": "5c55a8da7727219baa42126de9f22ca92dd8bc156b466d61b60d1993228b6463",
+        "strata_memory/control/cli.py": "726ec4879274bb6136e31d0ebbdb1d2daf86b9daa4f3afea9894d7f8799d7522",
+        "strata_memory/control/contracts.py": "7fdb71721895f326dd76b3ab9669d6f87dd3fc85000b6dad1cc3b6fc178dcd60",
+        "strata_memory/control/lifecycle.py": "f835a3e235a08dbfa49c120bde632f632841982cb4b0c47817f9abcf11fc3d94",
+        "strata_memory/control/service.py": "af63b252fcab16e8e9ffc51310738479ca360708d4594d0ee3a10c72a80d08b1",
+        "strata_memory/control/store.py": "dc033b421f6056c1928c7c5b04566179198dfe8398dedccf16d310584f70f4ae",
+        "strata_memory/governance/project_access.py": "1d27f3ad7d03dc0e6222d37d67bd84645e5c11c6141260cb445d6bb0c4f5afef",
+        "tests/control/test_s1_acl_versions.py": "dbc89791cb830f0c94b3b9cda633e3980cb72870601edb22521d0b05ec7f1ced",
+        "tests/control/test_s1_crash_recovery.py": "fc9fc01cba48a6f1e5807e319dda2ca32aa6c9566176f9bc3a209b37234da46e",
+        "tests/control/test_s1_lifecycle.py": "d55a41cd2ed5c7b6080085a2bef5477e5d5e65f43095b4fa8df078dec02fe0ee",
+        "tests/control/test_s1_migration.py": "c4d27ea083580c678ac81896edc893d0fb0e826f76735cbb902921e839522397",
+        "tests/control/test_s1_snapshot.py": "54e30b63e53540f515ebfe648820875f45b0c6300386d09dfcf65f97f927e47b"
+      }
+    },
+    {
+      "owner": "E06",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-02-e06-package/strata-memory-dev",
+      "source_sha": "0a9a672221b83bc2b68966b1703d054e70829eee",
+      "files": {
+        "pyproject.toml": "e74e78ed144ba5aab6537b18c122fee906734462b97dd72e0c5599d6710700be",
+        "strata_memory/intelligence/configuration.py": "72dfe1f2131cafb66fb40154b4b6b55510df5e600abb0ddebca19c7abe536bd6",
+        "strata_memory/intelligence/profiles/intelligent.json": "42e091ffa0e3c2a36684aadb6228df972f833e55e08eaa31aa6807617f1f4283",
+        "strata_memory/intelligence/profiles/lite.json": "a0ee7841b8642d60c8cd9f6fb351a9a020df8841c98550c103355daea73f01ce",
+        "strata_memory/intelligence/profiles/openrouter-decision.json": "ba44440c578962c683c33830ce1cf870010574cbf0fbec7033055370392a9d88",
+        "strata_memory/intelligence/profiles/predictive-research.json": "48115f8738c2fa0a78ef01ecdea9bf98baf26927ce934ce22f5ad378fb8601eb",
+        "strata_memory/intelligence/profiles/standard.json": "179f674e2ca0bd974e3236a25beab3133e44212e6a9c93e974d00c0ecb365ca2",
+        "tests/test_intelligence_router.py": "b23535a92aaf6935caada00bac5aa84a4c989f51f5a4243145c0c3fd8a3b73c9"
+      }
+    },
+    {
+      "owner": "E05",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+      "source_sha": "7e82923f0ea7603d056c05582ef1aaae07cbb7bc",
+      "files": {
+        "docs/设计/E05/decision-profile-01/contract.md": "c998de9f7270606c7615a55d18bf32038a72ec43a41f1bb871fd54627e1c8de5",
+        "docs/设计/E05/decision-profile-01/error-oracles.json": "1784c403ecfa1f3917b41847b7605f176fb612b9a9360d3bfdddc6df893c066e",
+        "docs/设计/E05/decision-profile-01/golden-manifest.json": "162c179825cc77353edfa2f339226a7b5def3433da1381eb9383559dad0786bd",
+        "docs/设计/E05/decision-profile-01/make_golden.py": "1d6bceda34aced1634d4e20f4cb1dc310ba8a5ecee884c3faedc32148468b834",
+        "docs/设计/E05/decision-profile-01/three-types.request.json": "a3f3ef5f047e75fec4bb00950aadb042cb68c3718c201d2fcc82dd3c08c62811",
+        "docs/设计/E05/decision-profile-01/three-types.wire.json": "d09c2889618d13c0e9f9f0038d6a57531572f2d34a3e96169b4cdb2f22fef98f",
+        "docs/设计/E05/decision-profile-01/unicode-escapes.request.json": "9d25b0890cda386e870f26850ac80ea63cefdbf64cb806cd562592224840ac73",
+        "docs/设计/E05/decision-profile-01/unicode-escapes.wire.json": "ac06b23626d6640d5cda27022c9e922b47496e61b408f904c0f187a6b033507c",
+        "docs/设计/E05/fixtures.json": "723fdcc9058a9b5cc081278c56cc9c39c538a4cdf60990b7f164a9f6f43c2fca",
+        "strata_memory/algorithms/contracts.py": "5dbd7357b88539d17a994643a4df24221b04b5477fd099885e9740502d9b5321",
+        "strata_memory/algorithms/decision_contracts.py": "983f7ad79366692ec016c09dc29b9f5f677e6aa906202b681c841875965753b8",
+        "tests/test_algorithm_contracts.py": "e6f1f2bf515dcaa4c694a517cb9f1fccab121d36281b56125e0f26da3efac58f",
+        "tests/test_decision_contracts.py": "959bbda075efff43221e0dcfc36cbfffbd4e748de931607d0a237a71440bbbfa"
+      }
+    },
+    {
+      "owner": "E07",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E07/strata-memory-dev",
+      "source_sha": "753d2166b22432fe4dfd8b886c8bdebcb979f109",
+      "files": {
+        "docs/测试/E07/20261208-04-parser/error-oracles.json": "1784c403ecfa1f3917b41847b7605f176fb612b9a9360d3bfdddc6df893c066e",
+        "docs/测试/E07/20261208-04-parser/three-types.request.json": "a3f3ef5f047e75fec4bb00950aadb042cb68c3718c201d2fcc82dd3c08c62811",
+        "docs/测试/E07/20261208-04-parser/three-types.wire.json": "d09c2889618d13c0e9f9f0038d6a57531572f2d34a3e96169b4cdb2f22fef98f",
+        "docs/测试/E07/20261208-04-parser/unicode-escapes.request.json": "9d25b0890cda386e870f26850ac80ea63cefdbf64cb806cd562592224840ac73",
+        "docs/测试/E07/20261208-04-parser/unicode-escapes.wire.json": "ac06b23626d6640d5cda27022c9e922b47496e61b408f904c0f187a6b033507c",
+        "docs/测试/E07/fixtures/jev-cases.json": "d7ca14331c1b13b0e0e2776b830f9ac362bb59d4700445fc3b70c68f91a53e1d",
+        "strata_memory/intelligence/providers/openrouter_jev.py": "7dc06afc503c650b829afa8c0e06c7b6065857065dc1d252dedd8fa860bf6446",
+        "tests/test_openrouter_jev.py": "0c15878ce8be841bf4540b30d35768b07c0bf856b40aab1dadabc641aee43e01"
+      }
+    },
+    {
+      "owner": "E08",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E08/strata-memory-dev",
+      "source_sha": "1206af63a9dee0ed8649e293a70447bede8bab5e",
+      "files": {
+        "strata_memory/algorithms/evidence.py": "7c5b33fc02ccb312d86927b8cf8f76409294e69d203a32732f6f24733d46de5d",
+        "tests/test_evidence_authority.py": "b31b398b08f3958839d65f147a11f632f10568349e1dd1f6057ea7bb5b200268"
+      }
+    },
+    {
+      "owner": "E09",
+      "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E09/strata-memory-dev",
+      "source_sha": "e8f52d1908d5955865320157006dcae87bc6c86f",
+      "files": {
+        "strata_memory/algorithms/temporal.py": "965da85d9f1efece676fc0dabfc6cb59f72846f55b6bf02d3879c69cebca8e15",
+        "tests/test_temporal_graph.py": "ed57b572c57171ca372ac4e942223962a07bef9ddef2501b68e1b56fc5f8458a"
+      }
+    }
+  ]
+}
