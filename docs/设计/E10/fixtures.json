@@ -1,0 +1,366 @@
+{
+  "scope": "synthetic static oracle inputs; not MIR contract or production validation",
+  "cases": [
+    {
+      "name": "empty",
+      "items": [],
+      "budget": 0,
+      "required": [],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": []
+    },
+    {
+      "name": "mandatory_exact",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        }
+      ],
+      "budget": 3,
+      "required": [
+        "a"
+      ],
+      "required_coverage": [
+        "req"
+      ],
+      "conflicts": [],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "mandatory_short_one",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        }
+      ],
+      "budget": 2,
+      "required": [
+        "a"
+      ],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": null
+    },
+    {
+      "name": "shared_dependency",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        },
+        {
+          "id": "b",
+          "cost": 2,
+          "value": 4,
+          "dependencies": [
+            "a"
+          ],
+          "coverage": [],
+          "eligible": true
+        },
+        {
+          "id": "c",
+          "cost": 3,
+          "value": 5,
+          "dependencies": [
+            "a"
+          ],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 8,
+      "required": [
+        "a"
+      ],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "dependency_budget",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        },
+        {
+          "id": "b",
+          "cost": 2,
+          "value": 4,
+          "dependencies": [
+            "a"
+          ],
+          "coverage": [],
+          "eligible": true
+        },
+        {
+          "id": "c",
+          "cost": 3,
+          "value": 5,
+          "dependencies": [
+            "a"
+          ],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 6,
+      "required": [
+        "a"
+      ],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "name": "missing_dependency",
+      "items": [
+        {
+          "id": "b",
+          "cost": 2,
+          "value": 4,
+          "dependencies": [
+            "a"
+          ],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 9,
+      "required": [
+        "b"
+      ],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": null
+    },
+    {
+      "name": "revoked_required",
+      "items": [
+        {
+          "id": "a",
+          "cost": 1,
+          "value": 1,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": false
+        }
+      ],
+      "budget": 9,
+      "required": [
+        "a"
+      ],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": null
+    },
+    {
+      "name": "required_conflict",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        },
+        {
+          "id": "b",
+          "cost": 2,
+          "value": 4,
+          "dependencies": [
+            "a"
+          ],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 9,
+      "required": [
+        "a",
+        "b"
+      ],
+      "required_coverage": [],
+      "conflicts": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expected": null
+    },
+    {
+      "name": "missing_coverage",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        }
+      ],
+      "budget": 9,
+      "required": [],
+      "required_coverage": [
+        "other"
+      ],
+      "conflicts": [],
+      "expected": null
+    },
+    {
+      "name": "zero_cost",
+      "items": [
+        {
+          "id": "z",
+          "cost": 0,
+          "value": 2,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 0,
+      "required": [],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": [
+        "z"
+      ]
+    },
+    {
+      "name": "stable_tie",
+      "items": [
+        {
+          "id": "a",
+          "cost": 1,
+          "value": 1,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": true
+        },
+        {
+          "id": "b",
+          "cost": 1,
+          "value": 1,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 1,
+      "required": [],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "greedy_counterexample",
+      "items": [
+        {
+          "id": "a",
+          "cost": 3,
+          "value": 5,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": true
+        },
+        {
+          "id": "b",
+          "cost": 2,
+          "value": 3,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": true
+        },
+        {
+          "id": "c",
+          "cost": 2,
+          "value": 3,
+          "dependencies": [],
+          "coverage": [],
+          "eligible": true
+        }
+      ],
+      "budget": 4,
+      "required": [],
+      "required_coverage": [],
+      "conflicts": [],
+      "expected": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "mapped_zero_value_requirement",
+      "items": [
+        {
+          "id": "evidence",
+          "cost": 1,
+          "value": 0,
+          "dependencies": [],
+          "coverage": [
+            "req"
+          ],
+          "eligible": true
+        }
+      ],
+      "budget": 1,
+      "required": [
+        "evidence"
+      ],
+      "required_coverage": [
+        "req"
+      ],
+      "conflicts": [],
+      "expected": [
+        "evidence"
+      ]
+    }
+  ]
+}
