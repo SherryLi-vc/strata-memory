@@ -1,0 +1,29 @@
+{
+  "scope": "README.md、README.zh-CN.md及M1 handoff增量事实边界",
+  "decision": "accepted_bilingual_M1_pending_artifact_description",
+  "approved_for_documentation": true,
+  "must_fix": [],
+  "reasoning": [
+    "中英一致列08已验、S3仅控制预留/中止、W-A/B/C仅合成MockTransport且默认关闭；作者210/17与最终独立pending明确分开。",
+    "固定产品/wheel/08及独立S3/WC审核SHA准确；GitHub目标与分支明确，clone指令以发布后为条件，不冒称已push或release。",
+    "明确B2/真实模型/容量/生产/质量/Gate不属M1，完成后暂停；旧smoke脚本失败保留。",
+    "4dd6cc2至e42d81a仅README/证据/来源索引变化，未改产品字节，不触发测试重跑。"
+  ],
+  "documents": {
+    "README.zh-CN.md": "same_fixed_commit",
+    "handoff": "docs/测试/E00/M1/handoff.md"
+  },
+  "next_owner": "统筹",
+  "next_condition": "E03独立制品接受后仅将pending改为实际结论并附准确审核/独立证据；完成实际推送后才记已同步",
+  "next_action": "可执行纯文档事实更新，不需产品重跑；最终同步SherryLi-vc/strata-memory的milestone/m1-offline-integration由统筹负责",
+  "review_id": "E11-E00-M1-README-01",
+  "source": {
+    "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
+    "sha": "e42d81a5fd6c5c29bfbd9edd854793d89da0ba2c",
+    "path": "README.md",
+    "sha256": "d144a6074725df3a8e1cfd9718d3f6b925ada39d27c459836de9cb47c1b583db"
+  },
+  "product_runtime_this_review": "not_run",
+  "formal_reviewer": "E11",
+  "production_approval": false
+}

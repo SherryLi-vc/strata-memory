@@ -1,0 +1,44 @@
+{
+  "scope": "M1限定整体：已验08基础+S3-P1控制预留+RS1 W-A/B/C离线接线与固定安装制品",
+  "decision": "M1_scoped_offline_milestone_accepted_complete",
+  "approved_for_scoped_milestone": true,
+  "approved_for_candidate_integration": true,
+  "must_fix": [],
+  "product_sha": "4dd6cc29d5681e7aa8273051f7d4bc9b149981d7",
+  "wheel_sha256": "4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87",
+  "evidence_verification": {
+    "manifest_entries": 20,
+    "package_files": 93,
+    "actual_installed_imports": 52,
+    "fixed_helper_files": 4,
+    "independent_result": "5 passed / 0 failed",
+    "source_wheel_installed": "三者逐字相同；完整包集合与五模板齐备",
+    "dependencies": "Requires-Dist与此前05已验wheel一致；新target借用既有Python3.12依赖，不宣称全新3.11/3.12矩阵",
+    "commands": "真实pip --no-index --no-deps --no-compile安装；系统deny-network；仓库外-I runner；安装与测试exit0",
+    "runtime_this_review": "none"
+  },
+  "reasoning": [
+    "独立验证覆盖默认None无schema变化、无grant零handler、真实facade来源caller_asserted/not_checked与R2两键且无原始来源泄露、跨binding拒读。",
+    "两种S3标记分别拒绝open_existing和旧句柄降级；安装包真实prepare/abort永久control_prepare_only、无APPLY；安装包R2主序单项通过。",
+    "复用已正式接受单件、S3五项/WC七项独立证据、组合210与作者安装17；所有历史失败与局部修正保留，不重复整套。",
+    "M1合并和包源绑定已由efa40b5210baa70b427abfe53364efe038f41807接受，中英README e42d81a由d9378e7d8fb9a630b121b3a7f588419663e550a8接受；最终独立制品待件现关闭。"
+  ],
+  "exclusions": [
+    "B2、APPLY、生产信任/业务启用",
+    "真实模型/宿主全验收、容量成绩、质量评测或Gate提升",
+    "GitHub尚未由E11核验已推送；本结论不是发布成功回执"
+  ],
+  "next_owner": "统筹",
+  "next_condition": "无需新增技术许可；按用户既有授权复制固定证据、仅更新README实际验收事实并同步既定分支",
+  "next_action": "M1技术验收完成；统筹执行收尾同步后全部暂停。E11不再启动新审核/测试路线",
+  "review_id": "E11-M1-FINAL-01",
+  "source": {
+    "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/strata-memory-dev",
+    "sha": "4406a8ef38864d2c1151e946e1050befc18783d1",
+    "path": "docs/测试/E03/20261208-m1-install/handoff.md",
+    "sha256": "e7237f7cdc22ce0790f435e508fd0c335459845d93b3258c9fb9a795d1c34e5d"
+  },
+  "product_runtime_this_review": "not_run",
+  "formal_reviewer": "E11",
+  "production_approval": false
+}

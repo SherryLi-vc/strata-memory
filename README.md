@@ -33,7 +33,7 @@ Recall returns a short card. `expand_memory_detail` loads the chain: the new cla
 
 ## M1 integration status — 2026-12-08
 
-This branch, `milestone/m1-offline-integration`, prepares an offline integration milestone. It is not a published release. Strata owns memory, ACP owns task control, and the project repository owns engineering facts. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
+This branch, `milestone/m1-offline-integration`, has completed scoped technical acceptance of the M1 offline integration milestone. It is not a published release. Strata owns memory, ACP owns task control, and the project repository owns engineering facts. The goal is to retain a user's project memory when switching agents; shared identity and permission boundaries still apply.
 
 | Scope | Current evidence |
 |---|---|
@@ -41,17 +41,17 @@ This branch, `milestone/m1-offline-integration`, prepares an offline integration
 | Included baseline modules | Decision/Budget and evidence representations, local profiles, experimental control/configuration, private evidence consumer, R2 recall ranking and source annotations |
 | S3-P1 | Integrated after scoped source review. Control preparation and abort only, with no business-data APPLY |
 | RS1 W-A/B/C | Integrated after scoped source review; synthetic inputs and MockTransport only. Default controller remains disabled; no live model validation in M1 |
-| M1 artifact | New wheel built and installed: 210 affected source checks and 17 installed smoke checks passed. Final independent M1 acceptance pending |
+| M1 artifact | New wheel built and installed: 210 affected source checks and 17 installed smoke checks passed. Five final independent installed checks passed; E11 scoped acceptance complete |
 
-M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. These are author checks, not independent M1 acceptance.
+M1 product source: `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`. New wheel SHA-256: `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`. See [M1 integration evidence and synchronization instructions](docs/测试/E00/M1/handoff.md). The installed smoke initially failed before execution due to a harness syntax error; the corrected harness passed against the same wheel. Both logs are retained. Author checks and final independent acceptance are recorded separately: see [final acceptance](docs/审查/E11/20261208-81-M1-final/handoff.md) and [independent installation evidence](docs/测试/E03/20261208-m1-install/handoff.md).
 
 Baseline wheel SHA-256: `86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`. See [baseline source and author evidence](docs/测试/E00/20261208-combination-08/handoff.md). Independent scoped acceptance is recorded by E11 at `60c55975eb87414601dba6fb05b1263249c193f2`; it does not certify production readiness.
 
-M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The target repository is [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory). This local branch is awaiting coordinator publication; no release tag is claimed.
+M1 excludes B2 production trust activation, real model calls, capacity claims, Gate B promotion and a quality-benchmark pass. The internal configuration and evidence types do not confer production authorization. After the M1 handoff, further development requires the user's next direction. The target repository is [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory). The delivery branch is `milestone/m1-offline-integration`; no release tag or PyPI release is included.
 
 ## Obtain this milestone
 
-After the coordinator publishes the branch:
+Get the delivery branch:
 
 ```bash
 git clone --branch milestone/m1-offline-integration --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1
@@ -60,7 +60,7 @@ uv sync
 STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
 ```
 
-Before publication, use the supplied local checkout instead. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. S3 independent five-case evidence and W-C independent seven-case evidence were accepted at E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1` and `1263a3d27ef2add85e58d7280ef58bc263bf8677`. Final combined M1 artifact acceptance remains pending.
+You can also use the supplied local checkout. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. S3 independent five-case evidence and W-C independent seven-case evidence were accepted at E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1` and `1263a3d27ef2add85e58d7280ef58bc263bf8677`. The final M1 artifact passed E03 independent installation and E11 scoped acceptance at `c7d6656e896cc4f4be8d1dbcfada2d7fdeb6000c`.
 
 ## Quickstart
 

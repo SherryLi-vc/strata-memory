@@ -19,3 +19,8 @@ Wheel SHA256 `4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`�
 ## 交付边界
 
 M1是离线合成授权/MockTransport的集成候选，不是Gate B或生产验收。S3永久control_prepare_only，无APPLY。B2、真实模型、容量和生产启用排除。完成最终M1验收后暂停整体推进，等待用户安排。
+
+
+## 统筹最终验收记录
+
+M1 限定技术验收已完成。产品源码及 wheel 不变，E03 最终独立安装 5 项通过，93 个包文件和52个导入路径已核对；E11 最终裁决 c7d6656e896cc4f4be8d1dbcfada2d7fdeb6000c。上文“待验收/目标待确认”为作者交回时状态，现由本段更新。目标 https://github.com/SherryLi-vc/strata-memory，分支 milestone/m1-offline-integration。固定证据见 [最终裁决](../../../审查/E11/20261208-81-M1-final/handoff.md) 和 [独立安装](../../E03/20261208-m1-install/handoff.md)。统筹仅同步这个分支；无main合并、release或PyPI发布。M1之后整体暂停，待用户下一指令。

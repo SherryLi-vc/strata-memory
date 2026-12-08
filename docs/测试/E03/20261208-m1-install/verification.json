@@ -1,0 +1,32 @@
+{
+  "all_git_python_json_packaged": true,
+  "verified_files": 93,
+  "loaded_modules": 52,
+  "templates": [
+    "strata_memory/intelligence/profiles/intelligent.json",
+    "strata_memory/intelligence/profiles/lite.json",
+    "strata_memory/intelligence/profiles/openrouter-decision.json",
+    "strata_memory/intelligence/profiles/predictive-research.json",
+    "strata_memory/intelligence/profiles/standard.json"
+  ],
+  "dependencies_unchanged_from": "parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-02/wheel/strata_memory_mcp-2.2.1-py3-none-any.whl",
+  "requires_dist": [
+    "fastembed>=0.4.0; extra == \"local\"",
+    "httpx>=0.27.0",
+    "jsonschema==4.26.0; extra == \"remote\"",
+    "mcp<2,>=1.0.0",
+    "mcp==1.27.2; extra == \"remote\"",
+    "psutil>=5.9.0",
+    "psycopg2-binary>=2.9; extra == \"enterprise\"",
+    "pydantic>=2.0.0",
+    "pytest-asyncio>=0.23.0; extra == \"dev\"",
+    "pytest>=8.0.0; extra == \"dev\"",
+    "python-frontmatter>=1.1.0",
+    "pyyaml>=6.0",
+    "ruff>=0.5.0; extra == \"dev\"",
+    "sqlalchemy>=2.0; extra == \"enterprise\"",
+    "starlette==1.2.1; extra == \"remote\"",
+    "uvicorn==0.49.0; extra == \"remote\""
+  ],
+  "post_run_installed_hashes_unchanged": true
+}

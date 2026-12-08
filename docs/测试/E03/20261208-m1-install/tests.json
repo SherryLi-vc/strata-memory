@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/deny-network.sb",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/test-venv/bin/python",
+    "-I",
+    "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/runner.py"
+  ],
+  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
+    "TMPDIR": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    "PIP_CONFIG_FILE": "/dev/null"
+  },
+  "start": "2026-12-08T22:47:47.805661+08:00",
+  "elapsed": 0.8798992919999999,
+  "exit": 0
+}

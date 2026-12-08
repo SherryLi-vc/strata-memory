@@ -1,0 +1,38 @@
+{
+  "scope": "08+S3-P1+RS1 W-A/B/C三方合并及作者固定wheel绑定",
+  "decision": "accepted_scoped_combination_source_and_author_artifact",
+  "approved_for_candidate_integration": true,
+  "must_fix": [],
+  "evidence": {
+    "sha": "189511bffa3ca144e2a5f17bcc8035b09d417948",
+    "path": "docs/测试/E00/M1",
+    "wheel_sha256": "4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87",
+    "verified": "19证据manifest、14来源映射均匹配；93包内Python/JSON逐字对应固定产品源码和实际安装target；52实际导入路径均来自该target；五profile齐备",
+    "author_results": "210定向通过、17安装smoke通过；首次harness语法错误与退出1保留，修脚本不重建wheel",
+    "dependencies": "构建安装no-index/no-deps；pyproject与08未变，source依赖前后hash一致"
+  },
+  "reasoning": [
+    "open_existing保留is_file/symlink拒绝、strict resolve、mode=rw、禁止隐式创建；额外初始化本进程PermitAuthority，S3两表标记加入控制库拒绝。",
+    "WB PID-before-lock/唯一permit和truth锁内registry commit逐字沿已审修复；S3 reservation/trust_stage与固定原件相同。",
+    "来源presence逻辑提取私有helper，默认路径沿用；W-C在delivery_guard内调用，同tenant/user核验后仅布尔声明，不新增授信或原始source公开。",
+    "W-C对原已审源码只增加来源helper；recall对W-C基线只换回08已审_recall_rank_key等价实现；remote facade及scoring_signals与08逐字未变，R2两键投影保留。"
+  ],
+  "limits": [
+    "作者制品接受不替代E03最终独立安装；此处不称M1整体已完成或已发布",
+    "无真实模型/网络/生产启用、B2/容量/质量/Gate提升",
+    "本轮只静态与hash核验，无产品重跑"
+  ],
+  "next_owner": "统筹/E03",
+  "next_condition": "接收固定同wheel的独立安装证据；中英说明准确更新实际状态",
+  "next_action": "继续M1最后独立制品验收，不重审未变单件",
+  "review_id": "E11-E00-M1-COMBINATION-01",
+  "source": {
+    "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-10-m1/strata-memory-dev",
+    "sha": "4dd6cc29d5681e7aa8273051f7d4bc9b149981d7",
+    "path": "strata_memory/governance/project_access.py",
+    "sha256": "61940e0922610bc45d6aa2bdccf26dd9810560a90f65453e6f427140b39ef174"
+  },
+  "product_runtime_this_review": "not_run",
+  "formal_reviewer": "E11",
+  "production_approval": false
+}

@@ -1,0 +1,210 @@
+{
+  "strata_memory": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/__init__.py",
+    "sha256": "3a37893c8a5757ae9233ebddbb34ec77770cfc0be648b4e3d81104ef3cf64856"
+  },
+  "strata_memory.application": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/application/__init__.py",
+    "sha256": "1367bce3ef0000d7990802d6539a2c38f925f565395b31b834a2ef91c7b1500f"
+  },
+  "strata_memory.embedder_stamp": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/embedder_stamp.py",
+    "sha256": "7fecf090b151a78f00ace688b8a0befb21dd7287b5aba815c01d5ae09a4ca87f"
+  },
+  "strata_memory.config": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/config.py",
+    "sha256": "7ec5ce5f74341be4a7b3fe01145eb6ebaa6fa34238d00b67e2ee205611cda595"
+  },
+  "strata_memory.governance.secrets": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/secrets.py",
+    "sha256": "818e3f9eaf8aa3483c41e17f5ce58ca2198a17257a378629225f9399d289b9ff"
+  },
+  "strata_memory.governance.cbt_middleware": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/cbt_middleware.py",
+    "sha256": "217258f99222009d1a7ffa35f41c29d7a0e8da7cec6a54f6c7fddec4fd7d169b"
+  },
+  "strata_memory.governance.errors": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/errors.py",
+    "sha256": "9d62d7d411b259cade27297cea02c92cbf79027a994d971f5802a925f29073bb"
+  },
+  "strata_memory.governance.type_defaults": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/type_defaults.py",
+    "sha256": "5809e10ed9d562c12221fed3310dc950be0a4f278c74b038905b3548f9bdaf5e"
+  },
+  "strata_memory.governance.quality_kernel": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/quality_kernel.py",
+    "sha256": "a6180645b90af0bbb55633673908c887bfc791b5eaf90d4f3773c7c93ea38aa7"
+  },
+  "strata_memory.governance.source_pointer": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/source_pointer.py",
+    "sha256": "77962db1da541b6ccbde818b53f37d68ecdf0f48ee0489c99c8717c7258fe81e"
+  },
+  "strata_memory.governance": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/__init__.py",
+    "sha256": "8680f5211851a56286a5599364e5e606b5a100dfa6cce34f71e0dd5f50721089"
+  },
+  "strata_memory.storage": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/storage/__init__.py",
+    "sha256": "6baa00636b9493d5e776918b707fb060aa2e45ffb6e19c1f9c5a95e51ee7ce75"
+  },
+  "strata_memory.storage.project_state": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/storage/project_state.py",
+    "sha256": "e107f8c0ed7a9b558e59e9b4436b744e4ae2a0f53ef2da18f0f13e8124d48181"
+  },
+  "strata_memory.storage.truth_store": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/storage/truth_store.py",
+    "sha256": "6ed978bef298ce7e23eaba41283c376513acccbbccb4cbb363a3a88071f222eb"
+  },
+  "strata_memory.governance.project_access": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/project_access.py",
+    "sha256": "61940e0922610bc45d6aa2bdccf26dd9810560a90f65453e6f427140b39ef174"
+  },
+  "strata_memory.pipeline": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/__init__.py",
+    "sha256": "a8b9be4cd5b88ffb082ea9c794e3e351feb357e4cd432e1bd0a68246315b1829"
+  },
+  "strata_memory.embedding.base": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/embedding/base.py",
+    "sha256": "c50ea3fc20ba217e22e6471e4c81e36dbc837885517cae8c9a0d8d6b7fa11bc5"
+  },
+  "strata_memory.embedding": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/embedding/__init__.py",
+    "sha256": "d00dc8f624dbd92f8dc7f8f729c9ef440e5eff34c04db0eaa4f3c3cbc511b535"
+  },
+  "strata_memory.storage.sqlite_vectors": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/storage/sqlite_vectors.py",
+    "sha256": "fed241bdf66941e1d5503fa6ab9ad53a6cbfc9a8d0b28d3a05b88385b8c20010"
+  },
+  "strata_memory.pipeline.commit": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/commit.py",
+    "sha256": "4ccb18e81ca85f1c08467a9774863d5684a7f30c4fd0a8b0a417f7503530d7c6"
+  },
+  "strata_memory.ops.doctor": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/doctor.py",
+    "sha256": "b97cc5f997c3f855ef6e83db391b008891bf5b4788f47952e0540ea7f0f44fca"
+  },
+  "strata_memory.ops.hygiene": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/hygiene.py",
+    "sha256": "2dcd654e6771c1c345cfa28ffb523ada10f2ab005f30c283c52fc86c56e1481c"
+  },
+  "strata_memory.ops.migrate_v02": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/migrate_v02.py",
+    "sha256": "a89fe152fbb52f071573a01448a7b7e0d9257a377160a8bf9ca21a6e9205391e"
+  },
+  "strata_memory.ops.projection_state": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/projection_state.py",
+    "sha256": "de602a126a74a9a66a10bc871400230f09c2b3a785ba739d109822fabac39b29"
+  },
+  "strata_memory.ops.projection": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/projection.py",
+    "sha256": "0b35323062067dba36130bfee5ee35bf8e7abf57dc8760a963b367f46270999f"
+  },
+  "strata_memory.ops.rebuild": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/rebuild.py",
+    "sha256": "b5a3cc69a84d723bad26f3316107516fb0cc515b7c6f3abbe1521a8659d1c473"
+  },
+  "strata_memory.ops.stats": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/stats.py",
+    "sha256": "fdd452355040260132b2dde97ae0959aed0a46b9bad45dad48f31dae6652ecaa"
+  },
+  "strata_memory.ops": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/ops/__init__.py",
+    "sha256": "0944ab0c831d768c2c98d6a20cc90747f88374bce99dd69c7d7addfcb6ad92de"
+  },
+  "strata_memory.pipeline.forget": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/forget.py",
+    "sha256": "04f379db08f1ec314c0a67e2751358e53366a5d7a84a902ea7f67b46fb622b47"
+  },
+  "strata_memory.pipeline.lexical": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/lexical.py",
+    "sha256": "cc3bc5200dd42ce87d90b896f6975eb1db77009edfee3187a2b28c1e0f83ca12"
+  },
+  "strata_memory.pipeline.scoring_signals": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/scoring_signals.py",
+    "sha256": "f400a977bae6c72c785eed8d855a8f4f45c7f08c7171eb1593e9299a855e5183"
+  },
+  "strata_memory.pipeline.recall": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/recall.py",
+    "sha256": "6b58a57471b6fe7ec8bbf5629702cdd0d02f5d201e3ed5922ad48a604713ae04"
+  },
+  "strata_memory.application.project_memory": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/application/project_memory.py",
+    "sha256": "c41b0ae28fa5b005e53e2fd5c5913b7a7132c8d898d88894843d79ee786344d0"
+  },
+  "strata_memory.intelligence.contracts": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/intelligence/contracts.py",
+    "sha256": "a8651ab46b2572bf8549dad73e25584c08690ce11a7538eddf94667647bb03ee"
+  },
+  "strata_memory.intelligence.registry": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/intelligence/registry.py",
+    "sha256": "d93dc219011474fe47e53f8b2d03af3f305f54e7fa196509a73b366476ec3c19"
+  },
+  "strata_memory.intelligence": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/intelligence/__init__.py",
+    "sha256": "1eec2fae980a367fce056797ef772e45bbf45521c8f60724896bbfc2cba0726d"
+  },
+  "strata_memory.intelligence.providers.remote_semantic": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/intelligence/providers/remote_semantic.py",
+    "sha256": "16d571ff610a130115d1e8e29c4a78dea684c3e7f7b932952b8a8c799a10ae95"
+  },
+  "strata_memory.embedding.siliconflow_semantic": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/embedding/siliconflow_semantic.py",
+    "sha256": "4a6dd027815874f00b51e1b56ca334a9e08506ee8037587babd216104fc4b223"
+  },
+  "strata_memory.governance.remote_recall": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/governance/remote_recall.py",
+    "sha256": "1419718e0e0c5b55bd98c1610501ffa3f747b3576b8bdb30e0532a2f0b1db0aa"
+  },
+  "strata_memory.application.remote_semantic": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/application/remote_semantic.py",
+    "sha256": "aad5a719d51a897be6bc8a35dc67af7de48d1060c3ac1b2bd2c338ee6ea3ca39"
+  },
+  "strata_memory.remote": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/remote/__init__.py",
+    "sha256": "2b8ab993040c9f73c030715144ca568d16f4d50efc33eda82e3a0ac30ff7439b"
+  },
+  "strata_memory.remote.contracts": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/remote/contracts.py",
+    "sha256": "c770a27523bd22d3e5a09dcc20c8ede1c1d9128cf503145394a163216f8f48db"
+  },
+  "strata_memory.remote.facade": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/remote/facade.py",
+    "sha256": "98c15df6416f932587011c84dfc632e52252a45ca14f7b11e43193597e2bcd59"
+  },
+  "strata_memory.pipeline.scoring": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/pipeline/scoring.py",
+    "sha256": "8455a7acee74a24761ce81e372a6ca39f12eadcb8cb538dd12528ea39837488f"
+  },
+  "strata_memory.control": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/__init__.py",
+    "sha256": "5c55a8da7727219baa42126de9f22ca92dd8bc156b466d61b60d1993228b6463"
+  },
+  "strata_memory.control.contracts": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/contracts.py",
+    "sha256": "7fdb71721895f326dd76b3ab9669d6f87dd3fc85000b6dad1cc3b6fc178dcd60"
+  },
+  "strata_memory.control.lifecycle": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/lifecycle.py",
+    "sha256": "f835a3e235a08dbfa49c120bde632f632841982cb4b0c47817f9abcf11fc3d94"
+  },
+  "strata_memory.control.store": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/store.py",
+    "sha256": "dc033b421f6056c1928c7c5b04566179198dfe8398dedccf16d310584f70f4ae"
+  },
+  "strata_memory.control.service": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/service.py",
+    "sha256": "f1739fa4cc1c5ec69b7936711c9ca31efae2f33df3ecba547d4bb3317b844a0a"
+  },
+  "strata_memory.control.trust_stage": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/trust_stage.py",
+    "sha256": "528dd9207bad9f022c76c0857a4740ab0381ea384c2e51fd1d1c916f7695820d"
+  },
+  "strata_memory.control.reservation": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/reservation.py",
+    "sha256": "c3549b93a2e411bb1cc4ef8851a5cb85b270428c06eeb68c66daf5a0a280261d"
+  },
+  "strata_memory.control.trust_config": {
+    "path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E03/runs/20261208-m1-install-01/installed/strata_memory/control/trust_config.py",
+    "sha256": "c29a6615baabacfb6920d766b297bfd053be60142eee64577f1832373a41ee75"
+  }
+}

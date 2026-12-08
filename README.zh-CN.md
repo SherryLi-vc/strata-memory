@@ -20,7 +20,7 @@
 
 ## M1 集成状态 — 2026-12-08
 
-当前分支为 `milestone/m1-offline-integration`，正在准备离线集成里程碑，尚未发布。**Strata 负责记忆，ACP 负责任务控制，项目正式仓库负责工程事实。** 目标是在相同用户、项目和记忆库下切换 Agent 时继承记忆，同时保留身份与权限边界。
+当前分支为 `milestone/m1-offline-integration`，已完成 M1 离线里程碑的限定技术验收，未发布正式 release。**Strata 负责记忆，ACP 负责任务控制，项目正式仓库负责工程事实。** 目标是在相同用户、项目和记忆库下切换 Agent 时继承记忆，同时保留身份与权限边界。
 
 | 范围 | 当前证据 |
 |---|---|
@@ -28,17 +28,17 @@
 | 基线已包含 | Decision/Budget 与证据表示、本地 profiles、实验控制与配置、私有证据消费、R2 召回排序和来源标注 |
 | S3-P1 | 限定源码审核通过后已集成；仅控制预留与中止，不含业务数据 APPLY |
 | RS1 W-A/B/C | 限定源码审核通过后已集成；仅合成输入与 MockTransport，默认控制器关闭，M1 不做真实模型验证 |
-| M1 制品 | 新 wheel 已构建安装：210 项受影响源码检查、17 项安装 smoke 通过；M1 最终独立验收待完成 |
+| M1 制品 | 新 wheel 已构建安装：210 项受影响源码检查、17 项安装 smoke 通过；最终独立安装 5 项检查通过，E11 已完成限定验收 |
 
-M1 产品源码：`4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`。新 wheel SHA-256：`4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`。[M1 集成证据与同步说明](docs/测试/E00/M1/handoff.md)。首次安装 smoke 因验证脚本语法错误未执行测试；修正后复用同一 wheel 通过，失败与通过日志均保留。以上为作者验证，不冒充 M1 独立验收。
+M1 产品源码：`4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`。新 wheel SHA-256：`4b16e1591dd5716f5231f7b0beda73d103fb8d1968e51404c559b4b627643c87`。[M1 集成证据与同步说明](docs/测试/E00/M1/handoff.md)。首次安装 smoke 因验证脚本语法错误未执行测试；修正后复用同一 wheel 通过，失败与通过日志均保留。作者验证与最终独立验收分别记录，见[最终验收](docs/审查/E11/20261208-81-M1-final/handoff.md)及[独立安装证据](docs/测试/E03/20261208-m1-install/handoff.md)。
 
 08 wheel SHA-256：`86efddbd11f2fe0bda7010f9f686ddacbcab9b5cf791c31aa935120bc9e8d0d1`。[基线来源与作者证据](docs/测试/E00/20261208-combination-08/handoff.md)。E11 在 `60c55975eb87414601dba6fb05b1263249c193f2` 接受限定独立验收，不代表生产就绪。
 
-M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。目标仓库已确认为 [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory)。本地分支尚待统筹发布，不宣称已存在 release tag。
+M1 不包含 B2 生产信任启用、真实模型调用、容量结论、Gate B 晋升或质量评测通过。内部配置及证据类型不等于生产授权。M1 交回后暂停，等待用户安排。目标仓库已确认为 [SherryLi-vc/strata-memory](https://github.com/SherryLi-vc/strata-memory)。交付分支为 `milestone/m1-offline-integration`；没有 release tag 或 PyPI 发布。
 
 ## 获取本里程碑
 
-统筹发布分支后执行：
+获取此交付分支：
 
 ```bash
 git clone --branch milestone/m1-offline-integration --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1
@@ -47,7 +47,7 @@ uv sync
 STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
 ```
 
-发布前使用已提供的本地检出目录。准确复现受测产品请检出 `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`；后续提交仅补文档与证据。S3 独立五项、W-C 独立七项证据分别获 E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1`、`1263a3d27ef2add85e58d7280ef58bc263bf8677` 接受；最终 M1 组合制品仍待验收。
+也可使用已提供的本地检出目录。准确复现受测产品请检出 `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`；后续提交仅补文档与证据。S3 独立五项、W-C 独立七项证据分别获 E11 `ea56ccbfe445663b6d0caab4c981f99e8ca500e1`、`1263a3d27ef2add85e58d7280ef58bc263bf8677` 接受；最终 M1 组合制品已通过 E03 独立安装与 E11 `c7d6656e896cc4f4be8d1dbcfada2d7fdeb6000c` 限定验收。
 
 ## 快速开始
 
