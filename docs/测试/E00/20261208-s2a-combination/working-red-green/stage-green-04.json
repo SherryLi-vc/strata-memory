@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/tmp/strata-explore-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "tests/control/test_s2_stage.py"
+  ],
+  "start": "2026-12-08T13:19:43.369481+00:00",
+  "end": "2026-12-08T13:19:45.687971+00:00",
+  "exit": 0,
+  "file_sha256": {
+    "strata_memory/control/trust_stage.py": "b424c99889ebcb8e7548ada8d0773908a780f543a4f0e341e33b5ad1d0f4c3c1",
+    "tests/control/test_s2_stage.py": "7202df6c05e12251757e2dd2abd6567dc12c30e0f1db5aaee47186c54ea994f1"
+  }
+}

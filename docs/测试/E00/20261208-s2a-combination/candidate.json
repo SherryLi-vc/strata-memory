@@ -1,0 +1,25 @@
+{
+  "candidate_repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/strata-memory-dev",
+  "candidate_sha": "4e1c745dabd7d1673420a1c84c6f51422a264aad",
+  "s2_source_sha": "ea3b0b76d4fef5546da6141714fa880e14fb962f",
+  "design_sha": "9e78e4458675d968d65572efe66ac40f3b97d18e",
+  "review_sha": "eeb8f4ca377f3d6a344207a5cbe1f318a080bb5e",
+  "freeze_sha": "570f0ab412d1f976fd44dc67e86ce4dda3907643",
+  "contract": "strata.trust-stage/1",
+  "files": {
+    "strata_memory/control/trust_stage.py": "b424c99889ebcb8e7548ada8d0773908a780f543a4f0e341e33b5ad1d0f4c3c1",
+    "strata_memory/control/trust_cli.py": "e830e86652a4cdd7a912445c3290789bfb233c0cbaee9a486c983acd7bbeb2ba",
+    "tests/control/test_s2_stage.py": "f0b6490eb24a2643ceb258c5cd4f702d8fa07425dda6a09aab7a3beb3144b013",
+    "strata_memory/governance/project_access.py": "91a43dd0e773959f6b9b9bdb216578d767c5f79ac1f248b03e7962ab0055f532"
+  },
+  "tests": {
+    "s2": 54,
+    "combination": 199,
+    "subtests": 420
+  },
+  "wheel_sha256": "4203363ed02c086c5ac61ecbfa1954dc1bdb98dc93a392644dd2002aab928318",
+  "wheel_path": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/verification-wheel-01/wheel",
+  "promotion": false,
+  "formal_implementation_review": "pending",
+  "independent_acceptance": "pending"
+}

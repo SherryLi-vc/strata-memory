@@ -1,0 +1,21 @@
+{
+  "source_sha": "ea3b0b76d4fef5546da6141714fa880e14fb962f",
+  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-06-s2a/strata-memory-dev",
+  "argv": [
+    "/tmp/strata-explore-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/control/test_s2_stage.py"
+  ],
+  "started_at": "2026-12-08T13:20:23.076697+00:00",
+  "exit_code": 0,
+  "ended_at": "2026-12-08T13:20:25.534474+00:00",
+  "dependency_fingerprint_equal": true,
+  "source_clean_after": true,
+  "files": {
+    "stdout.log": "ee661ef80082aaa125a5294238b75fa6afe6deae041cebd13bb3551e957938c4",
+    "dependencies-after.json": "d1ac89de9da8ec56c5e73f2c196b9db2cf7e1434936d56b4afeb461f6d4d2f6b",
+    "dependencies-before.json": "d1ac89de9da8ec56c5e73f2c196b9db2cf7e1434936d56b4afeb461f6d4d2f6b"
+  }
+}

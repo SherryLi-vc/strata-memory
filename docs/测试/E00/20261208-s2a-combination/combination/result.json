@@ -1,0 +1,27 @@
+{
+  "source_sha": "4e1c745dabd7d1673420a1c84c6f51422a264aad",
+  "cwd": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-05-combined-increment/strata-memory-dev",
+  "argv": [
+    "/tmp/strata-explore-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/control/test_s2_stage.py",
+    "tests/control/test_s1_snapshot.py",
+    "tests/test_project_access.py",
+    "tests/test_evidence_authority.py",
+    "tests/test_recovery_optimizer.py",
+    "tests/test_temporal_graph.py",
+    "tests/test_budget_contracts.py"
+  ],
+  "started_at": "2026-12-08T13:20:36.629608+00:00",
+  "exit_code": 0,
+  "ended_at": "2026-12-08T13:20:50.667269+00:00",
+  "dependency_fingerprint_equal": true,
+  "source_clean_after": true,
+  "files": {
+    "stdout.log": "49a4a978304305f3a59d6c953d731c2122852bdada86fb936d55e0ce16bc1e87",
+    "dependencies-after.json": "d1ac89de9da8ec56c5e73f2c196b9db2cf7e1434936d56b4afeb461f6d4d2f6b",
+    "dependencies-before.json": "d1ac89de9da8ec56c5e73f2c196b9db2cf7e1434936d56b4afeb461f6d4d2f6b"
+  }
+}

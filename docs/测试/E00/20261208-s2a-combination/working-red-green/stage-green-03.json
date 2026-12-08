@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/tmp/strata-explore-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "tests/control/test_s2_stage.py"
+  ],
+  "start": "2026-12-08T13:17:50.476137+00:00",
+  "end": "2026-12-08T13:17:53.176929+00:00",
+  "exit": 0
+}
