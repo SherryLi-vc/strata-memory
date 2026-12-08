@@ -110,7 +110,8 @@ class ProjectAccessRegistry:
             if conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE name IN "
                 "('control_authority','control_bindings','control_principals','control_rule_set',"
-                "'control_purposes','activation_transition','control_migrations')"
+                "'control_purposes','activation_transition','control_migrations',"
+                "'trust_stage_candidates','trust_stage_audit')"
             ).fetchone():
                 raise ValueError("Controlled registry requires the experimental control service")
             yield conn
