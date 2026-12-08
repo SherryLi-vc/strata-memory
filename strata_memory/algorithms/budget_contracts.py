@@ -267,6 +267,9 @@ class _DTO:
         payload = _decode(payload)
         if type(payload) is not dict:
             _fail()
+        # Do not build/compare key sets until exact key types are established.
+        if any(type(key) is not str for key in payload):
+            _fail()
         names = {f.name for f in fields(cls)}
         if len(payload) != len(names) or set(payload) != names:
             _fail()

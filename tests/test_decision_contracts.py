@@ -319,3 +319,88 @@ class ResponseTests(DecisionCase):
         with self.assertRaises(self.c.DecisionContractError) as caught:
             self.c.parse_decision_request(payload)
         self.assertNotIn("private-secret", str(caught.exception))
+
+
+class DecisionKeyBoundaryTests(DecisionCase):
+    def test_custom_keys_preflight_and_revalidation(self):
+        from dataclasses import fields
+
+        calls = []
+
+        class BadKey:
+            def __init__(self, name):
+                self.name = name
+
+            def __hash__(self):
+                calls.append("hash")
+                return hash(self.name)
+
+            def __eq__(self, other):
+                calls.append("eq")
+                raise RuntimeError("synthetic key callback")
+
+        class BadString(str):
+            def __hash__(self):
+                calls.append("hash")
+                return hash(str(self))
+
+            def __eq__(self, other):
+                calls.append("eq")
+                raise RuntimeError("synthetic string callback")
+
+        def reject(fn):
+            with self.assertRaises(self.c.DecisionContractError) as cm:
+                fn()
+            self.assertEqual((cm.exception.code, cm.exception.field), ("INPUT_INVALID", "record"))
+
+        for kind in (BadKey, BadString):
+            for name in ("questions", "answers", "type"):
+                bad = {kind(name): None}
+                calls.clear()
+                reject(lambda: self.c.RequestedModel.from_mapping(bad))
+                payload = json.loads((VECTORS / "three-types.request.json").read_bytes())
+                payload["questions"][0] = bad
+                reject(lambda: self.c.parse_decision_request(payload))
+                req = self.request()
+                args = {f.name: getattr(req, f.name) for f in fields(req)}
+                args["questions"] = (bad,)
+                reject(lambda: self.c.DecisionRequest(**args))
+                object.__setattr__(req, "questions", (bad,))
+                reject(lambda: self.c.validate_jev_request(req))
+                reject(lambda: self.c.encode_jev_request(req))
+                self.assertEqual(calls, [])
+        # Preserve known sequence-limit priority over invalid member values.
+        payload = json.loads((VECTORS / "three-types.request.json").read_bytes())
+        payload["questions"] = [object()] * 33
+        with self.assertRaises(self.c.DecisionContractError) as cm:
+            self.c.parse_decision_request(payload)
+        self.assertEqual(cm.exception.code, "INPUT_LIMIT")
+
+    def test_answer_key_boundary(self):
+        calls = []
+
+        class BadKey:
+            def __hash__(self):
+                return hash("answers")
+
+            def __eq__(self, other):
+                calls.append("eq")
+                raise RuntimeError("synthetic key callback")
+
+        bad = {BadKey(): None}
+        calls.clear()
+        req = self.request()
+        data = dict(
+            contract_version="strata.decision/1",
+            request_id=req.request_id,
+            status="ok",
+            reason=None,
+            answers=(bad,),
+            model=self.c.ModelIdentity("openrouter", self.c.MODEL, None, None, None, None),
+            usage=None,
+            generated_at="2026-12-08T00:00:00Z",
+        )
+        with self.assertRaises(self.c.DecisionContractError) as cm:
+            self.c.DecisionResponse(**data, request=req, profile="generic")
+        self.assertEqual((cm.exception.code, cm.exception.field), ("INPUT_INVALID", "record"))
+        self.assertEqual(calls, [])

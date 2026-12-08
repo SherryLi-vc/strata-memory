@@ -331,3 +331,44 @@ class BudgetBoundaryTests(unittest.TestCase):
         with self.assertRaises(self.c.BudgetContractError):
             self.c.MarkUncertainCommand("reservation", "instance", "request", 1, "free")
         self.assertEqual(set(self.c.BudgetState), {"reserved", "dispatched", "settled", "cancelled", "uncertain"})
+
+
+class BudgetKeyBoundaryTests(unittest.TestCase):
+    def test_custom_keys_before_field_set(self):
+        from strata_memory.algorithms import budget_contracts as c
+
+        calls = []
+
+        class BadKey:
+            def __hash__(self):
+                calls.append("hash")
+                return hash("gateway")
+
+            def __eq__(self, other):
+                calls.append("eq")
+                raise RuntimeError("synthetic key callback")
+
+        class BadString(str):
+            def __hash__(self):
+                calls.append("hash")
+                return hash("gateway")
+
+            def __eq__(self, other):
+                calls.append("eq")
+                raise RuntimeError("synthetic string callback")
+
+        for key in (BadKey(), BadString("gateway")):
+            bad = {key: "local", "requested_model": "synthetic"}
+            calls.clear()
+            with self.assertRaises(c.BudgetContractError) as cm:
+                c.BudgetModel.from_mapping(bad)
+            self.assertEqual((cm.exception.code, cm.exception.field), ("INVALID_SHAPE", "record"))
+            data = binding()
+            data["model"] = bad
+            with self.assertRaises(c.BudgetContractError):
+                c.BudgetBinding.from_mapping(data)
+            value = c.BudgetBinding.from_mapping(binding())
+            object.__setattr__(value, "model", bad)
+            with self.assertRaises(c.BudgetContractError):
+                c.validate_budget_fields(value)
+            self.assertEqual(calls, [])

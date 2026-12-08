@@ -1,0 +1,14 @@
+{
+  "repository": "/Users/vizhangkk/Desktop/strata memory/parallel-development/E05/strata-memory-dev",
+  "source_sha": "323756bab53a981070ba45896431f9ffa31f1517",
+  "review_sha": "b13e3da63ed342d848562c96ff3de20a47eddb3a",
+  "files": {
+    "strata_memory/algorithms/decision_contracts.py": "1108ce1d149c4cc663cdf9fcea0d176630f99e127b0cbc415989e3c9ffa39811",
+    "strata_memory/algorithms/budget_contracts.py": "28e4c0a61a32bb22759e64f87047ab4ba94b157c42270cabf4ca2092a85bd0b6",
+    "tests/test_decision_contracts.py": "f0c597998a93a9a10cb1239c233bd21ae1bb8332d6085f9e6e12abdf89f10364",
+    "tests/test_budget_contracts.py": "3e0ea645dae8f9edd8d80be14ce1b962e3be9279b1c4563b4a4f69ff7fad6184"
+  },
+  "parent_equal": true,
+  "E06_bridge": "7c58bc4 author passed; formal binding coordinator parallel",
+  "production_approval": false
+}

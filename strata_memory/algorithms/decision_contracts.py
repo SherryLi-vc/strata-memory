@@ -206,10 +206,18 @@ def _measure(value):
     visit(value, 0)
 
 
+def _plain_keys(value):
+    # Exact dict may still contain callback-bearing collision keys. Iterating
+    # key types does not hash/compare them; do it before named lookup or sets.
+    if type(value) is not dict or any(type(key) is not str for key in value):
+        _fail()
+
+
 def _preflight(value, depth=0):
     if depth > 16:
         _fail("INPUT_LIMIT")
     if type(value) is dict:
+        _plain_keys(value)
         # Only called on DTO structures, not arbitrary provider metadata.
         for key in ("questions", "answers", "criteria", "probabilities"):
             if key in value and value[key] is not None:
@@ -350,6 +358,7 @@ def _question(value):
         return _typed(type(value), value)
     if type(value) is not dict:
         _fail()
+    _plain_keys(value)
     tag = value.get("type")
     if type(tag) is not str:
         _fail()
@@ -485,6 +494,7 @@ def _answer(value):
         return _typed(type(value), value)
     if type(value) is not dict:
         _fail()
+    _plain_keys(value)
     tag = value.get("type")
     if type(tag) is not str:
         _fail()
