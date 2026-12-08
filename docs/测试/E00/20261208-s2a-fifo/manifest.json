@@ -1,0 +1,8 @@
+{
+  "result.json": "c37b990f3dfd68cbce884d267b2c5e795b712390187b3bf74fd9da27705cdc88",
+  "red.log": "a4135aea2c64129582a80b6e402cd249bde63dc1fd48954576d58464e6fb6c46",
+  "stdout.log": "8ed5ee1f36519767dac92e0f9772d9bc488f8da1a8ca67351f81688361e81d2e",
+  "dependencies-after.json": "d1ac89de9da8ec56c5e73f2c196b9db2cf7e1434936d56b4afeb461f6d4d2f6b",
+  "dependencies-before.json": "d1ac89de9da8ec56c5e73f2c196b9db2cf7e1434936d56b4afeb461f6d4d2f6b",
+  "handoff.md": "5c511b2d0b181050adc7b5bccf7e5f2a2a21d6709b90f35d1f28fc8d3dd9d059"
+}
