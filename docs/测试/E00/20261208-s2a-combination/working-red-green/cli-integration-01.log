@@ -1,0 +1,38 @@
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_real_admin_cli_migrate_stage_and_read __________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-228/test_real_admin_cli_migrate_st0')
+capsys = <_pytest.capture.CaptureFixture object at 0x10374be00>
+
+    def test_real_admin_cli_migrate_stage_and_read(tmp_path,capsys):
+>       from test_s2_stage import setup_experiment, declarations
+
+../s2a-evidence/test_cli_draft.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/strata-explore-venv/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Isolated S2-A candidate declarations, never production approvals."""
+    import copy
+    from dataclasses import asdict
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+    import sqlite3
+    import time
+    from uuid import uuid4
+    
+    import pytest
+    
+    from strata_memory.control import contracts as c
+    from strata_memory.control.store import ControlStore, LEGACY_DDL
+>   from strata_memory.control.trust_stage import TrustStageService, TrustStageInitializationError
+E   ImportError: cannot import name 'TrustStageService' from 'strata_memory.control.trust_stage' (/Users/vizhangkk/Desktop/strata memory/parallel-development/E00/candidates/20261208-06-s2a/strata-memory-dev/strata_memory/control/trust_stage.py)
+
+tests/control/test_s2_stage.py:16: ImportError
+=========================== short test summary info ============================
+FAILED ../s2a-evidence/test_cli_draft.py::test_real_admin_cli_migrate_stage_and_read
+1 failed, 6 passed in 0.13s

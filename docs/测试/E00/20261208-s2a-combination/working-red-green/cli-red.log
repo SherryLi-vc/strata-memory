@@ -1,0 +1,77 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_cli_rejects_missing_experimental_flag_without_opening_bootstrap _____
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_cli_rejects_missing_exper0')
+capsys = <_pytest.capture.CaptureFixture object at 0x106eba5a0>
+
+    def test_cli_rejects_missing_experimental_flag_without_opening_bootstrap(tmp_path, capsys):
+        try:
+>           cli=importlib.import_module('strata_memory.control.trust_cli')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'strata_memory.control.trust_cli'
+import_ = <function _gcd_import at 0x10434c0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'strata_memory.control.trust_cli'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_cli_rejects_missing_exper0')
+capsys = <_pytest.capture.CaptureFixture object at 0x106eba5a0>
+
+    def test_cli_rejects_missing_experimental_flag_without_opening_bootstrap(tmp_path, capsys):
+        try:
+            cli=importlib.import_module('strata_memory.control.trust_cli')
+        except ModuleNotFoundError:
+>           pytest.fail('S2 CLI not implemented')
+E           Failed: S2 CLI not implemented
+
+parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py:11: Failed
+____ test_staging_marker_disallows_legacy_downgrade[trust_stage_candidates] ____
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_staging_marker_disallows_0')
+marker = 'trust_stage_candidates'
+
+    @pytest.mark.parametrize('marker',['trust_stage_candidates','trust_stage_audit'])
+    def test_staging_marker_disallows_legacy_downgrade(tmp_path,marker):
+        path=tmp_path/'registry.db';registry=ProjectAccessRegistry(path)
+        with sqlite3.connect(path) as connection:connection.execute('CREATE TABLE '+marker+'(id TEXT)')
+>       with pytest.raises(ValueError,match='Controlled registry'):ProjectAccessRegistry.open_existing(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py:23: Failed
+______ test_staging_marker_disallows_legacy_downgrade[trust_stage_audit] _______
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_staging_marker_disallows_1')
+marker = 'trust_stage_audit'
+
+    @pytest.mark.parametrize('marker',['trust_stage_candidates','trust_stage_audit'])
+    def test_staging_marker_disallows_legacy_downgrade(tmp_path,marker):
+        path=tmp_path/'registry.db';registry=ProjectAccessRegistry(path)
+        with sqlite3.connect(path) as connection:connection.execute('CREATE TABLE '+marker+'(id TEXT)')
+>       with pytest.raises(ValueError,match='Controlled registry'):ProjectAccessRegistry.open_existing(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py:23: Failed
+=========================== short test summary info ============================
+FAILED parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py::test_cli_rejects_missing_experimental_flag_without_opening_bootstrap
+FAILED parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py::test_staging_marker_disallows_legacy_downgrade[trust_stage_candidates]
+FAILED parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py::test_staging_marker_disallows_legacy_downgrade[trust_stage_audit]
+3 failed in 0.14s

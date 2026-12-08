@@ -1,0 +1,19 @@
+strata_memory.control.trust_stage installed import PASS
+strata_memory.control.trust_cli installed import PASS
+strata_memory.algorithms.budget_contracts installed import PASS
+strata_memory.algorithms.graph installed import PASS
+strata_memory.algorithms.recovery_optimizer installed import PASS
+strata_memory.control.service installed import PASS
+strata_memory.algorithms.contracts installed import PASS
+strata_memory.algorithms.evidence installed import PASS
+strata_memory.algorithms.temporal installed import PASS
+strata_memory.algorithms.decision_contracts installed import PASS
+strata_memory.intelligence.providers.openrouter_jev installed import PASS
+strata_memory.intelligence.configuration installed import PASS
+E07 real E05 DTO installed roundtrip PASS
+installed S2-A isolated stage/read remains unverified PASS
+lite installed profile disabled PASS
+standard installed profile disabled PASS
+intelligent installed profile disabled PASS
+predictive-research installed profile disabled PASS
+openrouter-decision installed profile disabled PASS

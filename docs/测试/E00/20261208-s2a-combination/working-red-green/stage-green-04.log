@@ -1,0 +1,4 @@
+..................................kill-point:stage_before_commit
+.kill-point:stage_after_commit
+............
+47 passed in 2.10s

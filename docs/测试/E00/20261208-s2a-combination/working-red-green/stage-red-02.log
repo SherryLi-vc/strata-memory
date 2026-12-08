@@ -1,0 +1,45 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_node_budget_rejects_before_json_decoder _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1052e6ba0>
+
+    def test_node_budget_rejects_before_json_decoder(monkeypatch):
+        from strata_memory.control import trust_stage as t
+        def forbidden(*args,**kwargs):raise AssertionError('decoder must not run')
+        monkeypatch.setattr(t.json,'loads',forbidden)
+>       with pytest.raises(t._Failure) as exc:t._parse(b'['+b'0,'*100000+b'0]',t.MANIFEST_LIMIT,t._Budget())
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/control/test_s2_stage.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+strata_memory/control/trust_stage.py:156: in _parse
+    value = json.loads(raw.decode('utf-8'), object_pairs_hook=pairs, parse_int=integer,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0...0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]',)
+kwargs = {'object_pairs_hook': <function _parse.<locals>.pairs at 0x1052c80e0>, 'parse_constant': <function _parse.<locals>.rej...oat': <function _parse.<locals>.reject at 0x105497e20>, 'parse_int': <function _parse.<locals>.integer at 0x105497ec0>}
+
+>   def forbidden(*args,**kwargs):raise AssertionError('decoder must not run')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: decoder must not run
+
+tests/control/test_s2_stage.py:140: AssertionError
+__________________________ test_utc_only_ascii_digits __________________________
+
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-230/test_utc_only_ascii_digits0')
+
+    def test_utc_only_ascii_digits(tmp_path):
+        s,_,_,a=migrated(tmp_path);config,manifest=declarations()
+        manifest['approvals'][0]['valid_from']='２０２０-01-01T00:00:00.000000Z'
+>       assert stage(s,a,config,manifest).status=='unavailable'
+E       AssertionError: assert 'staged_unverified' == 'unavailable'
+E         
+E         - unavailable
+E         + staged_unverified
+
+tests/control/test_s2_stage.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED tests/control/test_s2_stage.py::test_node_budget_rejects_before_json_decoder
+FAILED tests/control/test_s2_stage.py::test_utc_only_ascii_digits - Assertion...
+2 failed in 0.12s
