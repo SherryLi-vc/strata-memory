@@ -1,0 +1,9 @@
+{
+  "implementation_commit": "6ecbabfa50664621119b8e355219a0ca05b32028",
+  "source_sha256": {
+    "strata_memory/intelligence/contracts.py": "a8651ab46b2572bf8549dad73e25584c08690ce11a7538eddf94667647bb03ee",
+    "strata_memory/intelligence/registry.py": "d93dc219011474fe47e53f8b2d03af3f305f54e7fa196509a73b366476ec3c19",
+    "strata_memory/intelligence/__init__.py": "1eec2fae980a367fce056797ef772e45bbf45521c8f60724896bbfc2cba0726d",
+    "tests/test_intelligence_registry.py": "9fcbad7145940ff9600dc3e1abf4c78f0553365f728792ec8809bbd5d1f6a545"
+  }
+}

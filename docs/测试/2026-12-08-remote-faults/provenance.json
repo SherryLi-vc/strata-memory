@@ -1,0 +1,6 @@
+{
+  "implementation_commit": "cb6c9888a3c7db1f7fb42cc7825b15544cb26fe1",
+  "source_sha256": {
+    "tests/test_remote_faults.py": "151f1d4ba6d6f19c44525ef1fc747c758e295be4508b02b79ef7a4b4d6581b62"
+  }
+}

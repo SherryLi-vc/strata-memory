@@ -48,4 +48,4 @@ Checks cover approvals, cross-Agent recovery after restart, current/history deci
 
 ## Disable or roll back
 
-Disable the Paperclip connection and Agent grants, revoke the Strata credential, then stop the remote service. This does not delete provider memories. Use the existing scoped administrative interface for deletion. Backup restoration requires separate validation: an old backup can restore deleted facts, and automatic deletion-record replay after restoration is not implemented. Existing stdio usage remains independent.
+Disable the Paperclip connection and Agent grants, revoke the Strata credential, then stop the remote service. This does not delete provider memories. Use the existing scoped administrative interface for deletion. Raw backup restoration can restore deleted facts. Use the [offline recovery protocol](../../docs/backup-recovery.md) to merge current deletion records into a new disabled instance; it requires the current source database and a maintenance window. Source-loss recovery remains unsupported. Existing stdio usage remains independent.
