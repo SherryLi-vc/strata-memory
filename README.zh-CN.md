@@ -56,6 +56,8 @@ SQLite — 记忆的权威存储
 - **工程交接**。把 Git 工作断点和下一步写入项目记录，切换客户端前可以检查代码变化、预览恢复内容。[用临时仓库试跑](docs/development-checkpoint.md)。
 - **项目访问**。可选远程服务和 [Node 客户端](sdk/typescript/README.md)使用单独的项目绑定。个人配置适用于同一位受信任的操作者。
 
+[复现 R1 开发验证](docs/verification/development-r1.md)，覆盖删除、索引一致性和 REST 客户端输入限制。
+
 [工程验证索引](docs/verification/README.md)保留了 M1 和 Paperclip 的历史结果。当前开发版仍需分别完成真实宿主、模型质量、容量、生产授权和用户验收。
 
 ## 源码安装

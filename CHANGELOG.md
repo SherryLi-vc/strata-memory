@@ -2,6 +2,8 @@
 
 ## Unreleased · development/v1.2-r1
 
+- Added shared local hash profiles for Claude Code and Codex and checks for stale managed Markdown.
+- Guarded index updates against concurrent deletion. Conflicting deletion selectors are rejected. The local REST client limits outbound JSON to 1 MiB and 128 container levels.
 - Added local Git checkpoint, scoped change inspection, recovery preview and handoff commands.
 - Added time-aware history, source verification, local rule checks and explicit review of suggested changes.
 - Included project-client interoperability, offline setup and developer installation checks. Package version remains 2.2.1 until a separate release decision.

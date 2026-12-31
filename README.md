@@ -56,6 +56,8 @@ Use `development/v1.2-r1` to develop against this checkout. V1.2 R1 identifies t
 - **Engineering handoff.** Capture a Git checkpoint and the next step, inspect changes made since capture and review the recovery packet before switching clients. [Try a disposable repository](docs/development-checkpoint.md).
 - **Project access.** The optional remote service and [Node client](sdk/typescript/README.md) use separate project bindings. The personal profile assumes one trusted operator.
 
+[Reproduce the R1 development checks](docs/verification/development-r1.md) for deletion, index consistency and REST client limits.
+
 The [engineering verification index](docs/verification/README.md) preserves historical M1 and Paperclip results. Those checks do not certify this checkout. Live-agent quality, production authorization, capacity and user acceptance remain outside the development claim.
 
 ## Install from source
