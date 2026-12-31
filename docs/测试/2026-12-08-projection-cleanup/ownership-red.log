@@ -2,7 +2,7 @@
 =================================== FAILURES ===================================
 ________________ test_scope_marker_alone_does_not_own_user_note ________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106d77020>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-12/test_scope_marker_alone_does_n0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106d77020>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-12/test_scope_marker_alone_does_n0'))
 
     def test_scope_marker_alone_does_not_own_user_note(env):
         store, root = env
@@ -17,7 +17,7 @@ E       Failed: DID NOT RAISE <class 'ValueError'>
 tests/test_projection_cleanup.py:236: Failed
 _____________ test_unregistered_legacy_user_is_not_certified_clean _____________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106d75c10>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-12/test_unregistered_legacy_user_0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106d75c10>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-12/test_unregistered_legacy_user_0'))
 
     def test_unregistered_legacy_user_is_not_certified_clean(env):
         store, root = env

@@ -16,7 +16,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..config import Config
-from ..embedding import EmbeddingProvider
+from ..embedder_stamp import identity_for, incompatibility
+from ..embedding import EmbeddingProvider, e5
+from ..embedding.local import query_vector
 from ..storage.markdown import estimate_tokens, read_l0_profile, read_l1_diary
 from ..storage.sqlite_vectors import SqliteVectorStore
 
@@ -57,11 +59,18 @@ async def wake_up(
     l2_results = []
     negative_count = 0
     if context_depth == "deep":
-        query_vec = await embed_provider.embed(query)
+        query_vec = await query_vector(embed_provider, query)
+        if getattr(embed_provider, "model", None) in e5.PROFILES:
+            ident = identity_for(config.embedding, embed_provider)
+            if ident["model"] != embed_provider.model or incompatibility(
+                chroma.persist_dir, ident, vector_count=chroma.count()
+            ):
+                raise ValueError("EMBEDDER_MISMATCH")
         l2_results = chroma.query(
             query_embedding=query_vec,
             top_k=limit * 2,  # Oversample to account for negative schema filtering
             where={"wing": wing},
+            **({"adjusted_dot": True} if getattr(embed_provider, "backend", None) in e5.PROFILES.values() else {}),
         )
         if l2_results:
             parts.append("## Related Memories (L2 Semantic)\n")

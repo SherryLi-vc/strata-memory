@@ -44,6 +44,25 @@ def _ops(values):
     return sorted(set(values))
 
 
+def _stored_policy(allowed_ops, expires_at):
+    """Validate persisted policy without accepting JSON objects or SQLite coercions."""
+    if not isinstance(allowed_ops, str):
+        raise ValueError("Invalid stored policy")
+    try:
+        values = json.loads(allowed_ops)
+    except (ValueError, RecursionError):
+        # Raise outside the handler so decoder details are not retained as exception context.
+        values = None
+    if (
+        not isinstance(values, list)
+        or any(type(value) is not str or value not in OPS for value in values)
+        or len(values) != len(set(values))
+    ):
+        raise ValueError("Invalid stored policy")
+    _expiry(expires_at)
+    return set(values)
+
+
 def _identity(value, *, empty=False):
     if (
         not isinstance(value, str)
@@ -204,9 +223,9 @@ class ProjectAccessRegistry:
     @staticmethod
     def _issue(conn, binding_id, expires_at, allowed_ops):
         row = conn.execute("SELECT * FROM bindings WHERE binding_id=?", (binding_id,)).fetchone()
-        if not row or row["expires_at"] <= time.time():
+        if not row:
             raise ValueError("Binding must be active")
-        current = set(json.loads(row["allowed_ops"]))
+        current = _stored_policy(row["allowed_ops"], row["expires_at"])
         requested = (DEFAULT_OPS & current) if allowed_ops is None else set(_ops(allowed_ops))
         if not requested <= current:
             raise ValueError("Credential permissions exceed binding policy")
@@ -234,14 +253,13 @@ class ProjectAccessRegistry:
                 JOIN bindings b ON b.binding_id=c.binding_id WHERE c.token_hash=?""",
             (digest,),
         ).fetchone()
-        if (
-            not row
-            or not hmac.compare_digest(row["token_hash"], digest)
-            or row["revoked"]
-            or row["credential_expiry"] <= time.time()
-            or row["expires_at"] <= time.time()
-        ):
+        if not row or not hmac.compare_digest(row["token_hash"], digest) or row["revoked"]:
             raise _unauthenticated()
+        try:
+            _stored_policy(row["credential_ops"], row["credential_expiry"])
+            _stored_policy(row["allowed_ops"], row["expires_at"])
+        except (TypeError, ValueError):
+            raise _unauthenticated() from None
         return row
 
     def authenticate(self, token):

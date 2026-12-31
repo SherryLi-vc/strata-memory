@@ -6,7 +6,7 @@ FFFFFFFF                                                                 [100%]
 =================================== FAILURES ===================================
 _ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[missing-hash-E03_HASH_REQUIRED] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_guarded_probe_prerequisit0')
 case = 'missing-hash', expected = 'E03_HASH_REQUIRED'
 
     @pytest.mark.parametrize('case,expected', [
@@ -89,7 +89,7 @@ E        +  where 1 = CompletedProcess(args=['/redacted/home/Desktop/strata memo
 tests/test_install_contracts.py:235: AssertionError
 _ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[semantic-hash-E03_HASH_REQUIRED] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit1')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_guarded_probe_prerequisit1')
 case = 'semantic-hash', expected = 'E03_HASH_REQUIRED'
 
     @pytest.mark.parametrize('case,expected', [
@@ -172,7 +172,7 @@ E        +  where 1 = CompletedProcess(args=['/redacted/home/Desktop/strata memo
 tests/test_install_contracts.py:235: AssertionError
 _ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[cloud-provider-E03_LOCAL_REQUIRED] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit2')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_guarded_probe_prerequisit2')
 case = 'cloud-provider', expected = 'E03_LOCAL_REQUIRED'
 
     @pytest.mark.parametrize('case,expected', [
@@ -255,7 +255,7 @@ E        +  where 1 = CompletedProcess(args=['/redacted/home/Desktop/strata memo
 tests/test_install_contracts.py:235: AssertionError
 _ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[runtime-dist-E03_MODEL_RUNTIME_PRESENT] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit3')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_guarded_probe_prerequisit3')
 case = 'runtime-dist', expected = 'E03_MODEL_RUNTIME_PRESENT'
 
     @pytest.mark.parametrize('case,expected', [
@@ -338,7 +338,7 @@ E        +  where 1 = CompletedProcess(args=['/redacted/home/Desktop/strata memo
 tests/test_install_contracts.py:235: AssertionError
 _ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[runtime-module-E03_MODEL_RUNTIME_PRESENT] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit4')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_guarded_probe_prerequisit4')
 case = 'runtime-module', expected = 'E03_MODEL_RUNTIME_PRESENT'
 
     @pytest.mark.parametrize('case,expected', [
@@ -421,7 +421,7 @@ E        +  where 1 = CompletedProcess(args=['/redacted/home/Desktop/strata memo
 tests/test_install_contracts.py:235: AssertionError
 _ test_guarded_probe_prerequisite_failure_has_no_product_side_effects[remote-version-E03_DEPENDENCY_INVALID] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_guarded_probe_prerequisit5')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_guarded_probe_prerequisit5')
 case = 'remote-version', expected = 'E03_DEPENDENCY_INVALID'
 
     @pytest.mark.parametrize('case,expected', [
@@ -504,7 +504,7 @@ E        +  where 1 = CompletedProcess(args=['/redacted/home/Desktop/strata memo
 tests/test_install_contracts.py:235: AssertionError
 _________________ test_command_evidence_has_times_and_log_hash _________________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_command_evidence_has_time0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_command_evidence_has_time0')
 
     def test_command_evidence_has_times_and_log_hash(tmp_path):
         from accept_install.run import command, clean_env
@@ -519,7 +519,7 @@ E       KeyError: 'started_at_utc'
 tests/test_install_contracts.py:249: KeyError
 __ test_source_fingerprint_detects_edits_without_following_directory_symlink ___
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-126/test_source_fingerprint_detect0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-126/test_source_fingerprint_detect0')
 
     def test_source_fingerprint_detects_edits_without_following_directory_symlink(tmp_path):
 >       from accept_install.run import source_snapshot

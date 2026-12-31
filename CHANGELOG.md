@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · development/v1.2-r1
+
+- Added local Git checkpoint, scoped change inspection, recovery preview and handoff commands.
+- Added time-aware history, source verification, local rule checks and explicit review of suggested changes.
+- Included project-client interoperability, offline setup and developer installation checks. Package version remains 2.2.1 until a separate release decision.
+
 ## [2.2.1] — 2026-10-28
 
 - Hybrid recall fusion weights are configurable, with a deterministic held-out R@1/R@3 evaluation harness.

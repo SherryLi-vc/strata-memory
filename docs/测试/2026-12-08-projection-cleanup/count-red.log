@@ -2,7 +2,7 @@ F                                                                        [100%]
 =================================== FAILURES ===================================
 ______________ test_partial_cleanup_reports_files_already_removed ______________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x11011b950>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-17/test_partial_cleanup_reports_f0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x11011b950>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-17/test_partial_cleanup_reports_f0'))
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11011bc50>
 
     def test_partial_cleanup_reports_files_already_removed(env, monkeypatch):

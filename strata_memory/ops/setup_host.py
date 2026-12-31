@@ -71,3 +71,32 @@ def render_setup(host: HostName) -> str:
     if host == "claude-desktop":
         return _CLAUDE_DESKTOP
     assert_never(host)
+
+
+def setup_handoff(config, *, host, previous, total, reserved, count, approved_review):
+    """Return the ephemeral host argv for a reviewed handover packet.
+
+    UX-HANDOVER-34. The trusted local controller runs a fresh guarded comparison
+    (``doctor._handoff``) and only then acknowledges the review hash it just saw
+    through ``approved_review``. The review binds one exact packet; it is not a
+    launch permission, an identity or a persistence. Nothing is invoked, no tool
+    runs, no settings are written and nothing is printed. Any failure returns only
+    ``{"state": "unavailable"}``.
+    """
+    from ..application import host_session
+    from .doctor import _handoff, _hex64
+
+    try:
+        # Exact plain host names only, mapped explicitly before any argv; no fallback.
+        clients = {"claude-code": "claude", "codex": "codex"}
+        if type(host) is not str or host not in clients:
+            raise ValueError
+        client = clients[host]
+        if not _hex64(approved_review):
+            raise ValueError
+        report, argv = _handoff(config, host, previous, total, reserved, count)
+        if report["review"] != approved_review:
+            raise ValueError
+        return {"state": "configured", "argv": host_session._arguments(client, argv, report["tools"])}
+    except Exception:
+        return {"state": "unavailable"}

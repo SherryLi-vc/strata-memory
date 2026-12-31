@@ -214,7 +214,7 @@ ________________ test_pipeline_stale_near_duplicate_rolls_back _________________
 
 store = <strata_memory.storage.truth_store.TruthStore object at 0x1061aa120>
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1061a9c40>
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-0/test_pipeline_stale_near_dupli0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-0/test_pipeline_stale_near_dupli0')
 
     @pytest.mark.asyncio
     async def test_pipeline_stale_near_duplicate_rolls_back(store, monkeypatch, tmp_path):

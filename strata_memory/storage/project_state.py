@@ -91,15 +91,57 @@ def tombstone(store, memory_id: str, binding: dict):
 
 
 def annotations(store, memory_id):
+    # Read text as bytes so malformed UTF-8 cannot escape as a driver-specific decode error.
     with store._conn() as conn:
         row = conn.execute(
-            "SELECT reason,source_json FROM memory_annotations WHERE memory_id=?", (memory_id,)
+            """SELECT typeof(reason) AS reason_type,typeof(source_json) AS source_type,
+            CAST(reason AS BLOB) AS reason,CAST(source_json AS BLOB) AS source_json
+            FROM memory_annotations WHERE memory_id=?""",
+            (memory_id,),
         ).fetchone()
-    return (
-        {"reason": row["reason"], "source": json.loads(row["source_json"]) if row["source_json"] else None}
-        if row
-        else None
-    )
+    if not row:
+        return None
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if type(key) is not str or key in result:
+                raise ValueError
+            result[key] = value
+        return result
+
+    def reject_constant(_):
+        raise ValueError
+
+    try:
+        if row["reason_type"] not in {"null", "text"} or row["source_type"] not in {"null", "text"}:
+            raise ValueError
+        reason = row["reason"].decode("utf-8") if row["reason_type"] == "text" else None
+        if reason is not None and (not reason.strip() or len(reason) > 4000):
+            raise ValueError
+        if row["source_type"] == "null":
+            source = None
+        else:
+            source = json.loads(
+                row["source_json"].decode("utf-8"),
+                object_pairs_hook=unique_object,
+                parse_constant=reject_constant,
+            )
+        if source is not None:
+            if type(source) is not dict or set(source) != {"kind", "ref"}:
+                raise ValueError
+            if source["kind"] not in {"document", "issue_comment", "manual", "conversation", "other"}:
+                raise ValueError
+            if type(source["kind"]) is not str or type(source["ref"]) is not str:
+                raise ValueError
+            if not source["ref"].strip() or len(source["ref"]) > 512:
+                raise ValueError
+            # JSON escapes can create lone surrogates even when the stored bytes are valid UTF-8.
+            source["kind"].encode("utf-8")
+            source["ref"].encode("utf-8")
+        return {"reason": reason, "source": source}
+    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError):
+        raise ValueError("INVALID_ANNOTATION") from None
 
 
 def record_annotations(store, memory_id, metadata):

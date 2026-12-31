@@ -282,9 +282,7 @@ class OfflineRemoteRecallController:
                 semantic_scores=outcome.scores[: limit * 4] if outcome.state == "used" else None,
                 verify_source=False,
             )
-            _annotate_source_claims(
-                store, {"tenant_id": view.scope[3], "user_id": view.scope[4]}, result
-            )
+            _annotate_source_claims(store, {"tenant_id": view.scope[3], "user_id": view.scope[4]}, result)
             result["semantic"] = outcome.public()
             result["source_verification"] = "not_checked"
         return result

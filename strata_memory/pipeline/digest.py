@@ -12,7 +12,9 @@ from typing import Any
 from ..config import Config
 from ..governance.source_pointer import is_complete_pointer, row_provenance
 from ..pipeline.scoring import compute_score, promotion_decision
+from ..storage.episode_dependencies import available, marked
 from ..storage.truth_store import TruthStore
+from .value import lifecycle
 
 
 def run_digest(
@@ -22,20 +24,28 @@ def run_digest(
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Apply demotion / archive rules to stale memories."""
+    if dry_run:
+        return _digest(store, config, dry_run=True)
+    # Do not race a write, deletion or credential-bound storage guard. The
+    # audit row and lifecycle transitions must either all commit or all abort.
+    with store.transaction():
+        return _digest(store, config, dry_run=False)
+
+
+def _digest(store, config, *, dry_run):
     now = datetime.now(timezone.utc)
     demoted = 0
     archived = 0
     kept = 0
     actions: list[dict[str, Any]] = []
 
-    candidates = store.candidates_for_digest(older_than_days=max(1, config.l3_demotion_days))
-    # Full durable scan for TTL + score decisions
-    rows = store.iter_for_index(tenant_id=config.tenant_id or "")
-    by_id = {r["id"]: r for r in rows}
-    for c in candidates:
-        by_id[c["id"]] = c
-
-    for row in by_id.values():
+    tenant = config.tenant_id or ""
+    rows = store.maintenance_rows(tenant_id=tenant, include_expired=True)
+    feedback = lifecycle(store, rows, now) if config.mode == "personal" else {}
+    for row in rows:
+        # A parent may have been archived earlier in this transaction.
+        if marked(row) and not available(store, row):
+            continue
         # Complete-pointer decision_record: no auto archive, no auto L3 demote, do not clear pointers.
         if _exempt_pointed_decision(row):
             kept += 1
@@ -68,16 +78,25 @@ def run_digest(
             except ValueError:
                 days = 0
 
+        usage = int(row.get("usage_count") or 0)
+        if row["id"] in feedback:
+            state, age = feedback[row["id"]]
+            if state["retained"]:
+                kept += 1
+                continue
+            if state["feedback_days"]:
+                usage = state["effective_days"]
+                days = age
         score = compute_score(
             base_importance=float(row.get("importance") or 0.5),
-            usage_count=int(row.get("usage_count") or 0),
+            usage_count=usage,
             emotional_salience=float(row.get("emotional_salience") or 0.0),
             category=_legacy_category(row.get("memory_type", "episodic_event")),
             days_since_last_access=days,
         )
         decision = promotion_decision(
             score=score,
-            usage_count=int(row.get("usage_count") or 0),
+            usage_count=usage,
             is_negative_schema=bool(row.get("is_negative_schema")),
             cooling_hours=config.cbt.cooling_hours,
             created_at=row.get("created_at"),
@@ -101,6 +120,7 @@ def run_digest(
     if not dry_run:
         store.audit(
             "digest_job",
+            tenant_id=tenant,
             summary=f"demoted={demoted} archived={archived} kept={kept}",
         )
 

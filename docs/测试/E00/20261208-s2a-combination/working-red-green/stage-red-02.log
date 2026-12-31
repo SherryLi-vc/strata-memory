@@ -27,7 +27,7 @@ E   AssertionError: decoder must not run
 tests/control/test_s2_stage.py:140: AssertionError
 __________________________ test_utc_only_ascii_digits __________________________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-230/test_utc_only_ascii_digits0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-230/test_utc_only_ascii_digits0')
 
     def test_utc_only_ascii_digits(tmp_path):
         s,_,_,a=migrated(tmp_path);config,manifest=declarations()

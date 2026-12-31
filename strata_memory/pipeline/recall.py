@@ -8,12 +8,20 @@ drops the L0 layer from the candidate pool when false.
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
+import hmac
+import json
 import math
+import os
+import sqlite3
+import stat
 from typing import Any, Optional
 
-from ..config import Config
-from ..embedder_stamp import identity_for, incompatibility, mismatch_fix, mismatch_message
-from ..embedding import EmbeddingProvider
+from ..config import Config, EmbeddingConfig, truth_db_path
+from ..embedder_stamp import identity_for, incompatibility, mismatch_fix, mismatch_message, stamp_path
+from ..embedding import EmbeddingProvider, e5
+from ..embedding.local import LocalEmbeddingProvider, query_vector
 from ..governance import CBTMiddleware, ToolError, success_payload
 from ..governance.source_pointer import (
     COMPLETE_POINTER_WARNING,
@@ -23,8 +31,10 @@ from ..governance.source_pointer import (
     row_provenance,
     source_rev_short,
 )
+from ..ops.rebuild import strata_rebuild_index
 from ..pipeline.lexical import fts_or_query, lexical_scores, squash_lexical
 from ..pipeline.scoring_signals import _recall_rank_key, multi_signal_score
+from ..storage.episode_dependencies import available
 from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
 
@@ -75,6 +85,12 @@ def _card_summary(row: dict[str, Any], cbt: CBTMiddleware, config: Config) -> tu
     return summary, truncated
 
 
+def vector_notice(backend: str, skipped: str) -> str:
+    if skipped or backend != "hashing":
+        return ""
+    return "Hash-based vectors are not semantic."
+
+
 async def recall_context(
     *,
     config: Config,
@@ -90,7 +106,11 @@ async def recall_context(
     context_depth: str = "deep",
     current_turn_only: bool = False,
     verify_source: bool = True,
+    _audit: dict | None = None,
 ) -> dict[str, Any]:
+    if _audit is not None and (type(_audit) is not dict or _audit):
+        raise ValueError("INVALID_AUDIT_TARGET")
+    fts_state = vector_state = "not_requested" if context_depth == "shallow" else "unavailable"
     # Deep responses expose these weights even if no candidate survives.
     # Reject invalid configuration before retrieval/touch, rather than emitting NaN.
     if not all(math.isfinite(w) for w in (config.fusion.lexical_weight, config.fusion.vector_weight)):
@@ -148,10 +168,10 @@ async def recall_context(
                     user_id=user_id,
                     limit=max(limit * 4, 20),
                     fts_query=or_query,
+                    **({"_strict": True} if _audit is not None else {}),
                 )
-                for row in fres:
-                    fts_ids.append(row["id"])
-                    by_id.setdefault(row["id"], row)
+                fts_ids = [row["id"] for row in fres]
+                fts_state = "measured"
             except Exception:
                 fts_ids = []
 
@@ -160,10 +180,25 @@ async def recall_context(
                 vector_count = chroma.count()
             except Exception:
                 vector_count = 0
+                vector_skipped = "VECTOR_COUNT_UNAVAILABLE"
+                warnings.append("Vector index size unavailable. Results are lexical only.")
             probe = None
             if vector_count:
                 ident = identity_for(config.embedding, embed_provider)
                 problem = incompatibility(chroma.persist_dir, ident, vector_count=vector_count)
+                # An installed library is only a prediction. A cold restart may
+                # resolve to the same explicitly allowed fallback as the rebuild.
+                if (
+                    problem == "EMBEDDER_MISMATCH"
+                    and ident["provider"] == "local"
+                    and isinstance(embed_provider, LocalEmbeddingProvider)
+                    and embed_provider.may_fall_back_to_hash
+                    and incompatibility(chroma.persist_dir, {**ident, "backend": "hashing"}, vector_count=vector_count)
+                    is None
+                ):
+                    await embed_provider.prepare_backend()
+                    ident = identity_for(config.embedding, embed_provider)
+                    problem = incompatibility(chroma.persist_dir, ident, vector_count=vector_count)
                 if problem == "EMBEDDER_UNSTAMPED":
                     # Index from before stamps existed (upgrade from main). Its
                     # embedder is unknown, so do not mix vectors; keep recall
@@ -181,34 +216,61 @@ async def recall_context(
                         fix=mismatch_fix(),
                         retry_safe=True,
                     )
-                else:
+                elif ident["backend"] not in e5.PROFILES.values():
                     probe = await embed_provider.embed(query)
             if not vector_skipped:
                 try:
-                    qvec = probe if probe is not None else await embed_provider.embed(query)
+                    qvec = probe if probe is not None else await query_vector(embed_provider, query)
+                    # Lazy model loading can change the backend during embed().
+                    # A matching dimension alone cannot make two vector spaces compatible.
+                    actual = identity_for(config.embedding, embed_provider)
+                    if vector_count:
+                        problem = incompatibility(chroma.persist_dir, actual, vector_count=vector_count)
+                        if problem:
+                            raise ToolError(
+                                problem, mismatch_message(problem, actual), fix=mismatch_fix(), retry_safe=True
+                            )
+                    notice = vector_notice(actual["backend"], vector_skipped)
+                    if notice:
+                        warnings.append(notice)
                     # An empty tenant is the default tenant, not a wildcard (H2).
                     where: dict[str, Any] = {"$and": [{"user_id": user_id}, {"tenant_id": tenant_id}]}
-                    vres = chroma.query(query_embedding=qvec, top_k=limit * 4, where=where)
+                    metric = {"adjusted_dot": True} if actual["backend"] in e5.PROFILES.values() else {}
+                    if actual["backend"] == "hashing" and not any(qvec):
+                        # No supported tokens or complete signed-hash cancellation.
+                        vector_skipped = "HASH_NO_SIGNAL"
+                        warnings.append("Hash query has no usable features. Results are lexical only.")
+                        vres = []
+                    else:
+                        vres = chroma.query(query_embedding=qvec, top_k=limit * 4, where=where, **metric)
                     for hit in vres:
                         mid = hit.get("id")
-                        if not mid:
-                            continue
+                        if type(mid) is not str or not mid.strip() or mid in vector_sim:
+                            raise ValueError("INVALID_VECTOR_RESULT")
                         vector_ids.append(mid)
-                        distance = float(hit.get("distance") or 0.0)
+                        raw = hit.get("distance")
+                        # Missing is not a perfect match. Keep non-finite rejection in the R2 gate.
+                        distance = float(raw) if type(raw) in (int, float) else float("nan")
                         # Preserve invalid numeric provenance until candidate exclusion;
                         # min/max would otherwise turn NaN into a plausible similarity.
                         vector_sim[mid] = (
                             max(0.0, min(1.0, 1.0 - distance)) if math.isfinite(distance) else float("nan")
                         )
-                        if mid not in by_id:
-                            row = store.get_by_id(mid)
-                            if row:
-                                by_id[mid] = row
+                    if not vector_skipped:
+                        vector_state = "measured"
                 except ToolError:
                     raise
                 except Exception:
                     vector_ids = []
+                    vector_sim.clear()
+                    vector_skipped = "VECTOR_QUERY_UNAVAILABLE"
+                    warnings.append("Vector query unavailable. Results are lexical only.")
 
+    # A row may have expired or been withdrawn during embedding. Only
+    # expand the pool from complete batches and a fresh scoped truth snapshot.
+    by_id = store._current_recall_rows(
+        [*by_id, *fts_ids, *vector_ids], tenant_id=tenant_id, user_id=user_id, session_id=session_id
+    )
     return _finish_recall(
         config=config,
         store=store,
@@ -230,6 +292,9 @@ async def recall_context(
         vector_skipped=vector_skipped,
         warnings=warnings,
         scan_limit_reached=scan_limit_reached,
+        audit=_audit,
+        channels=(fts_state, vector_state),
+        strong_terms_only=bool(vector_sim) and getattr(embed_provider, "backend", "") in e5.PROFILES.values(),
     )
 
 
@@ -255,16 +320,18 @@ def _finish_recall(
     vector_skipped,
     warnings,
     scan_limit_reached,
+    strong_terms_only=False,
+    audit=None,
+    channels=None,
+    defer_touch=False,
 ):
     candidates: list[dict[str, Any]] = []
     for row in by_id.values():
         # SoT is authoritative for scope: lexical and vector paths both filter
         # tenant only when it is non-empty, so enforce an exact match here.
         if (row.get("tenant_id") or "") != tenant_id or row.get("user_id") != user_id:
-            filter_log.append({"id": row["id"], "reason": "out_of_scope"})
             continue
         if row.get("status") != "active":
-            filter_log.append({"id": row["id"], "reason": "inactive_or_missing"})
             continue
         if not include_l0 and row.get("layer") == "L0":
             filter_log.append({"id": row["id"], "reason": "include_l0_false"})
@@ -273,7 +340,6 @@ def _finish_recall(
             filter_log.append({"id": row["id"], "reason": "current_turn_skips_l0"})
             continue
         if row.get("is_scratch") and row.get("session_id") != session_id:
-            filter_log.append({"id": row["id"], "reason": "scratch_other_session"})
             continue
         if current_turn_only and session_id:
             if row.get("session_id") and row.get("session_id") != session_id:
@@ -282,15 +348,16 @@ def _finish_recall(
         if shallow and row.get("layer") not in {"L0", "scratch"}:
             continue
         if row.get("is_negative_schema") and config.cbt.enabled and config.cbt.mode == "active":
-            filter_log.append({"id": row["id"], "reason": "cbt_active_hidden"})
             continue
         candidates.append(row)
 
     lexical = lexical_scores(
         query,
         [(row["id"], f"{row.get('fact_claim') or ''} {row.get('summary') or ''}") for row in candidates],
+        **({"strong_terms_only": True} if strong_terms_only else {}),
     )
 
+    audit_rows = [] if audit is not None else None
     ranked: list[tuple[tuple[float, float, str], dict[str, Any]]] = []
     for row in candidates:
         raw_lex = float(lexical.get(row["id"], 0.0))
@@ -315,6 +382,8 @@ def _finish_recall(
         if not math.isfinite(final):
             filter_log.append({"id": row["id"], "reason": "nonfinite_score"})
             continue
+        if audit_rows is not None:
+            audit_rows.append((row["id"], float(relevance), float(final)))
         rank_key = _recall_rank_key(relevance, final, row["id"])
         breakdown["ranking_policy"] = "relevance_first_v1"
         breakdown["secondary_score"] = round(final, 4)
@@ -355,7 +424,28 @@ def _finish_recall(
             continue
         trimmed.append(card)
         used += cost
-        store.touch(card["id"])
+
+    if audit_rows is not None:
+        from ..algorithms.fusion_audit import replay
+
+        diagnostic = replay(
+            candidates,
+            lexical,
+            fts_ids,
+            vector_sim,
+            channels,
+            audit_rows,
+            ranked,
+            filter_log,
+            limit,
+            max_tokens,
+            trimmed,
+            used,
+            _estimate_tokens,
+        )
+    if not defer_touch:
+        for card in trimmed:
+            store.touch(card["id"])
 
     store.audit(
         "recall_context",
@@ -392,9 +482,11 @@ def _finish_recall(
     )
     payload["truncation"] = truncation
     if not shallow:
+        # Diagnostics must not reveal stale, policy-hidden or out-of-scope IDs.
+        visible = {row["id"] for row in candidates}
         payload["fusion"] = {
-            "vector_hits": len(vector_ids),
-            "fts_hits": len(fts_ids),
+            "vector_hits": len(visible.intersection(vector_ids)),
+            "fts_hits": len(visible.intersection(fts_ids)),
             "lexical_weight": config.fusion.lexical_weight,
             "vector_weight": config.fusion.vector_weight,
             "rerank": "relevance_first_v1",
@@ -408,7 +500,10 @@ def _finish_recall(
         if shallow
         else f"Recall funnel returned {len(trimmed)} cards (~{used} tokens)."
     )
-    return success_payload(payload, message=message)
+    result = success_payload(payload, message=message)
+    if audit_rows is not None:
+        audit.update(diagnostic)
+    return result
 
 
 def _why_selected(breakdown: dict[str, Any], row: dict[str, Any]) -> str:
@@ -444,7 +539,7 @@ def expand_memory_detail(
             fix="Pass an id from recall_context hits.",
         )
     row = store.get_by_id(memory_id)
-    if not row:
+    if not row or not available(store, row):
         raise ToolError(
             "MEMORY_NOT_FOUND",
             f"No memory with id={memory_id!r}.",
@@ -569,8 +664,63 @@ def _pointer_expand_fields(row: dict[str, Any], *, verify_source: bool = True) -
     return out
 
 
+def _checked_scores(pairs: tuple, authorized_ids: set[str]) -> dict[str, float]:
+    """Only scores for authorized rows may enter the final ranking."""
+    invalid = "INVALID_INTERNAL_SEMANTIC_SCORES"
+    if type(pairs) is not tuple:
+        raise ValueError(invalid)
+    result = {}
+    for pair in pairs:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError(invalid)
+        mid, score = pair
+        # Check the range before floating-point conversion, including huge ints.
+        if (
+            type(mid) is not str
+            or not mid.strip()
+            or mid not in authorized_ids
+            or mid in result
+            or type(score) not in (int, float)
+            or not 0 <= score <= 1
+        ):
+            raise ValueError(invalid)
+        result[mid] = score
+    return result
+
+
+def _project_fts(store, tenant_id, user_id, query, limit):
+    expression = fts_or_query(query)
+    if not expression:
+        return "not_requested", []
+    try:
+        rows = store.fts_search(
+            query,
+            tenant_id=tenant_id,
+            user_id=user_id,
+            limit=max(limit * 4, 20),
+            fts_query=expression,
+            _strict=True,
+        )
+    except sqlite3.OperationalError:
+        return "unavailable", []
+    return "measured", rows
+
+
 def _recall_from_authorized_rows(
-    *, config, store, tenant_id, user_id, query, limit, rows, semantic_scores, verify_source=False
+    *,
+    config,
+    store,
+    tenant_id,
+    user_id,
+    query,
+    limit,
+    rows,
+    semantic_scores,
+    verify_source=False,
+    strong_terms_only=False,
+    _audit=None,
+    _fts=None,
+    _defer_touch=False,
 ):
     """Synchronous core for a held delivery guard; no model or arbitrary ID fetch."""
     if not all(math.isfinite(w) for w in (config.fusion.lexical_weight, config.fusion.vector_weight)):
@@ -578,34 +728,13 @@ def _recall_from_authorized_rows(
             "NONFINITE_RANKING_CONFIG", "Recall weights must be finite.", fix="Configure finite fusion weights."
         )
     by_id = {row["id"]: row for row in rows}
-    authorized_ids = set(by_id)
-    vector_sim = {}
-    if semantic_scores is not None:
-        if type(semantic_scores) is not tuple:
-            raise ValueError("INVALID_INTERNAL_SEMANTIC_SCORES")
-        for item in semantic_scores:
-            if (
-                type(item) is not tuple
-                or len(item) != 2
-                or type(item[0]) is not str
-                or type(item[1]) not in (float, int)
-                or not math.isfinite(item[1])
-                or not 0 <= item[1] <= 1
-                or item[0] not in authorized_ids
-                or item[0] in vector_sim
-            ):
-                raise ValueError("INVALID_INTERNAL_SEMANTIC_SCORES")
-            vector_sim[item[0]] = item[1]
+    vector_sim = {} if semantic_scores is None else _checked_scores(semantic_scores, set(by_id))
+    fts_state, matches = _fts if _fts is not None else _project_fts(store, tenant_id, user_id, query, limit)
     fts_ids = []
-    or_query = fts_or_query(query)
-    if or_query:
-        for row in store.fts_search(
-            query, tenant_id=tenant_id, user_id=user_id, limit=max(limit * 4, 20), fts_query=or_query
-        ):
-            # This fresh DB query is under the same truth transaction and enforces
-            # exact scope/active/expiry. Semantic IDs cannot expand this set.
-            fts_ids.append(row["id"])
-            by_id.setdefault(row["id"], row)
+    for row in matches:
+        # FTS can extend the vector scan under the same authorization guard.
+        fts_ids.append(row["id"])
+        by_id.setdefault(row["id"], row)
     return _finish_recall(
         config=config,
         store=store,
@@ -627,4 +756,358 @@ def _recall_from_authorized_rows(
         vector_skipped="",
         warnings=[],
         scan_limit_reached=len(rows) >= _CANDIDATE_LIMIT,
+        strong_terms_only=strong_terms_only,
+        audit=_audit,
+        defer_touch=_defer_touch,
+        channels=(fts_state, "measured" if semantic_scores is not None else "unavailable"),
     )
+
+
+_OFFLINE_RECEIPT_NAME = "offline_freshness.json"
+_OFFLINE_RECEIPT_VERSION = 1
+_OFFLINE_METADATA_MAX_BYTES = 4096
+# Normal recall touches these fields. They are deliberately not index inputs.
+_OFFLINE_TOUCH_FIELDS = frozenset({"usage_count", "last_accessed", "updated_at"})
+
+
+def _offline_reject() -> None:
+    raise ValueError("OFFLINE_UNAVAILABLE")
+
+
+def _offline_validate(config, store, chroma, user_id, mode, query, limit, rebuild, confirm) -> None:
+    """Validate handles and flags before model loading or any companion write."""
+    if type(config) is not Config or config.mode != "personal" or config.storage_backend != "sqlite":
+        _offline_reject()
+    if config.tenant_id != "" or type(config.palace_path) is not str:
+        _offline_reject()
+    palace = config.palace_path
+    from pathlib import Path
+
+    path = Path(palace)
+    if not path.is_absolute() or type(store) is not TruthStore or type(chroma) is not SqliteVectorStore:
+        _offline_reject()
+    if store.db_path != truth_db_path(path) or chroma.persist_dir != path / "l2_vector":
+        _offline_reject()
+    if type(user_id) is not str or not user_id.strip():
+        _offline_reject()
+    if type(mode) is not str or mode not in {"lexical", "hash", "e5"}:
+        _offline_reject()
+    if query is not None and (type(query) is not str or not query.strip() or len(query) > 2000):
+        _offline_reject()
+    if type(limit) is not int or not 1 <= limit <= 20:
+        _offline_reject()
+    if type(rebuild) is not bool or type(confirm) is not bool:
+        _offline_reject()
+    # Confirmation is meaningful only for one explicit vector rebuild, never a
+    # diagnosis/query and never a latent setting for a later invocation.
+    if rebuild:
+        if not confirm or query is not None or mode == "lexical":
+            _offline_reject()
+    elif confirm:
+        _offline_reject()
+
+
+def _offline_local(config: Config, mode: str) -> tuple[Config, LocalEmbeddingProvider]:
+    """Per-call settings cannot mutate or resolve the caller's saved provider."""
+    local = config.model_copy(deep=True)
+    model = "hashing" if mode == "hash" else e5.SYMMETRIC
+    local.embedding = EmbeddingConfig(
+        provider="local", model=model, base_url="", api_key="", dimension=384, mode="local"
+    )
+    provider = LocalEmbeddingProvider(model=model, base_url="", api_key="", dimension=384)
+    return local, provider
+
+
+async def _offline_prepare(local: Config, provider: LocalEmbeddingProvider, mode: str) -> dict | None:
+    expected_backend = "hashing" if mode == "hash" else e5.PROFILES[e5.SYMMETRIC]
+    expected = {
+        "provider": "local",
+        "model": "hashing" if mode == "hash" else e5.SYMMETRIC,
+        "dimension": 384,
+        "backend": expected_backend,
+    }
+    try:
+        # In particular this resolves env-forced hashing before a destructive E5
+        # rebuild. Only the pinned local directory loader can satisfy E5.
+        await provider.prepare_backend()
+        ident = identity_for(local.embedding, provider)
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        return None
+    return ident if ident == expected else None
+
+
+def _offline_rows(store: TruthStore, user_id: str, *, single_owner: bool) -> list[dict[str, Any]]:
+    rows = store.iter_for_index(user_id=None if single_owner else user_id)
+    if type(rows) is not list:
+        _offline_reject()
+    for row in rows:
+        if type(row) is not dict or (row.get("tenant_id") or "") != "" or row.get("user_id") != user_id:
+            # A full personal rebuild would otherwise destroy another owner's rows.
+            _offline_reject()
+    eligible = [row for row in rows if not row.get("is_negative_schema")]
+    if any(type(row.get("id")) is not str or not row["id"] for row in eligible):
+        _offline_reject()
+    return sorted(eligible, key=lambda row: row["id"])
+
+
+def _offline_digest(rows: list[dict[str, Any]], *, mode: str, ident: dict, user_id: str) -> str:
+    # IDs and text occur only inside this one-way digest, never in the receipt.
+    # Include all source/filter fields except the three normal touch mutations;
+    # this also covers future relevant metadata without enumerating text fields.
+    sources = [{key: value for key, value in row.items() if key not in _OFFLINE_TOUCH_FIELDS} for row in rows]
+    bound = {
+        "version": _OFFLINE_RECEIPT_VERSION,
+        "mode": mode,
+        "identity": ident,
+        "user_id": user_id,
+        "sources": sources,
+    }
+    encoded = json.dumps(bound, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _offline_receipt_path(chroma: SqliteVectorStore):
+    return chroma.persist_dir / _OFFLINE_RECEIPT_NAME
+
+
+def _offline_unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """JSON objects with duplicate members are ambiguous, even when values agree."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("OFFLINE_DUPLICATE_JSON_KEY")
+        result[key] = value
+    return result
+
+
+def _offline_read_json(path) -> Any | None:
+    """Read one bounded regular metadata file without following a symbolic link."""
+    fd = None
+    try:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > _OFFLINE_METADATA_MAX_BYTES:
+            return None
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(path, flags)
+        with os.fdopen(fd, "rb") as stream:
+            fd = None
+            opened = os.fstat(stream.fileno())
+            if (
+                not stat.S_ISREG(opened.st_mode)
+                or opened.st_size > _OFFLINE_METADATA_MAX_BYTES
+                or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino)
+            ):
+                return None
+            raw = stream.read(_OFFLINE_METADATA_MAX_BYTES + 1)
+            if len(raw) > _OFFLINE_METADATA_MAX_BYTES:
+                return None
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_offline_unique_object)
+    except (OSError, UnicodeError, ValueError, TypeError):
+        return None
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def _offline_read_stamp(persist_dir, ident: dict) -> dict | None:
+    """The controlled SDK requires exact stamp fields, JSON types and values."""
+    data = _offline_read_json(stamp_path(persist_dir))
+    if type(data) is not dict or set(data) != {"provider", "model", "dimension", "backend"}:
+        return None
+    if any(type(data[key]) is not str for key in ("provider", "model", "backend")):
+        return None
+    if type(data["dimension"]) is not int:
+        return None
+    return data if data == ident else None
+
+
+def _offline_read_receipt(path) -> dict | None:
+    data = _offline_read_json(path)
+    if type(data) is not dict or set(data) != {"version", "digest"}:
+        return None
+    if type(data["version"]) is not int or data["version"] != _OFFLINE_RECEIPT_VERSION:
+        return None
+    digest = data["digest"]
+    if type(digest) is not str or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        return None
+    return data
+
+
+def _offline_write_receipt(path, digest: str) -> None:
+    """Publish one small regular file atomically; never expose source material."""
+    temporary = path.with_name(path.name + ".tmp")
+    fd = None
+    try:
+        temporary.unlink(missing_ok=True)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(temporary, flags, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            fd = None
+            json.dump({"version": _OFFLINE_RECEIPT_VERSION, "digest": digest}, stream, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if fd is not None:
+            os.close(fd)
+        temporary.unlink(missing_ok=True)
+
+
+def _offline_fresh(config, store, chroma, *, user_id: str, mode: str, ident: dict) -> bool:
+    """A receipt is usable only with the exact stamp, count and current source."""
+    del config  # The explicit handle checks have already bound config to both stores.
+    try:
+        rows = _offline_rows(store, user_id, single_owner=False)
+        digest = _offline_digest(rows, mode=mode, ident=ident, user_id=user_id)
+        receipt = _offline_read_receipt(_offline_receipt_path(chroma))
+        if receipt is None or not hmac.compare_digest(receipt["digest"], digest):
+            return False
+        count = chroma.count()
+        if type(count) is not int or count != len(rows) or _offline_read_stamp(chroma.persist_dir, ident) is None:
+            return False
+        return incompatibility(chroma.persist_dir, ident, vector_count=count) is None
+    except Exception:
+        # Missing, malformed and unreadable companions are stale, not semantic.
+        return False
+
+
+async def _offline_recall(config, store, chroma, provider, *, user_id, query, limit):
+    return await recall_context(
+        config=config,
+        store=store,
+        embed_provider=provider,
+        chroma=chroma,
+        user_id=user_id,
+        tenant_id="",
+        session_id="",
+        query=query,
+        limit=limit,
+        include_l0=False,
+        context_depth="deep",
+        verify_source=False,
+    )
+
+
+async def _offline_lexical(config, store, *, user_id, query, limit):
+    # None for both vector arguments is intentional: fallbacks never read old vectors.
+    return await _offline_recall(config, store, None, None, user_id=user_id, query=query, limit=limit)
+
+
+async def _offline_rebuild(local, store, chroma, provider, *, user_id, mode, ident) -> bool:
+    rows = _offline_rows(store, user_id, single_owner=True)
+    before = _offline_digest(rows, mode=mode, ident=ident, user_id=user_id)
+    receipt = _offline_receipt_path(chroma)
+    # Assets and ownership have been checked. Invalidate before reset/stamp removal.
+    receipt.unlink(missing_ok=True)
+    result = await strata_rebuild_index(
+        config=local, store=store, embed_provider=provider, chroma=chroma, confirm=True, tenant_id=""
+    )
+    if type(result) is not dict or result.get("status") != "ok":
+        return False
+    expected = len(rows)
+    if (
+        result.get("scope") != "all"
+        or (result.get("tenant_id") or "") != ""
+        or result.get("indexed") != expected
+        or result.get("failed") != 0
+        or result.get("vector_count") != expected
+        or result.get("embedder") != ident
+    ):
+        return False
+    try:
+        after_rows = _offline_rows(store, user_id, single_owner=True)
+        after = _offline_digest(after_rows, mode=mode, ident=ident, user_id=user_id)
+        count = chroma.count()
+        if (
+            after != before
+            or len(after_rows) != expected
+            or count != expected
+            or _offline_read_stamp(chroma.persist_dir, ident) is None
+            or incompatibility(chroma.persist_dir, ident, vector_count=count) is not None
+        ):
+            return False
+        _offline_write_receipt(receipt, after)
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        return False
+    # Publication itself is checked before reporting a usable rebuild.
+    return _offline_fresh(local, store, chroma, user_id=user_id, mode=mode, ident=ident)
+
+
+async def offline_index(
+    *,
+    config: Config,
+    store: TruthStore,
+    chroma: SqliteVectorStore,
+    user_id: str,
+    mode: str,
+    query: str | None = None,
+    limit: int = 5,
+    rebuild: bool = False,
+    confirm: bool = False,
+) -> tuple[str, dict[str, Any] | None]:
+    """Use an explicitly selected offline index for a private personal palace.
+
+    ``rebuild=True`` is destructive only to ``l2_vector`` and additionally
+    requires ``confirm=True``, no query, and hash/e5 mode. The caller must have
+    exclusive personal use of the already-open canonical handles. Hash and E5
+    are different vector spaces; selecting one never changes another client's
+    persisted or in-memory configuration.
+    """
+    try:
+        _offline_validate(config, store, chroma, user_id, mode, query, limit, rebuild, confirm)
+        if mode == "lexical":
+            if query is None:
+                return "ready", None
+            return "lexical", await _offline_lexical(config, store, user_id=user_id, query=query, limit=limit)
+
+        local, provider = _offline_local(config, mode)
+        ident = await _offline_prepare(local, provider, mode)
+        if ident is None:
+            if query is not None:
+                return "fallback_assets", await _offline_lexical(
+                    local, store, user_id=user_id, query=query, limit=limit
+                )
+            return "assets_unavailable", None
+
+        if rebuild:
+            rebuilt = await _offline_rebuild(local, store, chroma, provider, user_id=user_id, mode=mode, ident=ident)
+            return ("rebuilt", None) if rebuilt else ("rebuild_required", None)
+
+        if not _offline_fresh(local, store, chroma, user_id=user_id, mode=mode, ident=ident):
+            if query is not None:
+                return "fallback_index", await _offline_lexical(local, store, user_id=user_id, query=query, limit=limit)
+            return "rebuild_required", None
+        if query is None:
+            return "ready", None
+        if chroma.count() == 0:
+            return "fallback_vector", await _offline_lexical(local, store, user_id=user_id, query=query, limit=limit)
+
+        try:
+            payload = await _offline_recall(local, store, chroma, provider, user_id=user_id, query=query, limit=limit)
+        except ToolError as exc:
+            if exc.code not in {"EMBEDDER_MISMATCH", "EMBEDDER_UNSTAMPED"}:
+                raise
+            return "fallback_index", await _offline_lexical(local, store, user_id=user_id, query=query, limit=limit)
+        if type(payload) is not dict:
+            _offline_reject()
+        fusion = payload.get("fusion")
+        if type(fusion) is not dict or fusion.get("vector_skipped"):
+            # A skipped/zero-signal vector query is not a semantic result, even
+            # if lexical ranking happened to return useful cards.
+            return "fallback_vector", await _offline_lexical(local, store, user_id=user_id, query=query, limit=limit)
+        # Touch changes are excluded by _offline_digest; every other source or
+        # companion drift fails closed rather than returning the vector payload.
+        if identity_for(local.embedding, provider) != ident or not _offline_fresh(
+            local, store, chroma, user_id=user_id, mode=mode, ident=ident
+        ):
+            return "fallback_index", await _offline_lexical(local, store, user_id=user_id, query=query, limit=limit)
+        return mode, payload
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        raise ValueError("OFFLINE_UNAVAILABLE") from None

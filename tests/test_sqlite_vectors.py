@@ -22,3 +22,16 @@ def test_sqlite_vector_store_add_query_filter_delete_and_reset(tmp_path):
     store.reset()
     assert store.count() == 0
     store.close()
+
+
+def test_no_cosine_for_empty_vector(tmp_path):
+    store = SqliteVectorStore(tmp_path / "l2_vector")
+    store.add(
+        documents=["无信号", "orthogonal", "opposite"],
+        metadatas=[{}, {}, {}],
+        ids=["a", "b", "c"],
+        embeddings=[[0.0, 0.0], [0.0, 1.0], [-1.0, 0.0]],
+    )
+    assert [hit["id"] for hit in store.query([1.0, 0.0], top_k=2)] == ["b", "c"]
+    assert store.count() == 3
+    store.close()

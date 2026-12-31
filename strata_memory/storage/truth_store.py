@@ -23,7 +23,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
+from .episode_dependencies import filter_rows
 from .project_state import install_schema
+from .replica_guard import attach as attach_replica_guard
 
 SCHEMA_VERSION = 5
 
@@ -222,6 +224,7 @@ class TruthStore:
         conn = sqlite3.connect(str(self.db_path), timeout=timeout)
         conn.row_factory = sqlite3.Row
         try:
+            attach_replica_guard(conn, self.db_path)
             conn.execute("PRAGMA foreign_keys = ON")
             if lock_deadline is None:
                 conn.execute("PRAGMA journal_mode = WAL")
@@ -431,17 +434,22 @@ class TruthStore:
                     or supersede_scope.get("user_id") != user_id
                 ):
                     raise ValueError("supersede scope must match the new memory scope")
-                cur = conn.execute(
-                    """UPDATE memories
-                       SET status='archived', valid_to=?, updated_at=?,
-                           superseded_by=?
-                       WHERE id=? AND status='active' AND valid_to IS NULL
-                         AND tenant_id=? AND user_id=? AND memory_type=?""",
-                    (now, now, mid, supersedes_id, tenant_id or "", user_id, memory_type),
-                )
-                if cur.rowcount != 1:
-                    raise ValueError("supersede target is missing, no longer valid, or outside tenant/user/type scope")
+                self._archive_predecessor(conn, now, mid, supersedes_id, tenant_id, user_id, memory_type)
         return self.get_by_id(mid)  # type: ignore[return-value]
+
+    @staticmethod
+    def _archive_predecessor(conn, now, mid, supersedes_id, tenant_id, user_id, memory_type):
+        """Compare and retire the active predecessor within the caller's write transaction."""
+        cur = conn.execute(
+            """UPDATE memories
+               SET status='archived', valid_to=?, updated_at=?,
+                   superseded_by=?
+               WHERE id=? AND status='active' AND valid_to IS NULL
+                 AND tenant_id=? AND user_id=? AND memory_type=?""",
+            (now, now, mid, supersedes_id, tenant_id or "", user_id, memory_type),
+        )
+        if cur.rowcount != 1:
+            raise ValueError("supersede target is missing, no longer valid, or outside tenant/user/type scope")
 
     def find_near_duplicates(
         self,
@@ -596,6 +604,12 @@ class TruthStore:
     def touch(self, memory_id: str) -> None:
         now = _utcnow()
         with self._conn() as conn:
+            # A protected project must remain readable without opening a writer.
+            # This best-effort counter is not part of its recovery contract.
+            if conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='strata_guard_memories_UPDATE'"
+            ).fetchone():
+                return
             conn.execute(
                 """UPDATE memories
                    SET usage_count = usage_count + 1,
@@ -651,6 +665,31 @@ class TruthStore:
 
     # ── Reads ───────────────────────────────────────────────────────────
 
+    def _current_recall_rows(self, ids, *, tenant_id, user_id, session_id):
+        """Recheck after async retrieval. Index membership is never authorization."""
+        keys = list(dict.fromkeys(ids))
+        found = {}
+        with self._conn() as db:
+            if not db.in_transaction:
+                db.execute("BEGIN")
+            now = _utcnow()
+            for start in range(0, len(keys), 400):
+                group = keys[start : start + 400]
+                marks = ",".join("?" for _ in group)
+                rows = db.execute(
+                    f"""SELECT * FROM memories WHERE id IN ({marks})
+                        AND tenant_id=? AND user_id=? AND status='active'
+                        AND valid_to IS NULL AND superseded_by IS NULL
+                        AND (expires_at IS NULL OR julianday(expires_at) > julianday(?))
+                        AND (valid_from IS NULL OR julianday(valid_from) <= julianday(?))
+                        AND (is_scratch=0 OR (is_scratch=1 AND ?<>'' AND session_id=?))
+                        AND NOT EXISTS(SELECT 1 FROM memory_tombstones WHERE memory_id=memories.id)""",
+                    (*group, tenant_id, user_id, now, now, session_id, session_id),
+                ).fetchall()
+                for row in filter_rows(db, rows):
+                    found[row["id"]] = row
+        return {key: found[key] for key in keys if key in found}
+
     def list_active(
         self,
         *,
@@ -686,7 +725,7 @@ class TruthStore:
         parts.append(f"ORDER BY importance DESC, last_accessed DESC LIMIT {safe_limit}")
         with self._conn() as conn:
             rows = conn.execute(" ".join(parts), params).fetchall()
-        return [dict(r) for r in rows]
+            return filter_rows(conn, rows)
 
     def fts_search(
         self,
@@ -696,6 +735,7 @@ class TruthStore:
         user_id: str,
         limit: int = 20,
         fts_query: str = "",
+        _strict: bool = False,
     ) -> list[dict[str, Any]]:
         """Full-text search via FTS5. Returns id + bm25 rank.
 
@@ -728,8 +768,10 @@ class TruthStore:
             try:
                 rows = conn.execute(sql, (fts_q, user_id, tenant_id or "", _utcnow())).fetchall()
             except sqlite3.OperationalError:
+                if _strict:
+                    raise
                 return []
-        return [dict(r) for r in rows]
+            return filter_rows(conn, rows)
 
     def iter_for_index(self, *, tenant_id: str = "", user_id: Optional[str] = None) -> list[dict[str, Any]]:
         """All active durable memories for vector rebuild."""
@@ -748,7 +790,7 @@ class TruthStore:
         parts.append("ORDER BY created_at ASC")
         with self._conn() as conn:
             rows = conn.execute(" ".join(parts), params).fetchall()
-        return [dict(r) for r in rows]
+            return filter_rows(conn, rows)
 
     def count_by_layer(self, *, tenant_id: str = "", user_id: Optional[str] = None) -> dict[str, int]:
         parts = [
@@ -1004,49 +1046,72 @@ class TruthStore:
             parts.append("AND status='active' AND valid_to IS NULL")
         return " ".join(parts), params
 
-    def count_for_export(self, **kwargs: Any) -> int:
-        where, params = self._export_filters(**kwargs)
-        with self._conn() as conn:
-            row = conn.execute("SELECT COUNT(*) AS n " + where, params).fetchone()
-        return int(row["n"])
+    def _visible_export(self, scope, *, limit, offset):
+        where, params = self._export_filters(**scope)
+        # Filter before pagination: a revoked episode must not leave an empty
+        # page, appear in the count, or displace a visible row past the cursor.
+        where += " AND NOT EXISTS(SELECT 1 FROM memory_tombstones WHERE memory_id=memories.id)"
+        fields = "id,tenant_id,user_id,memory_type,context_tags"
+        with self._conn() as db:
+            if not db.in_transaction:
+                db.execute("BEGIN")
+            cursor = db.execute(f"SELECT {fields} {where} ORDER BY created_at,id", params)
+            total = 0
+            ids = []
+            while batch := cursor.fetchmany(256):
+                for row in filter_rows(db, batch):
+                    if total >= offset and len(ids) < limit:
+                        ids.append(row["id"])
+                    total += 1
+            found = {}
+            for start in range(0, len(ids), 400):
+                keys = ids[start : start + 400]
+                marks = ",".join("?" for _ in keys)
+                for row in db.execute(f"SELECT * FROM memories WHERE id IN ({marks})", keys):
+                    found[row["id"]] = dict(row)
+            return total, [found[mid] for mid in ids]
 
-    def list_for_export(
+    def export_page(self, *, limit: int = 500, offset: int = 0, **scope: Any) -> tuple[int, list[dict[str, Any]]]:
+        """Count and read the same scoped snapshot. No cursor spans multiple requests."""
+        return self._visible_export(scope, limit=max(1, min(int(limit or 500), 2000)), offset=max(0, int(offset)))
+
+    def count_for_export(self, **kwargs: Any) -> int:
+        return self._visible_export(kwargs, limit=0, offset=0)[0]
+
+    def list_for_export(self, *, limit: int = 500, offset: int = 0, **scope: Any) -> list[dict[str, Any]]:
+        return self.export_page(limit=limit, offset=offset, **scope)[1]
+
+    def maintenance_rows(
         self,
         *,
-        user_id: str,
-        tenant_id: str = "",
-        session_id: str = "",
-        include_archived: bool = False,
-        limit: int = 500,
-        offset: int = 0,
+        tenant_id: str,
+        user_id: Optional[str] = None,
+        include_expired: bool = False,
+        stale_days: Optional[int] = None,
     ) -> list[dict[str, Any]]:
-        """One page of memories visible to this user and tenant, oldest first."""
-        where, params = self._export_filters(
-            user_id=user_id,
-            tenant_id=tenant_id,
-            session_id=session_id,
-            include_archived=include_archived,
-        )
-        safe = max(1, min(int(limit or 500), 2000))
-        safe_offset = max(0, int(offset))
-        sql = f"SELECT * {where} ORDER BY created_at ASC LIMIT {safe} OFFSET {safe_offset}"
-        with self._conn() as conn:
-            rows = conn.execute(sql, params).fetchall()
-        return [dict(row) for row in rows]
+        # Unlike a full vector rebuild, an empty tenant is an exact scope.
+        sql = """SELECT * FROM memories WHERE tenant_id=? AND status='active'
+            AND valid_to IS NULL AND is_scratch=0
+            AND NOT EXISTS(SELECT 1 FROM memory_tombstones WHERE memory_id=memories.id)"""
+        params = [tenant_id or ""]
+        if user_id:
+            sql += " AND user_id=?"
+            params.append(user_id)
+        if not include_expired:
+            sql += " AND (expires_at IS NULL OR expires_at>?)"
+            params.append(_utcnow())
+        if stale_days is not None:
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=stale_days)).replace(microsecond=0).isoformat()
+            sql += " AND layer IN ('L1','L2') AND (last_accessed IS NULL OR last_accessed < ?)"
+            sql += " ORDER BY last_accessed ASC NULLS FIRST,id LIMIT 500"
+            params.append(cutoff)
+        else:
+            sql += " ORDER BY created_at,id"
+        with self._conn() as db:
+            return filter_rows(db, db.execute(sql, params).fetchall())
 
-    def candidates_for_digest(self, older_than_days: int = 30) -> list[dict[str, Any]]:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=older_than_days)).replace(microsecond=0).isoformat()
-        with self._conn() as conn:
-            rows = conn.execute(
-                """SELECT * FROM memories
-                   WHERE status='active' AND is_scratch=0
-                     AND layer IN ('L1','L2')
-                     AND (last_accessed IS NULL OR last_accessed < ?)
-                   ORDER BY last_accessed ASC NULLS FIRST
-                   LIMIT 500""",
-                (cutoff,),
-            ).fetchall()
-        return [dict(r) for r in rows]
+    def candidates_for_digest(self, older_than_days: int = 30, *, tenant_id: str = "") -> list[dict[str, Any]]:
+        return self.maintenance_rows(tenant_id=tenant_id, include_expired=True, stale_days=older_than_days)
 
     # ── Audit / trajectory ──────────────────────────────────────────────
 

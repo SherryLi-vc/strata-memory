@@ -68,7 +68,7 @@ def strata_hygiene(
     report["hash_duplicate_groups"] = len(dups)
 
     # ── Secret residual scan ──
-    rows = store.iter_for_index(tenant_id=tenant_id, user_id=user_id or None)
+    rows = store.maintenance_rows(tenant_id=tenant_id, user_id=user_id or None)
     secret_hits = []
     for r in rows[:2000]:
         text = r.get("fact_claim") or ""

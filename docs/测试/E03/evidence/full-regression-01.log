@@ -11,7 +11,7 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
 ==================================== ERRORS ====================================
 ______ ERROR at setup of test_python_client_real_http_decision_roundtrip _______
 
-env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109b99370>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_python_client_real_http_d0'))
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109b99370>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_python_client_real_http_d0'))
 
     @pytest.fixture
     def live(env):
@@ -25,7 +25,7 @@ tests/test_remote_client.py:17: PermissionError
 =================================== FAILURES ===================================
 ________________ test_markdown_dry_run_does_not_create_database ________________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_markdown_dry_run_does_not0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_markdown_dry_run_does_not0')
 
     def test_markdown_dry_run_does_not_create_database(tmp_path):
         from strata_memory.ops.migrate_v02 import migrate_palace
@@ -34,12 +34,12 @@ tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/p
 >       assert not (tmp_path / 'truth/strata.db').exists()
 E       AssertionError: assert not True
 E        +  where True = exists()
-E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_markdown_dry_run_does_not0') / 'truth/strata.db').exists
+E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_markdown_dry_run_does_not0') / 'truth/strata.db').exists
 
 tests/test_install_contracts.py:146: AssertionError
 ___________________ test_twenty_real_http_retries_are_atomic ___________________
 
-env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109c33500>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_twenty_real_http_retries_0'))
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109c33500>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_twenty_real_http_retries_0'))
 
     def test_twenty_real_http_retries_are_atomic(env):
         _, registry, tokens, root = env
@@ -66,7 +66,7 @@ E       PermissionError: [Errno 1] Operation not permitted
 tests/test_remote_faults.py:30: PermissionError
 __________ test_default_http_admission_rejects_overload_and_recovers ___________
 
-env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109bf7920>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_default_http_admission_re0'))
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109bf7920>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_default_http_admission_re0'))
 
     def test_default_http_admission_rejects_overload_and_recovers(env):
         service, registry, tokens, _ = env
@@ -115,7 +115,7 @@ E       PermissionError: [Errno 1] Operation not permitted
 tests/test_remote_faults.py:30: PermissionError
 __________________ test_default_http_rate_window_is_enforced ___________________
 
-env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109badc70>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_default_http_rate_window_0'))
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109badc70>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_default_http_rate_window_0'))
 
     def test_default_http_rate_window_is_enforced(env):
 >       with running(env[1]) as (url, _):
@@ -140,7 +140,7 @@ E       PermissionError: [Errno 1] Operation not permitted
 tests/test_remote_faults.py:30: PermissionError
 _______ test_real_tcp_loss_after_commit_and_restart_replays_original_id ________
 
-env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109bf5fd0>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-79/test_real_tcp_loss_after_commi0'))
+env = (<strata_memory.application.project_memory.ProjectMemoryService object at 0x109bf5fd0>, <strata_memory.governance.proj...rivate/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-79/test_real_tcp_loss_after_commi0'))
 
     def test_real_tcp_loss_after_commit_and_restart_replays_original_id(env):
         _, registry, tokens, root = env

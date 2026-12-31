@@ -39,9 +39,7 @@ def env(tmp_path: Path):
 def _commit(cfg, store, **kwargs):
     kwargs.setdefault("confidence_score", 0.95)
     kwargs.setdefault("user_id", "user_a")
-    return asyncio.run(
-        commit_memory(config=cfg, store=store, embed_provider=None, chroma=None, **kwargs)
-    )
+    return asyncio.run(commit_memory(config=cfg, store=store, embed_provider=None, chroma=None, **kwargs))
 
 
 def test_export_defaults_exclude_archived_and_lists_pointer_fields(env):

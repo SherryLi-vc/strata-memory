@@ -206,6 +206,8 @@ class Acceptance:
             self.tokens[name] = self.registry.issue_credential(name, expires_at=time.time() + 3600)
         self.start_strata()
 
+    local_e5_dir = None
+
     def start_strata(self):
         env = {"PATH": os.environ["PATH"], "PYTHONPATH": str(REPO)}
         self.strata = self.launch(
@@ -217,6 +219,7 @@ class Acceptance:
                 str(self.root / "strata-access.db"),
                 "--port",
                 str(self.strata_port),
+                *(["--local-e5-dir", str(self.local_e5_dir)] if self.local_e5_dir else []),
             ],
             env,
             REPO,
@@ -466,6 +469,26 @@ class Acceptance:
             self.send(a2, "call", {"tool": map2["strata_recall"], "parameters": {"query": "SQLite database"}})["value"]
         )
         self.check("new_agent_recalls_decision", first["memory_id"] in [m["memory_id"] for m in recall["memories"]])
+        if self.local_e5_dir:
+            # No lexical overlap with the English decision or its source pointer.
+            translated = provider_data(
+                self.send(
+                    a2,
+                    "call",
+                    {
+                        "tool": map2["strata_recall"],
+                        "parameters": {"query": "首次本地发布选择了哪一种数据库？", "limit": 1},
+                    },
+                )["value"]
+            )
+            self.check(
+                "new_agent_recovers_cross_language_decision_after_restart",
+                [m["memory_id"] for m in translated["memories"]] == [first["memory_id"]]
+                and translated["retrieval_mode"] == "hybrid_local_e5"
+                and translated["semantic"]["state"] == "used"
+                and translated["semantic"]["model"] == "strata/e5-small-761b726d-v3"
+                and translated["semantic"]["sent_requests"] == 0,
+            )
         new = {
             **payload,
             "idempotency_key": "demo-postgres",
@@ -608,8 +631,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkout", type=Path, required=True)
     parser.add_argument("--state-root", type=Path, required=True)
+    parser.add_argument("--local-e5-dir", type=Path)
     args = parser.parse_args()
     suite = Acceptance(args.checkout.resolve(), args.state_root.resolve())
+    suite.local_e5_dir = args.local_e5_dir.resolve() if args.local_e5_dir else None
     try:
         suite.execute()
         suite.evidence["status"] = "passed"

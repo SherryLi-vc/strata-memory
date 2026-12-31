@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
@@ -194,7 +195,7 @@ else:s.abort_unapplied(binding_id='b',operation_id=sys.argv[4],expected_reserved
 """
     child = subprocess.run(
         [
-            "/tmp/strata-explore-venv/bin/python",
+            sys.executable,
             "-c",
             program,
             str(bootstrap),
@@ -366,7 +367,7 @@ print(json.dumps(asdict(r)))
             children.append(
                 subprocess.Popen(
                     [
-                        "/tmp/strata-explore-venv/bin/python",
+                        sys.executable,
                         "-c",
                         program,
                         str(bootstrap),

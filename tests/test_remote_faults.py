@@ -215,3 +215,30 @@ def test_real_tcp_loss_after_commit_and_restart_replays_original_id(env):
     with sqlite3.connect(root / "a/truth/strata.db") as conn:
         assert conn.execute("SELECT count(*) FROM memories").fetchone()[0] == 1
         assert conn.execute("SELECT count(*) FROM idempotency_ledger").fetchone()[0] == 1
+
+
+def test_loopback_revoke_after_projection_before_response(env):
+    service, registry, tokens, _ = env
+    token = tokens["a"]
+    mid = asyncio.run(service.remember(token, payload()))["memory_id"]
+    observed = []
+
+    def configure(app):
+        original = app.service.get
+
+        def held(*args, **kwargs):
+            result = original(*args, **kwargs)
+            observed.append(result["memory_id"])
+            registry.revoke(token)
+            return result
+
+        app.service.get = held
+
+    with running(registry, configure=configure) as (url, _):
+        with httpx.Client(base_url=url, headers=headers(token), trust_env=False, timeout=10) as client:
+            response = client.post("/mcp", json=message("strata_get", {"memory_id": mid}))
+    assert observed == [mid]
+    assert response.status_code == 401
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["error"] == "UNAUTHENTICATED"
+    assert mid not in response.text and "amber" not in response.text

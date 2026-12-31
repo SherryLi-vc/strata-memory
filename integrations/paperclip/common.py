@@ -76,15 +76,57 @@ class Api:
             raise AcceptanceError("API_TRANSPORT_OR_FORMAT") from None
 
 
+# UX-GATEWAY-40: only terminal host successes may carry provider data. A missing
+# status is a legacy fixture shape, not an implicit success for any new status.
+HOST_SUCCESS_STATUSES = frozenset({"completed", "replayed"})
+# Provider status inside structuredContent: ok (write/recall), active/archived (get);
+# absent only in legacy fixtures. "error" or anything else is never data.
+PROVIDER_SUCCESS_STATUSES = frozenset({"ok", "active", "archived"})
+
+
+def _wrapper_clean(wrapper):
+    """A wrapper is clean only with no error and no non-False isError flag."""
+    if "error" in wrapper:
+        return False
+    if "isError" not in wrapper:
+        return True
+    # Boundary: an explicit null or non-boolean flag (0, "false") is a schema
+    # conflict, not a success; only the boolean False MCP default is clean.
+    return wrapper["isError"] is False
+
+
+def _status_is(status, allowed):
+    """Only a string member of the allow-list passes; null, numbers and lists do not."""
+    return type(status) is str and status in allowed
+
+
 def provider_data(value):
-    result = value.get("result") if isinstance(value, dict) else None
-    if not isinstance(result, dict) or result.get("isError"):
+    """Unwrap a plain provider success; approval, denial, failure and outage are never data."""
+    if not isinstance(value, dict) or not _wrapper_clean(value):
         raise AcceptanceError("PROVIDER_NOT_SUCCESSFUL")
-    result = result.get("data", result)
-    if not isinstance(result, dict) or result.get("isError"):
+    if "status" in value and not _status_is(value["status"], HOST_SUCCESS_STATUSES):
         raise AcceptanceError("PROVIDER_NOT_SUCCESSFUL")
+    result = value.get("result")
+    if not isinstance(result, dict) or not _wrapper_clean(result):
+        raise AcceptanceError("PROVIDER_NOT_SUCCESSFUL")
+    if "data" in result:
+        # Nested (normalized) and direct success shapes together are ambiguous.
+        if "structuredContent" in result:
+            raise AcceptanceError("PROVIDER_RESULT_INVALID")
+        result = result["data"]
+        if not isinstance(result, dict) or not _wrapper_clean(result):
+            raise AcceptanceError("PROVIDER_NOT_SUCCESSFUL")
     data = result.get("structuredContent")
     if not isinstance(data, dict) or data.get("schema_version") != "1.0" or "error" in data:
+        raise AcceptanceError("PROVIDER_RESULT_INVALID")
+    if "status" in data and not _status_is(data["status"], PROVIDER_SUCCESS_STATUSES):
+        raise AcceptanceError("PROVIDER_RESULT_INVALID")
+    request_id = data.get("request_id")
+    if type(request_id) is not str or not request_id:
+        raise AcceptanceError("PROVIDER_RESULT_INVALID")
+    memory_id = data.get("memory_id")
+    # get/remember acknowledge one memory; recall returns a memories list.
+    if not ((type(memory_id) is str and memory_id) or type(data.get("memories")) is list):
         raise AcceptanceError("PROVIDER_RESULT_INVALID")
     return data
 

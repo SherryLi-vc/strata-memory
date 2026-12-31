@@ -267,8 +267,8 @@ def _preview_hashes(db_path: Path) -> dict[tuple[str, str, str], str]:
         path = Path(db_path).expanduser().resolve()
 
         def signature():
-            if any(os.path.lexists(str(path) + suffix) for suffix in ('-wal', '-shm', '-journal')):
-                raise _PreviewDatabaseError('DRY_RUN_REQUIRES_QUIESCENT_DB')
+            if any(os.path.lexists(str(path) + suffix) for suffix in ("-wal", "-shm", "-journal")):
+                raise _PreviewDatabaseError("DRY_RUN_REQUIRES_QUIESCENT_DB")
             try:
                 st = path.stat()
             except FileNotFoundError:
@@ -279,7 +279,7 @@ def _preview_hashes(db_path: Path) -> dict[tuple[str, str, str], str]:
         if before is None:
             return {}
         hashes = {}
-        with closing(sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True)) as conn:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as conn:
             rows = conn.execute(
                 "SELECT id, tenant_id, user_id, content_hash FROM memories "
                 "WHERE status='active' AND valid_to IS NULL ORDER BY created_at DESC"
@@ -287,10 +287,10 @@ def _preview_hashes(db_path: Path) -> dict[tuple[str, str, str], str]:
             for ident, tenant, user, content_hash in rows:
                 hashes.setdefault((tenant, user, content_hash), ident)
         if signature() != before:
-            raise _PreviewDatabaseError('DRY_RUN_REQUIRES_QUIESCENT_DB')
+            raise _PreviewDatabaseError("DRY_RUN_REQUIRES_QUIESCENT_DB")
         return hashes
     except (OSError, sqlite3.Error) as exc:
-        raise _PreviewDatabaseError('DRY_RUN_DATABASE_UNREADABLE') from exc
+        raise _PreviewDatabaseError("DRY_RUN_DATABASE_UNREADABLE") from exc
 
 
 def migrate_palace(
@@ -343,10 +343,19 @@ def migrate_palace(
             preview_hashes = _preview_hashes(store.db_path if store is not None else truth_db_path(palace))
         except _PreviewDatabaseError as exc:
             report.errors = 1
-            report.items.append(MigratedItem(
-                source_path=str(palace), user_id="", tenant_id="", room="",
-                memory_type="", fact_claim="", content_hash="", status="error", reason=str(exc),
-            ))
+            report.items.append(
+                MigratedItem(
+                    source_path=str(palace),
+                    user_id="",
+                    tenant_id="",
+                    room="",
+                    memory_type="",
+                    fact_claim="",
+                    content_hash="",
+                    status="error",
+                    reason=str(exc),
+                )
+            )
             return report
     elif store is None:
         ensure_palace(palace)

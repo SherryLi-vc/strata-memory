@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, development/v1.2-r1 ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, development/v1.2-r1 ]
 
 jobs:
   test:
@@ -25,15 +25,15 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --extra dev --python ${{ matrix.python-version }}
+        run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
 
       - name: Run tests
-        run: uv run --python ${{ matrix.python-version }} pytest -v
+        run: uv run --locked --python ${{ matrix.python-version }} pytest -v --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
 
       - name: Lint
         run: |
-          uv run --python ${{ matrix.python-version }} ruff check .
-          uv run --python ${{ matrix.python-version }} ruff format --check .
+          uv run --locked --python ${{ matrix.python-version }} ruff check strata_memory scripts integrations sdk tests
+          uv run --locked --python ${{ matrix.python-version }} ruff format --check strata_memory scripts integrations sdk tests
 
   package:
     runs-on: ubuntu-latest

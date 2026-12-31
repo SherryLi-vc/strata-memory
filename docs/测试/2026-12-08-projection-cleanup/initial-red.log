@@ -2,8 +2,8 @@ FFFFF.FFFFFFFFFFF                                                        [100%]
 =================================== FAILURES ===================================
 __________ test_forget_cleans_multiple_registered_roots_after_restart __________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x10576bce0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_forget_cleans_multiple_re0'))
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_forget_cleans_multiple_re0')
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x10576bce0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_forget_cleans_multiple_re0'))
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_forget_cleans_multiple_re0')
 
     def test_forget_cleans_multiple_registered_roots_after_restart(env, tmp_path):
         store, root = env
@@ -21,7 +21,7 @@ E       KeyError: 'projection_cleanup'
 tests/test_projection_cleanup.py:40: KeyError
 _______________ test_rebuild_removes_empty_user_snapshot[delete] _______________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13650>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_rebuild_removes_empty_use0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13650>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_rebuild_removes_empty_use0'))
 change = 'delete'
 
     @pytest.mark.parametrize('change', ['delete', 'archive', 'expire'])
@@ -52,7 +52,7 @@ E         ...Full output truncated (13 lines hidden), use '-vv' to show
 tests/test_projection_cleanup.py:60: AssertionError
 ______________ test_rebuild_removes_empty_user_snapshot[archive] _______________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b66660>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_rebuild_removes_empty_use1'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b66660>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_rebuild_removes_empty_use1'))
 change = 'archive'
 
     @pytest.mark.parametrize('change', ['delete', 'archive', 'expire'])
@@ -83,7 +83,7 @@ E         ...Full output truncated (13 lines hidden), use '-vv' to show
 tests/test_projection_cleanup.py:60: AssertionError
 _______________ test_rebuild_removes_empty_user_snapshot[expire] _______________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67200>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_rebuild_removes_empty_use2'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67200>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_rebuild_removes_empty_use2'))
 change = 'expire'
 
     @pytest.mark.parametrize('change', ['delete', 'archive', 'expire'])
@@ -114,7 +114,7 @@ E         ...Full output truncated (13 lines hidden), use '-vv' to show
 tests/test_projection_cleanup.py:60: AssertionError
 ____________ test_tenant_and_user_isolation_including_empty_tenant _____________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b65a90>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_tenant_and_user_isolation0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b65a90>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_tenant_and_user_isolation0'))
 
     def test_tenant_and_user_isolation_including_empty_tenant(env):
         store, root = env
@@ -137,7 +137,7 @@ E         ...Full output truncated (20 lines hidden), use '-vv' to show
 tests/test_projection_cleanup.py:69: AssertionError
 _____________________ test_unsafe_identifiers_are_encoded ______________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13530>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_unsafe_identifiers_are_en0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13530>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_unsafe_identifiers_are_en0'))
 
     def test_unsafe_identifiers_are_encoded(env):
         store, root = env
@@ -147,14 +147,14 @@ env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b13530>, Pos
 >       assert expected.is_file()
 E       AssertionError: assert False
 E        +  where False = is_file()
-E        +    where is_file = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_unsafe_identifiers_are_en0/projection/tenants/..%2Foutside/users/..%2F..%2Fescape/factual_truth.md').is_file
+E        +    where is_file = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_unsafe_identifiers_are_en0/projection/tenants/..%2Foutside/users/..%2F..%2Fescape/factual_truth.md').is_file
 
 tests/test_projection_cleanup.py:97: AssertionError
 _______________ test_conflicting_files_are_preserved[user_file] ________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b12d20>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b12d20>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre0'))
 kind = 'user_file'
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre0')
 
     @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
     def test_conflicting_files_are_preserved(env, kind, tmp_path):
@@ -175,9 +175,9 @@ E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
 tests/test_projection_cleanup.py:113: Failed
 ________________ test_conflicting_files_are_preserved[symlink] _________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x105357710>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre1'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x105357710>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre1'))
 kind = 'symlink'
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre1')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre1')
 
     @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
     def test_conflicting_files_are_preserved(env, kind, tmp_path):
@@ -198,9 +198,9 @@ E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
 tests/test_projection_cleanup.py:113: Failed
 _________________ test_conflicting_files_are_preserved[readme] _________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b659d0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre2'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b659d0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre2'))
 kind = 'readme'
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre2')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre2')
 
     @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
     def test_conflicting_files_are_preserved(env, kind, tmp_path):
@@ -221,9 +221,9 @@ E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
 tests/test_projection_cleanup.py:113: Failed
 _____________ test_conflicting_files_are_preserved[readme_symlink] _____________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67020>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre3'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67020>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre3'))
 kind = 'readme_symlink'
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_conflicting_files_are_pre3')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_conflicting_files_are_pre3')
 
     @pytest.mark.parametrize('kind', ['user_file', 'symlink', 'readme', 'readme_symlink'])
     def test_conflicting_files_are_preserved(env, kind, tmp_path):
@@ -244,8 +244,8 @@ E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'OSError'>)
 tests/test_projection_cleanup.py:113: Failed
 _______________ test_two_databases_cannot_share_projection_root ________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b66ea0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_two_databases_cannot_shar0'))
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_two_databases_cannot_shar0')
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b66ea0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_two_databases_cannot_shar0'))
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_two_databases_cannot_shar0')
 
     def test_two_databases_cannot_share_projection_root(env, tmp_path):
         store, root = env
@@ -261,7 +261,7 @@ E       Failed: DID NOT RAISE <class 'ValueError'>
 tests/test_projection_cleanup.py:126: Failed
 _______ test_corrupt_registry_reports_partial_after_authoritative_delete _______
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67a70>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_corrupt_registry_reports_0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b67a70>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_corrupt_registry_reports_0'))
 
     def test_corrupt_registry_reports_partial_after_authoritative_delete(env):
         store, root = env
@@ -278,7 +278,7 @@ E         + ok
 tests/test_projection_cleanup.py:140: AssertionError
 ______ test_crash_temporary_file_is_cleaned_or_explicitly_blocked[False] _______
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b65e20>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_crash_temporary_file_is_c0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b65e20>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_crash_temporary_file_is_c0'))
 truncated = False
 
     @pytest.mark.parametrize('truncated', [False, True])
@@ -294,12 +294,12 @@ truncated = False
 >       assert temp.exists() == truncated
 E       AssertionError: assert True == False
 E        +  where True = exists()
-E        +    where exists = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_crash_temporary_file_is_c0/projection/users/alice/.factual_truth.md.strata-tmp').exists
+E        +    where exists = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_crash_temporary_file_is_c0/projection/users/alice/.factual_truth.md.strata-tmp').exists
 
 tests/test_projection_cleanup.py:157: AssertionError
 _______ test_crash_temporary_file_is_cleaned_or_explicitly_blocked[True] _______
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b766f0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_crash_temporary_file_is_c1'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b766f0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_crash_temporary_file_is_c1'))
 truncated = True
 
     @pytest.mark.parametrize('truncated', [False, True])
@@ -320,7 +320,7 @@ E         + ok
 tests/test_projection_cleanup.py:156: AssertionError
 ____________ test_cleanup_failure_can_retry_without_remaining_rows _____________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b772f0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_cleanup_failure_can_retry0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b772f0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_cleanup_failure_can_retry0'))
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b744d0>
 
     def test_cleanup_failure_can_retry_without_remaining_rows(env, monkeypatch):
@@ -346,7 +346,7 @@ E         + ok
 tests/test_projection_cleanup.py:176: AssertionError
 _________ test_forget_cannot_be_followed_by_stale_inflight_projection __________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b74ec0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-9/test_forget_cannot_be_followed0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x106b74ec0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-9/test_forget_cannot_be_followed0'))
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b74d10>
 
     def test_forget_cannot_be_followed_by_stale_inflight_projection(env, monkeypatch):

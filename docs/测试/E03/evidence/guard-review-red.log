@@ -6,7 +6,7 @@ F                                                                        [100%]
 =================================== FAILURES ===================================
 ____________ test_probe_without_guard_stops_before_creating_palace _____________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-80/test_probe_without_guard_stops0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-80/test_probe_without_guard_stops0')
 
     def test_probe_without_guard_stops_before_creating_palace(tmp_path):
         from accept_install.run import clean_env

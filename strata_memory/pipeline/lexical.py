@@ -93,12 +93,16 @@ def fts_or_query(text: str, limit: int = 12) -> str:
     return " OR ".join(f'"{term}"' for term in terms)
 
 
-def lexical_scores(query: str, documents: list[tuple[str, str]]) -> dict[str, float]:
+def lexical_scores(query: str, documents: list[tuple[str, str]], *, strong_terms_only=False) -> dict[str, float]:
     """Okapi BM25 of ``query`` against ``(doc_id, text)`` pairs.
 
     Scores are >= 0. A document that shares no query term scores 0.
     """
     query_terms = list(dict.fromkeys(tokenize(query)))
+    if strong_terms_only and len(query_terms) > 1:
+        # Isolated Han characters and modal verbs can eclipse cross-language hits.
+        modals = {"can", "could", "may", "might", "must", "shall", "should", "will", "would"}
+        query_terms = [term for term in query_terms if len(term) > 1 and term not in modals]
     if not query_terms or not documents:
         return {doc_id: 0.0 for doc_id, _text in documents}
 
@@ -129,6 +133,12 @@ def lexical_scores(query: str, documents: list[tuple[str, str]]) -> dict[str, fl
             idf = math.log(1.0 + (doc_count - df + 0.5) / (df + 0.5))
             denom = freq + 1.2 * (0.25 + 0.75 * dl / avgdl)
             score += idf * (freq * 2.2) / denom
+        if strong_terms_only and len(query_terms) >= 4 and score:
+            # One accidental overlap can outweigh the entire dense component.
+            # Keep number-bearing identifiers as anchors even on long queries.
+            matched = tf.keys() & set(query_terms)
+            if len(matched) == 1 and not any(ch.isdigit() for ch in next(iter(matched))):
+                score = 0.0
         scores[doc_id] = score
     return scores
 

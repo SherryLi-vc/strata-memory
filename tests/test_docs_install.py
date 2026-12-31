@@ -56,14 +56,18 @@ def test_docs_have_no_bare_pypi_command_outside_the_coming_soon_note(rel):
     "rel,marker",
     [("README.md", "no release tag or PyPI release"), ("README.zh-CN.md", "没有 release tag 或 PyPI 发布")],
 )
-def test_readme_uses_milestone_checkout_and_discloses_release_status(rel, marker):
+def test_readme_uses_development_checkout_and_discloses_release_status(rel, marker):
     text = (ROOT / rel).read_text(encoding="utf-8")
     assert marker in text
     quickstart = text.split("```bash", 1)[1].split("```", 1)[0]
-    assert "git clone --branch milestone/m1-offline-integration --single-branch " in quickstart
-    assert "https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1" in quickstart
-    assert "cd strata-memory-m1" in quickstart
-    assert "STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp" in quickstart
+    assert "git clone --branch development/v1.2-r1 --single-branch " in quickstart
+    assert "https://github.com/SherryLi-vc/strata-memory.git strata-memory-r1" in quickstart
+    assert "cd strata-memory-r1" in quickstart
+    assert "uv sync --locked" in quickstart
+    assert ".venv/bin/strata-memory-mcp --help" in quickstart
+    assert ".venv/bin/strata-memory-mcp handoff --help" in quickstart
+    assert "STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash .venv/bin/strata-memory-mcp" in text
+    assert "docs/development-checkpoint.md" in text
     assert "docs/verification/README.md" in text
     assert "ACP" not in text.split("## M1", 1)[0]
 

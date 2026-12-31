@@ -2,7 +2,7 @@
 =================================== FAILURES ===================================
 __________________ test_real_admin_cli_migrate_stage_and_read __________________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-228/test_real_admin_cli_migrate_st0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-228/test_real_admin_cli_migrate_st0')
 capsys = <_pytest.capture.CaptureFixture object at 0x10374be00>
 
     def test_real_admin_cli_migrate_stage_and_read(tmp_path,capsys):

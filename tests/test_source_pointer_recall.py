@@ -73,9 +73,7 @@ def _head(repo: Path) -> str:
 def _commit(cfg, store, **kwargs):
     kwargs.setdefault("confidence_score", 0.95)
     kwargs.setdefault("user_id", "user_a")
-    return asyncio.run(
-        commit_memory(config=cfg, store=store, embed_provider=None, chroma=None, **kwargs)
-    )
+    return asyncio.run(commit_memory(config=cfg, store=store, embed_provider=None, chroma=None, **kwargs))
 
 
 def _recall(cfg, store, query: str):
@@ -131,9 +129,7 @@ def test_mcp_commit_recall_expand_shows_pointer_and_missing_marker(env, monkeypa
     assert unpointed["status"] == "ok"
 
     recall = asyncio.run(
-        server_mod._handle_recall(
-            {"user_id": "user_a", "query": "SQLite memory source of truth", "limit": 8}
-        )
+        server_mod._handle_recall({"user_id": "user_a", "query": "SQLite memory source of truth", "limit": 8})
     )
     assert recall["status"] == "ok"
     pointed_card = next(hit for hit in recall["hits"] if hit["id"] == pointed["memory_id"])
@@ -195,9 +191,7 @@ def test_missing_local_object_does_not_warn(env):
     card = next(hit for hit in out["hits"] if hit["id"] == written["memory_id"])
     assert "pointer_warning" not in card
     assert card.get("pointer_warning") != "已过期"
-    assert detect_pointer_staleness(
-        source_repo=str(repo), source_path="docs/keep.md", source_rev=REV_GHOST
-    ) is None
+    assert detect_pointer_staleness(source_repo=str(repo), source_path="docs/keep.md", source_rev=REV_GHOST) is None
 
 
 def test_tip_ahead_with_historical_path_does_not_warn(env):

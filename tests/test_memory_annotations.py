@@ -122,3 +122,209 @@ def test_schema4_upgrade_preserves_old_fact(tmp_path):
     with sqlite3.connect(path) as conn:
         assert conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0] == "5"
         assert conn.execute("SELECT count(*) FROM memory_annotations").fetchone()[0] == 0
+
+
+def test_legacy_annotation_reopen_supports_missing_and_nullable_rows(tmp_path):
+    from strata_memory.storage.project_state import annotations
+
+    path = tmp_path / "legacy-annotations.db"
+    original = TruthStore(path)
+    memories = {}
+    for label in ("absent", "sql-null", "json-null", "valid-source"):
+        memories[label] = original.insert_memory(
+            tenant_id="t",
+            user_id="u",
+            session_id="",
+            confidence=0.9,
+            memory_type="factual_truth",
+            fact_claim=f"Synthetic legacy fact: {label}",
+            content_hash=label,
+        )["id"]
+    with original._conn() as conn:
+        conn.execute("INSERT INTO memory_annotations VALUES (?,?,?)", (memories["sql-null"], None, None))
+        conn.execute(
+            "INSERT INTO memory_annotations VALUES (?,?,?)",
+            (memories["json-null"], "  Preserve this reason.\n", "null"),
+        )
+        conn.execute(
+            "INSERT INTO memory_annotations VALUES (?,?,?)",
+            (
+                memories["valid-source"],
+                None,
+                json.dumps({"kind": "manual", "ref": "  docs/原始说明.md  "}, ensure_ascii=False),
+            ),
+        )
+
+    reopened = TruthStore(path)
+    assert annotations(reopened, "missing-memory") is None
+    assert annotations(reopened, memories["absent"]) is None
+    assert annotations(reopened, memories["sql-null"]) == {"reason": None, "source": None}
+    assert annotations(reopened, memories["json-null"]) == {"reason": "  Preserve this reason.\n", "source": None}
+    assert annotations(reopened, memories["valid-source"]) == {
+        "reason": None,
+        "source": {"kind": "manual", "ref": "  docs/原始说明.md  "},
+    }
+
+
+@pytest.mark.parametrize(
+    "source_json",
+    [
+        "",
+        "   ",
+        "{",
+        "[]",
+        '"null"',
+        "0",
+        "NaN",
+        "Infinity",
+        "-Infinity",
+        '{"kind":"manual","ref":1e400}',
+        '{"kind":"manual","kind":"other","ref":"private-duplicate"}',
+        r'{"kind":"manual","kind":"other","ref":"private-escaped-duplicate"}',
+        r'{"kind":"manual","ref":"first","ref":"private-last-value"}',
+        '{"kind":"unknown","ref":"private-kind"}',
+        '{"kind":"manual","ref":"x","trusted":true}',
+        '{"kind":"manual","ref":"x","nested":{"ref":"one","ref":"two"}}',
+        '{"kind":"manual"}',
+        '{"ref":"x"}',
+        '{"kind":null,"ref":"x"}',
+        '{"kind":"manual","ref":null}',
+        '{"kind":"manual","ref":"  \t\n"}',
+        json.dumps({"kind": "manual", "ref": "x" * 513}),
+        r'{"kind":"manual","ref":"\ud800"}',
+        sqlite3.Binary(b'{"kind":"manual","ref":"private-blob"}'),
+        sqlite3.Binary(b"\xff"),
+    ],
+)
+def test_malformed_persisted_source_is_constant_and_read_only(tmp_path, source_json):
+    from strata_memory.storage.project_state import annotations
+
+    path = tmp_path / "malformed-source.db"
+    store = TruthStore(path)
+    memory_id = store.insert_memory(
+        tenant_id="t",
+        user_id="u",
+        session_id="",
+        confidence=0.9,
+        memory_type="factual_truth",
+        fact_claim="Synthetic malformed annotation fixture",
+        content_hash="malformed-source",
+    )["id"]
+    with store._conn() as conn:
+        conn.execute(
+            "INSERT INTO memory_annotations VALUES (?,?,?)",
+            (memory_id, "Persisted private reason", source_json),
+        )
+        before = tuple(
+            conn.execute(
+                """SELECT typeof(reason),hex(reason),typeof(source_json),hex(source_json)
+                FROM memory_annotations WHERE memory_id=?""",
+                (memory_id,),
+            ).fetchone()
+        )
+
+    reopened = TruthStore(path)
+    for _ in range(2):
+        with pytest.raises(ValueError) as exc:
+            annotations(reopened, memory_id)
+        assert str(exc.value) == "INVALID_ANNOTATION"
+        assert exc.value.__cause__ is None
+        assert exc.value.__suppress_context__
+        assert "private" not in str(exc.value)
+    with sqlite3.connect(path) as conn:
+        after = conn.execute(
+            """SELECT typeof(reason),hex(reason),typeof(source_json),hex(source_json)
+            FROM memory_annotations WHERE memory_id=?""",
+            (memory_id,),
+        ).fetchone()
+    assert tuple(after) == before
+
+
+@pytest.mark.parametrize(
+    "reason",
+    ["", " \t\n", "x" * 4001, sqlite3.Binary(b"private-reason-blob")],
+)
+def test_malformed_persisted_reason_is_constant_and_read_only(tmp_path, reason):
+    from strata_memory.storage.project_state import annotations
+
+    path = tmp_path / "malformed-reason.db"
+    store = TruthStore(path)
+    memory_id = store.insert_memory(
+        tenant_id="t",
+        user_id="u",
+        session_id="",
+        confidence=0.9,
+        memory_type="factual_truth",
+        fact_claim="Synthetic malformed reason fixture",
+        content_hash="malformed-reason",
+    )["id"]
+    with store._conn() as conn:
+        conn.execute("INSERT INTO memory_annotations VALUES (?,?,'null')", (memory_id, reason))
+        before = tuple(
+            conn.execute(
+                "SELECT typeof(reason),hex(reason),hex(source_json) FROM memory_annotations WHERE memory_id=?",
+                (memory_id,),
+            ).fetchone()
+        )
+
+    reopened = TruthStore(path)
+    for _ in range(2):
+        with pytest.raises(ValueError) as exc:
+            annotations(reopened, memory_id)
+        assert str(exc.value) == "INVALID_ANNOTATION"
+        assert exc.value.__cause__ is None
+        assert exc.value.__suppress_context__
+        assert "private" not in str(exc.value)
+    with sqlite3.connect(path) as conn:
+        after = conn.execute(
+            "SELECT typeof(reason),hex(reason),hex(source_json) FROM memory_annotations WHERE memory_id=?",
+            (memory_id,),
+        ).fetchone()
+    assert tuple(after) == before
+
+
+@pytest.mark.parametrize("column", ["reason", "source_json"])
+def test_invalid_utf8_annotation_text_is_constant_and_read_only(tmp_path, column):
+    from strata_memory.storage.project_state import annotations
+
+    path = tmp_path / "invalid-utf8.db"
+    store = TruthStore(path)
+    memory_id = store.insert_memory(
+        tenant_id="t",
+        user_id="u",
+        session_id="",
+        confidence=0.9,
+        memory_type="factual_truth",
+        fact_claim="Synthetic invalid UTF-8 fixture",
+        content_hash="invalid-utf8",
+    )["id"]
+    with store._conn() as conn:
+        if column == "reason":
+            conn.execute(
+                "INSERT INTO memory_annotations VALUES (?,CAST(X'FF' AS TEXT),'null')",
+                (memory_id,),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO memory_annotations VALUES (?,'Persisted private reason',CAST(X'FF' AS TEXT))",
+                (memory_id,),
+            )
+        before = tuple(
+            conn.execute(
+                "SELECT typeof(reason),hex(reason),typeof(source_json),hex(source_json) FROM memory_annotations"
+            ).fetchone()
+        )
+
+    reopened = TruthStore(path)
+    for _ in range(2):
+        with pytest.raises(ValueError) as exc:
+            annotations(reopened, memory_id)
+        assert str(exc.value) == "INVALID_ANNOTATION"
+        assert exc.value.__cause__ is None
+        assert exc.value.__suppress_context__
+        assert "private" not in str(exc.value)
+    with sqlite3.connect(path) as conn:
+        after = conn.execute(
+            "SELECT typeof(reason),hex(reason),typeof(source_json),hex(source_json) FROM memory_annotations"
+        ).fetchone()
+    assert tuple(after) == before

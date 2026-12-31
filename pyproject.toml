@@ -26,6 +26,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+project-local = ["onnxruntime==1.23.2", "tokenizers==0.22.1", "numpy==2.2.6"]
+host-meter = ["tiktoken==0.12.0"]
 remote = [
     "mcp==1.27.2",
     "uvicorn==0.49.0",

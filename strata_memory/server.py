@@ -53,10 +53,8 @@ from .embedding import EmbeddingProvider
 from .governance import ToolError, error_payload
 from .ops import (
     dump_markdown_projection,
-    strata_doctor,
     strata_hygiene,
     strata_rebuild_index,
-    strata_stats,
 )
 from .pipeline.commit import commit_memory as pipeline_commit
 from .pipeline.commit import promote_session as pipeline_promote
@@ -363,8 +361,7 @@ async def handle_list_tools() -> list[Tool]:
                     "source_repo": {
                         "type": "string",
                         "description": (
-                            "可定位的仓库（远程 URL 或约定的本地仓名）。"
-                            "决策/规程新写入须同时填 path 与 rev。"
+                            "可定位的仓库（远程 URL 或约定的本地仓名）。决策/规程新写入须同时填 path 与 rev。"
                         ),
                     },
                     "source_path": {
@@ -683,6 +680,13 @@ async def handle_call_tool(name: str, arguments: dict) -> list[TextContent]:
     args = arguments or {}
     status = "ok"
     err_code = ""
+    # A diagnostic must not construct writable stores just to record its own invocation.
+    trace = name not in ("strata_doctor", "strata_stats", "strata_hygiene", "strata_digest")
+
+    def maintenance_started():
+        nonlocal trace
+        trace = True
+
     try:
         if name == "strata_init":
             result = await _handle_init(args)
@@ -706,10 +710,8 @@ async def handle_call_tool(name: str, arguments: dict) -> list[TextContent]:
             result = _handle_stats(args)
         elif name == "strata_project":
             result = _handle_project(args)
-        elif name == "strata_digest":
-            result = _handle_digest(args)
-        elif name == "strata_hygiene":
-            result = _handle_hygiene(args)
+        elif name in ("strata_digest", "strata_hygiene"):
+            result = _maintenance(name.removeprefix("strata_"), args, started=maintenance_started)
         else:
             status = "error"
             err_code = "UNKNOWN_TOOL"
@@ -732,25 +734,27 @@ async def handle_call_tool(name: str, arguments: dict) -> list[TextContent]:
         err_code = getattr(e, "code", "INTERNAL_ERROR")
         out = _tool_error(e)
     finally:
-        try:
-            cfg, store, *_ = _get_state()
-            store.log_trajectory(
-                name,
-                tenant_id=str(args.get("tenant_id") or cfg.tenant_id or ""),
-                user_id=str(args.get("user_id") or ""),
-                session_id=str(args.get("session_id") or ""),
-                args_digest=",".join(sorted(args.keys())),
-                result_status=status,
-                error_code=err_code,
-                latency_ms=int((time.time() - t0) * 1000),
-            )
-        except Exception:
-            pass
+        if trace:
+            try:
+                cfg, store, *_ = _get_state()
+                store.log_trajectory(
+                    name,
+                    tenant_id=str(args.get("tenant_id") or cfg.tenant_id or ""),
+                    user_id=str(args.get("user_id") or ""),
+                    session_id=str(args.get("session_id") or ""),
+                    args_digest=",".join(sorted(args.keys())),
+                    result_status=status,
+                    error_code=err_code,
+                    latency_ms=int((time.time() - t0) * 1000),
+                )
+            except Exception:
+                pass
     return out
 
 
 @server.read_resource()
 async def handle_read_resource(uri: str) -> str:
+    uri = str(uri)  # MCP sends a validated URL object on the actual stdio wire.
     if uri == "strata://onboarding/steps.md":
         return _onboarding_md()
     if uri == "strata://architecture":
@@ -759,13 +763,21 @@ async def handle_read_resource(uri: str) -> str:
         return json.dumps(_handle_stats({}), indent=2, ensure_ascii=False)
     if uri == "strata://audit/logs":
         return _audit_resource()
-    raise ValueError(f"Unknown resource: {uri}")
+    raise ValueError("Unknown resource")
 
 
 # ── Handlers ────────────────────────────────────────────────────────────
 
 
+_fixed_local_model: str | None = None
+
+
 async def _handle_init(args: dict) -> dict:
+    if _fixed_local_model is not None:
+        allowed = {"mode": "personal", "provider": "local", "model": _fixed_local_model, "dimension": 384}
+        if any(k not in allowed or v != allowed[k] for k, v in args.items()):
+            return error_payload("LOCAL_PROFILE_FIXED", "Fixed local profile.", fix="Omit initialization overrides.")
+        return {"status": "ok", **allowed}
     mode = args.get("mode", "personal")
     tenant_id = args.get("tenant_id", "")
     try:
@@ -1094,8 +1106,9 @@ def _handle_export(args: dict) -> dict:
 
 
 def _handle_doctor() -> dict:
-    config, store, _, chroma, _ = _get_state()
-    return strata_doctor(config=config, store=store, chroma=chroma)
+    from .ops.inspection import inspect_local
+
+    return inspect_local("doctor", expected=_config)
 
 
 async def _handle_rebuild(args: dict) -> dict:
@@ -1130,13 +1143,9 @@ async def _handle_rebuild(args: dict) -> dict:
 
 
 def _handle_stats(args: dict) -> dict:
-    config, store, _, chroma, _ = _get_state()
-    return strata_stats(
-        config=config,
-        store=store,
-        chroma=chroma,
-        user_id=str(args.get("user_id") or ""),
-    )
+    from .ops.inspection import inspect_local
+
+    return inspect_local("stats", expected=_config, user_id=str(args.get("user_id") or ""))
 
 
 def _handle_project(args: dict) -> dict:
@@ -1153,24 +1162,55 @@ def _handle_project(args: dict) -> dict:
 
 
 def _handle_digest(args: dict) -> dict:
-    config, store, *_ = _get_state()
-    if not is_initialized():
-        return error_payload("NOT_INITIALIZED", "Not initialized.", fix="Run strata_init first.")
-    return run_digest(store, config, dry_run=bool(args.get("dry_run", True)))
+    return _maintenance("digest", args)
 
 
 def _handle_hygiene(args: dict) -> dict:
-    config, store, *_ = _get_state()
+    return _maintenance("hygiene", args)
+
+
+def _maintenance(action: str, args: dict, *, started=None) -> dict:
+    from .ops.inspection import inspect_local
+
+    dry = args.get("dry_run", True)
+    if type(dry) is not bool or any(
+        type(args[key]) is not bool for key in ("archive_expired", "rebuild_fts") if key in args
+    ):
+        return error_payload("INVALID_ARGUMENT", "Maintenance flags must be booleans.")
     if not is_initialized():
         return error_payload("NOT_INITIALIZED", "Not initialized.", fix="Run strata_init first.")
-    return strata_hygiene(
-        config=config,
-        store=store,
-        dry_run=bool(args.get("dry_run", True)),
-        archive_expired=bool(args.get("archive_expired", True)),
-        rebuild_fts=bool(args.get("rebuild_fts", False)),
+    options = dict(
+        archive_expired=args.get("archive_expired", True),
+        rebuild_fts=args.get("rebuild_fts", False),
         user_id=str(args.get("user_id") or ""),
     )
+    if dry:
+        return inspect_local(action, expected=_config, **options)
+    # Never apply a preview to another palace after a local configuration switch.
+    live = load_config()
+    root = Path(live.palace_path).resolve()
+    truth = truth_db_path(root)
+    if (
+        not truth.is_file()
+        or truth.is_symlink()
+        or truth.parent.is_symlink()
+        or truth.stat().st_nlink != 1
+        or (_store is not None and _store.db_path.resolve() != truth)
+        or (
+            _config is not None
+            and (
+                Path(_config.palace_path).resolve() != root
+                or (_config.mode, _config.tenant_id) != (live.mode, live.tenant_id)
+            )
+        )
+    ):
+        return error_payload("MAINTENANCE_UNAVAILABLE", "Recheck the active local store.")
+    config, store, *_ = _get_state()
+    if started is not None:
+        started()
+    if action == "digest":
+        return run_digest(store, config, dry_run=False)
+    return strata_hygiene(config=config, store=store, dry_run=False, **options)
 
 
 def _onboarding_md() -> str:
@@ -1235,16 +1275,9 @@ Principle: **LLM decides; deterministic code owns metadata, TTL, safety, and sto
 
 
 def _audit_resource() -> str:
-    config, store, *_ = _get_state()
-    return json.dumps(
-        {
-            "trajectory": store.trajectory_summary(40),
-            "stats": store.stats(),
-            "mode": config.mode,
-        },
-        indent=2,
-        ensure_ascii=False,
-    )
+    from .ops.inspection import inspect_local
+
+    return json.dumps(inspect_local("audit", expected=_config), indent=2, ensure_ascii=False)
 
 
 async def run() -> None:

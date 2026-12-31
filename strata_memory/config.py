@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import os
+import stat
+import tempfile
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
@@ -417,17 +419,58 @@ def load_config(palace_path: Optional[str] = None) -> Config:
     return cfg
 
 
-def save_config(config: Config) -> None:
+def _publish_config(config: Config, *, exclusive: bool) -> None:
     palace = Path(config.palace_path)
     palace.mkdir(parents=True, exist_ok=True)
     cfg_file = _config_path(palace)
+    exists = os.path.lexists(cfg_file)
+    if exclusive and exists:
+        raise FileExistsError(f"Config already exists: {cfg_file}")
+    if exists and not exclusive and not stat.S_ISREG(cfg_file.lstat().st_mode):
+        raise OSError(f"Refusing to replace non-regular config: {cfg_file}")
+
+    # model_dump returns new containers; never blank a resolved key on the caller.
     data = config.model_dump(exclude={"palace_path"})
-    if "embedding" in data and "api_key" in data["embedding"]:
-        key = data["embedding"]["api_key"]
-        data["embedding"]["api_key"] = ""
-        if key:
-            data["embedding"]["api_key_prefix"] = key[:8]
-    cfg_file.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    embedding = data.get("embedding")
+    if isinstance(embedding, dict):
+        embedding.pop("api_key_prefix", None)
+        embedding["api_key"] = ""
+    payload = json.dumps(data, indent=2, ensure_ascii=False)
+
+    # The temporary file is private, unique, and on the same filesystem as the
+    # destination. Neither publication path follows or opens an existing target.
+    fd, temp_name = tempfile.mkstemp(prefix=".config.", suffix=".tmp", dir=palace)
+    temp_path = Path(temp_name)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as temp_file:
+            fd = -1
+            temp_file.write(payload)
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        if exclusive or not exists:
+            # A hard link is the atomic create-if-absent gate. In particular, do
+            # not fall back to replace: a concurrent creator must win the race.
+            os.link(temp_path, cfg_file)
+        else:
+            os.replace(temp_path, cfg_file)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        try:
+            temp_path.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def save_config(config: Config) -> None:
+    """Atomically update a config, or exclusively publish it if still absent."""
+    _publish_config(config, exclusive=False)
+
+
+def create_config(config: Config) -> None:
+    """Exclusively publish a new config, leaving any existing target untouched."""
+    _publish_config(config, exclusive=True)
 
 
 def is_initialized(palace_path: Optional[str] = None) -> bool:

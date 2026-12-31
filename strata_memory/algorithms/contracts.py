@@ -118,6 +118,7 @@ def _preflight(cls, value, depth=0):
     if depth > 32:
         _fail("LIMIT_EXCEEDED")
     if type(value) is cls:
+
         def get(name):
             return getattr(value, name, None)
     elif type(value) in (dict, MappingProxyType):
@@ -602,3 +603,107 @@ def project_schema5(row, binding_fields, annotations) -> LegacyProjection:
         _fail("LEGACY_UNBOUND")
     _freeze((row, binding_fields, annotations))
     return LegacyProjection(row, binding_fields, annotations)
+
+
+def _mir_encode(value):
+    """Encode only constructor state; derived DTO fields never enter the wire."""
+    kind = type(value)
+    if kind is datetime:
+        return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    if kind in _TYPES:
+        result = {}
+        for f in fields(value):
+            if not f.init:
+                continue
+            if kind is TimeBound and f.name == "value" and value.kind != "instant":
+                continue
+            result[f.name] = _mir_encode(getattr(value, f.name))
+        return result
+    if kind in (dict, MappingProxyType):
+        return {key: _mir_encode(child) for key, child in value.items()}
+    if kind in (list, tuple):
+        return [_mir_encode(child) for child in value]
+    return value
+
+
+def _mir_pairs(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            _fail()
+        result[key] = value
+    return result
+
+
+def _mir_float(value):
+    try:
+        result = float(value)
+    except (ValueError, OverflowError):
+        _fail()
+    if not math.isfinite(result):
+        _fail("NON_FINITE")
+    return result
+
+
+def dump_mir(record) -> bytes:
+    """Serialize an exact candidate or legacy DTO without granting authority."""
+    try:
+        if type(record) not in (CandidateRecord, LegacyProjection):
+            _fail()
+        record = _rebuild(record)
+        envelope = {
+            "version": "strata.mir/1",
+            "type": "candidate" if type(record) is CandidateRecord else "legacy",
+            "payload": _mir_encode(record),
+        }
+        data = json.dumps(envelope, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+        if len(data) > MAX_BYTES:
+            _fail("LIMIT_EXCEEDED")
+        return data
+    except ContractError:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError, RecursionError):
+        _fail()
+
+
+def load_mir(data, *, expected_scope):
+    """Decode a bounded MIR envelope and compare its complete structural scope."""
+    try:
+        if type(data) is not bytes or len(data) > MAX_BYTES:
+            _fail("LIMIT_EXCEEDED" if type(data) is bytes else "INVALID_SHAPE")
+        if type(expected_scope) is not Scope:
+            _fail("INVALID_SHAPE", "expected_scope")
+        expected_scope = _rebuild(expected_scope)
+        text = data.decode("utf-8")
+        if text.startswith("﻿"):
+            _fail()
+        envelope = json.loads(
+            text,
+            object_pairs_hook=_mir_pairs,
+            parse_constant=lambda _: _fail("NON_FINITE"),
+            parse_float=_mir_float,
+        )
+        if type(envelope) is not dict or set(envelope) != {"version", "type", "payload"}:
+            _fail()
+        if envelope["version"] != "strata.mir/1" or envelope["type"] not in ("candidate", "legacy"):
+            _fail()
+        payload = envelope["payload"]
+        if type(payload) is not dict:
+            _fail()
+        if envelope["type"] == "candidate":
+            if payload.get("contract_version") != "MIR-v1-proposed":
+                _fail()
+            record = CandidateRecord.from_mapping(payload)
+        else:
+            if set(payload) != {"legacy_fields", "scope", "annotations"}:
+                _fail()
+            record = project_schema5(payload["legacy_fields"], payload["scope"], payload["annotations"])
+        if record.scope != expected_scope:
+            _fail("SCOPE_MISMATCH", "scope")
+        return record
+    except ContractError:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError, UnicodeError, OverflowError, RecursionError):
+        _fail()

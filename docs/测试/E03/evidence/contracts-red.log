@@ -6,7 +6,7 @@ FFFF...F                                                                 [100%]
 =================================== FAILURES ===================================
 _____________________ test_runner_refuses_existing_output ______________________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_runner_refuses_existing_o0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-76/test_runner_refuses_existing_o0')
 
     def test_runner_refuses_existing_output(tmp_path):
         marker = tmp_path / 'keep'
@@ -28,7 +28,7 @@ E       ModuleNotFoundError: No module named 'accept_install.run'
 tests/test_install_contracts.py:25: ModuleNotFoundError
 _________________ test_guard_blocks_child_and_records_no_text __________________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_guard_blocks_child_and_re0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-76/test_guard_blocks_child_and_re0')
 
     def test_guard_blocks_child_and_records_no_text(tmp_path):
 >       from accept_install.run import guarded_env
@@ -37,7 +37,7 @@ E       ModuleNotFoundError: No module named 'accept_install.run'
 tests/test_install_contracts.py:33: ModuleNotFoundError
 _______________ test_environment_removes_inherited_configuration _______________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_environment_removes_inher0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-76/test_environment_removes_inher0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10797cb90>
 
     def test_environment_removes_inherited_configuration(tmp_path, monkeypatch):
@@ -47,7 +47,7 @@ E       ModuleNotFoundError: No module named 'accept_install.run'
 tests/test_install_contracts.py:47: ModuleNotFoundError
 __________ test_markdown_migration_preserves_source_and_deduplicates ___________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_markdown_migration_preser0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-76/test_markdown_migration_preser0')
 
     def test_markdown_migration_preserves_source_and_deduplicates(tmp_path):
         from strata_memory.ops.migrate_v02 import migrate_palace
@@ -60,7 +60,7 @@ tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/p
 >       assert not (tmp_path / 'truth/strata.db').exists()
 E       AssertionError: assert not True
 E        +  where True = exists()
-E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-76/test_markdown_migration_preser0') / 'truth/strata.db').exists
+E        +    where exists = (PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-76/test_markdown_migration_preser0') / 'truth/strata.db').exists
 
 tests/test_install_contracts.py:134: AssertionError
 =========================== short test summary info ============================

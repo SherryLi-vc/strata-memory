@@ -49,7 +49,9 @@ class SqliteVectorStore:
                 rows,
             )
 
-    def query(self, query_embedding: list[float], top_k: int = 10, where: dict | None = None) -> list[dict]:
+    def query(
+        self, query_embedding: list[float], top_k: int = 10, where: dict | None = None, *, adjusted_dot=False
+    ) -> list[dict]:
         if top_k <= 0:
             return []
         query = tuple(float(value) for value in query_embedding)
@@ -67,7 +69,11 @@ class SqliteVectorStore:
                 continue
             vector = struct.unpack(f"{dimension}f", blob)
             vnorm = math.sqrt(sum(value * value for value in vector))
-            denom = qnorm * vnorm
+            # Missing features have undefined cosine. An orthogonal nonzero
+            # vector still has a real zero similarity and belongs in the pool.
+            if not adjusted_dot and not vnorm:
+                continue
+            denom = 1.0 if adjusted_dot else qnorm * vnorm
             cosine = sum(left * right for left, right in zip(query, vector)) / denom if denom else 0.0
             distance = 1.0 - cosine
             results.append({"id": doc_id, "document": document, "metadata": metadata, "distance": distance})

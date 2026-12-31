@@ -5,7 +5,7 @@
 =================================== FAILURES ===================================
 ________________ test_forget_by_id_is_gone_from_store_and_index ________________
 
-env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-11/test_forge...tore.TruthStore object at 0x10594bd40>, <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x10594b140>)
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-11/test_forge...tore.TruthStore object at 0x10594bd40>, <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x10594b140>)
 
     def test_forget_by_id_is_gone_from_store_and_index(env):
         cfg, store, chroma = env
@@ -45,7 +45,7 @@ E         + partial
 tests/test_forget_export.py:81: AssertionError
 ______ test_forget_pagination_deletes_all_rows_when_following_next_offset ______
 
-env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-11/test_forge...tore.TruthStore object at 0x1059488c0>, <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x105b10230>)
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-11/test_forge...tore.TruthStore object at 0x1059488c0>, <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x105b10230>)
 
     def test_forget_pagination_deletes_all_rows_when_following_next_offset(env):
         _cfg, store, chroma = env
@@ -81,7 +81,7 @@ E             + partial
 tests/test_forget_export.py:288: AssertionError
 ________ test_forget_memory_defaults_to_hard_delete_with_include_chain _________
 
-env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-11/test_forge...st_forget_memory_defaults_to0/palace'), <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x105949e20>)
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-11/test_forge...st_forget_memory_defaults_to0/palace'), <strata_memory.storage.sqlite_vectors.SqliteVectorStore object at 0x105949e20>)
 
     def test_forget_memory_defaults_to_hard_delete_with_include_chain(env):
         cfg, store, _, chroma = env

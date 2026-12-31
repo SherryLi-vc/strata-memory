@@ -66,8 +66,9 @@ def _load_payload(payload):
         def constant(_):
             raise ValueError
 
-        result = json.loads(text, parse_int=_WireNumber, parse_float=_WireNumber,
-                            parse_constant=constant, object_pairs_hook=pairs)
+        result = json.loads(
+            text, parse_int=_WireNumber, parse_float=_WireNumber, parse_constant=constant, object_pairs_hook=pairs
+        )
 
         def scalar_strings(value):
             if isinstance(value, str):
@@ -100,8 +101,7 @@ def _number(value):
     sign, digits, exponent = number.as_tuple()
     n = len(digits)
     # Bound fixed-point expansion BEFORE format(), including fractional zeros.
-    expanded = (n + exponent if exponent >= 0 else
-                n + 1 if n + exponent > 0 else 2 - exponent)
+    expanded = n + exponent if exponent >= 0 else n + 1 if n + exponent > 0 else 2 - exponent
     if expanded + sign > 128:
         return None
     return number
@@ -181,14 +181,21 @@ def _answer_values(kind, labels, raw):
 
 
 def _identity(value):
-    if (type(value) is str and 0 < len(value) <= 128 and value == value.strip()
-            and not any(c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in value)):
+    if (
+        type(value) is str
+        and 0 < len(value) <= 128
+        and value == value.strip()
+        and not any(c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in value)
+    ):
         return value
     return None
 
 
 def parse_jev_response(
-    request: DecisionRequest, payload: bytes, *, observed_at: datetime,
+    request: DecisionRequest,
+    payload: bytes,
+    *,
+    observed_at: datetime,
 ) -> DecisionParseResult:
     """Parse one bounded synthetic response using the frozen shared contract.
 
@@ -201,8 +208,7 @@ def parse_jev_response(
     # The sole shared encoder checks the FINAL wire-byte cap as well. Do not
     # reconstruct JSON here or silently choose a different canonical encoding.
     dc.encode_jev_request(request)
-    if (type(observed_at) is not datetime or observed_at.tzinfo is None
-            or observed_at.utcoffset() != timedelta(0)):
+    if type(observed_at) is not datetime or observed_at.tzinfo is None or observed_at.utcoffset() != timedelta(0):
         raise dc.DecisionContractError("INPUT_INVALID", "generated_at")
 
     reason = None
@@ -239,8 +245,7 @@ def parse_jev_response(
         if raw_answers is not None and not isinstance(raw_answers, dict):
             reason = "RESPONSE_INVALID"
         elif isinstance(raw_answers, dict) and any(
-            isinstance(raw_answers.get(qid), dict) and raw_answers[qid].get("type") == "refusal"
-            for qid in expected_ids
+            isinstance(raw_answers.get(qid), dict) and raw_answers[qid].get("type") == "refusal" for qid in expected_ids
         ):
             reason = "ANSWER_REFUSED"
         elif not isinstance(raw_answers, dict) or set(raw_answers) != expected_ids:
@@ -259,9 +264,7 @@ def parse_jev_response(
                     reason = "DECISION_MISMATCH"
                     break
                 if fields.get("probabilities") is not None:
-                    fields["probabilities"] = tuple(
-                        dc.Probability(key=k, value=v) for k, v in fields["probabilities"]
-                    )
+                    fields["probabilities"] = tuple(dc.Probability(key=k, value=v) for k, v in fields["probabilities"])
                 constructor = {"noul": dc.NoulAnswer, "choice": dc.ChoiceAnswer, "score": dc.ScoreAnswer}
                 built.append(constructor[question.type](id=question.id, type=question.type, **fields))
             if reason is None:
@@ -276,20 +279,31 @@ def parse_jev_response(
                 reason = "USAGE_UNVERIFIED"
 
     response = dc.DecisionResponse(
-        request=request, profile="strata.jev-profile/1",
-        contract_version="strata.decision/1", request_id=request.request_id,
-        status="unavailable" if reason else "ok", reason=reason,
+        request=request,
+        profile="strata.jev-profile/1",
+        contract_version="strata.decision/1",
+        request_id=request.request_id,
+        status="unavailable" if reason else "ok",
+        reason=reason,
         answers=() if reason else answers,
         model=dc.ModelIdentity(
-            gateway=request.model.gateway, requested_model=request.model.requested_model,
-            actual_model=actual_model, provider=provider,
-            model_revision=revision, calibration_revision=calibration,
-        ), usage=usage, generated_at=observed_at,
+            gateway=request.model.gateway,
+            requested_model=request.model.requested_model,
+            actual_model=actual_model,
+            provider=provider,
+            model_revision=revision,
+            calibration_revision=calibration,
+        ),
+        usage=usage,
+        generated_at=observed_at,
     )
     dc.validate_decision_response(request, response, profile="strata.jev-profile/1")
     observation = dc.CostObservation(
-        request_id=request.request_id, reported_model=actual_model, usage=usage,
-        raw_cost_lexeme=lexeme, cost_state="known" if lexeme is not None else "unknown",
+        request_id=request.request_id,
+        reported_model=actual_model,
+        usage=usage,
+        raw_cost_lexeme=lexeme,
+        cost_state="known" if lexeme is not None else "unknown",
         origin="untrusted_provider_claim",
     )
     return dc.DecisionParseResult(response=response, cost_observation=observation)

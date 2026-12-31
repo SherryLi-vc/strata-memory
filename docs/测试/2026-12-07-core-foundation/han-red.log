@@ -22,7 +22,7 @@ E         + "api"
 tests/test_multilingual_recall.py:24: AssertionError
 ____________ test_chinese_commit_recall_is_ranked_scoped_and_valid _____________
 
-env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-3/test_chines...e_backend='sqlite', require_session_scope=False), <strata_memory.storage.truth_store.TruthStore object at 0x107790f50>)
+env = (Config(palace_path='/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-3/test_chines...e_backend='sqlite', require_session_scope=False), <strata_memory.storage.truth_store.TruthStore object at 0x107790f50>)
 
     @pytest.mark.asyncio
     async def test_chinese_commit_recall_is_ranked_scoped_and_valid(env):

@@ -9,17 +9,22 @@ import asyncio
 import sys
 
 from .cli import main as cli_main
-from .server import run
 
 _CLI_COMMANDS = {
     "init",
     "doctor",
     "stats",
     "digest",
+    "consolidate",
+    "duplicates",
+    "value",
     "project",
     "migrate",
     "serve",
     "setup",
+    "context",
+    "handoff",
+    "ingest",
     "export",
     "help",
     "--help",
@@ -31,6 +36,8 @@ def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] in _CLI_COMMANDS:
         cli_main()
         return
+    from .server import run
+
     asyncio.run(run())
 
 

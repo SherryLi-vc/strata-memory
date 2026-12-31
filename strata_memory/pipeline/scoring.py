@@ -28,7 +28,7 @@ Cooling-off buffer: 48h delay before any promotion decision
 from __future__ import annotations
 
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def compute_score(
@@ -86,25 +86,26 @@ def promotion_decision(
       action:   "promote_l0" | "keep_l2" | "demote_l3" | "delete"
       reason:   Human-readable explanation
     """
-    now = datetime.now()
-
-    # Cooling-off check
+    # Stored timestamps are UTC. Missing or malformed creation time cannot
+    # establish that the cooling period elapsed.
+    hours_since = None
     if created_at:
         try:
             created = datetime.fromisoformat(created_at)
-            hours_since = (now - created).total_seconds() / 3600
-            cooling_passed = hours_since >= cooling_hours
-        except (ValueError, TypeError):
-            cooling_passed = True
-    else:
-        cooling_passed = True
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            hours_since = (datetime.now(timezone.utc) - created).total_seconds() / 3600
+        except (ValueError, TypeError, OverflowError):
+            pass
 
     # L0 promotion requires: high score, sufficient usage, cooling passed, not negative schema
     if score > 0.8 and usage_count >= 5:
         if is_negative_schema:
             return {"action": "keep_l2", "reason": "Negative schema blocked from L0 promotion"}
-        if not cooling_passed:
-            remaining = cooling_hours - int((now - datetime.fromisoformat(created_at)).total_seconds() / 3600)
+        if hours_since is None or hours_since < 0:
+            return {"action": "keep_l2", "reason": "Unverified creation time"}
+        if hours_since < cooling_hours:
+            remaining = math.ceil(cooling_hours - hours_since)
             return {"action": "keep_l2", "reason": f"Cooling-off: {remaining}h remaining before promotion"}
         return {"action": "promote_l0", "reason": "High score + usage + cooling passed"}
 

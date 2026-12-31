@@ -4,6 +4,7 @@ These values carry NO authority. They cannot attest access, coverage, approval,
 wall-clock validity or delivery. The synthetic gate does no I/O. The separate
 fixture-only Git loader reads test-owned repositories; no public DTO or adapter exists.
 """
+
 import configparser as _configparser
 import hashlib as _hashlib
 import os as _os
@@ -24,36 +25,36 @@ __all__ = ()
 
 
 class _Verification(_Enum):
-    VERIFIED = 'verified'
-    STALE = 'stale'
-    UNAVAILABLE = 'unavailable'
-    DENIED = 'denied'
-    DISPUTED = 'disputed'
+    VERIFIED = "verified"
+    STALE = "stale"
+    UNAVAILABLE = "unavailable"
+    DENIED = "denied"
+    DISPUTED = "disputed"
 
 
 class _Eligibility(_Enum):
-    ELIGIBLE = 'eligible'
-    BACKGROUND_ONLY = 'background_only'
-    HISTORY_ONLY = 'history_only'
-    EXCLUDED = 'excluded'
-    NEEDS_VERIFICATION = 'needs_verification'
-    DENIED = 'denied'
+    ELIGIBLE = "eligible"
+    BACKGROUND_ONLY = "background_only"
+    HISTORY_ONLY = "history_only"
+    EXCLUDED = "excluded"
+    NEEDS_VERIFICATION = "needs_verification"
+    DENIED = "denied"
 
 
 class _Coverage(_Enum):
-    COMPLETE_CLEAR = 'complete_clear'
-    VISIBLE_CONFLICT = 'visible_conflict'
-    OPAQUE_FAILURE = 'opaque_failure'
-    INCOMPLETE = 'incomplete'
+    COMPLETE_CLEAR = "complete_clear"
+    VISIBLE_CONFLICT = "visible_conflict"
+    OPAQUE_FAILURE = "opaque_failure"
+    INCOMPLETE = "incomplete"
 
 
 class _Unused(_Enum):
-    KNOWN_AT = 'known_at_unused'
+    KNOWN_AT = "known_at_unused"
 
 
 class _Gate(_Enum):
-    ALLOW = 'synthetic_formal_gate_passed'
-    UNAVAILABLE = 'resource_unavailable'
+    ALLOW = "synthetic_formal_gate_passed"
+    UNAVAILABLE = "resource_unavailable"
 
 
 @_dataclass(frozen=True, slots=True, repr=False)
@@ -108,7 +109,7 @@ def _complete(binding: _Binding) -> bool:
         return False
     for field in _fields(_Binding):
         value = getattr(binding, field.name)
-        if field.name == 'known_at' and value is _Unused.KNOWN_AT:
+        if field.name == "known_at" and value is _Unused.KNOWN_AT:
             continue
         if field.type is int:
             # bool is an int subclass; implicit epoch 0/True is never valid.
@@ -165,7 +166,6 @@ def _formal_gate(
 # It never supplies authority to the synthetic channels above.
 
 
-
 @_dataclass(frozen=True, slots=True, repr=False)
 class _FixtureRequest:
     fixture_root: str
@@ -187,7 +187,7 @@ class _LoadedFixture:
 
 
 class _LoadUnavailable(_Enum):
-    VALUE = 'resource_unavailable'
+    VALUE = "resource_unavailable"
 
 
 class _ReadFailure(Exception):
@@ -258,17 +258,30 @@ def _finish_process(proc):
 def _run_git(context, args, cap, *, blob=False):
     context.check()
     env = {
-        'PATH': '/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C',
-        'HOME': context.home, 'XDG_CONFIG_HOME': context.home,
-        'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_SYSTEM': '/dev/null',
-        'GIT_CONFIG_GLOBAL': '/dev/null', 'GIT_TERMINAL_PROMPT': '0',
-        'GIT_NO_LAZY_FETCH': '1', 'GIT_OPTIONAL_LOCKS': '0',
-        'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_ATTR_NOSYSTEM': '1', 'GIT_PAGER': 'cat',
+        "PATH": "/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "HOME": context.home,
+        "XDG_CONFIG_HOME": context.home,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_NO_LAZY_FETCH": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_ATTR_NOSYSTEM": "1",
+        "GIT_PAGER": "cat",
     }
     proc = _subprocess.Popen(
-        ['/usr/bin/git', '--no-pager', '--no-replace-objects', '--literal-pathspecs', *args],
-        cwd=context.root, env=env, shell=False, stdin=_subprocess.DEVNULL,
-        stdout=_subprocess.PIPE, stderr=_subprocess.PIPE, start_new_session=True,
+        ["/usr/bin/git", "--no-pager", "--no-replace-objects", "--literal-pathspecs", *args],
+        cwd=context.root,
+        env=env,
+        shell=False,
+        stdin=_subprocess.DEVNULL,
+        stdout=_subprocess.PIPE,
+        stderr=_subprocess.PIPE,
+        start_new_session=True,
     )
     output = bytearray()
     try:
@@ -347,15 +360,15 @@ def _boundaries(context):
     root = _Path(context.root)
     if not root.is_absolute() or str(root) != context.root or str(root.resolve()) != context.root:
         raise _ReadFailure()
-    gitdir = root / '.git'
-    identities = {'.': _identity(root, directory=True), '.git': _identity(gitdir, directory=True)}
-    for name in ('objects', 'info', 'refs'):
+    gitdir = root / ".git"
+    identities = {".": _identity(root, directory=True), ".git": _identity(gitdir, directory=True)}
+    for name in ("objects", "info", "refs"):
         identities[name] = _identity(gitdir / name, directory=True)
-    for name in ('commondir', 'shallow', 'info/grafts', 'objects/info/alternates', 'objects/info/http-alternates'):
+    for name in ("commondir", "shallow", "info/grafts", "objects/info/alternates", "objects/info/http-alternates"):
         if _os.path.lexists(gitdir / name):
             raise _ReadFailure()
     count = 0
-    for base in ('objects', 'refs'):
+    for base in ("objects", "refs"):
         pending = [(gitdir / base, 0)]
         while pending:
             directory, depth = pending.pop()
@@ -376,28 +389,33 @@ def _boundaries(context):
                         identities[relative] = _identity(path)
                     else:
                         raise _ReadFailure()
-                    if entry.name.endswith('.promisor') or relative.startswith('refs/replace/'):
+                    if entry.name.endswith(".promisor") or relative.startswith("refs/replace/"):
                         raise _ReadFailure()
-    config = _read_metadata(gitdir / 'config', 16384, context)
-    parser = _configparser.ConfigParser(interpolation=None, strict=True, default_section='DEFAULT')
-    parser.read_string(config.decode('utf-8'))
-    if parser.defaults() or parser.sections() != ['core']:
+    config = _read_metadata(gitdir / "config", 16384, context)
+    parser = _configparser.ConfigParser(interpolation=None, strict=True, default_section="DEFAULT")
+    parser.read_string(config.decode("utf-8"))
+    if parser.defaults() or parser.sections() != ["core"]:
         raise _ReadFailure()
-    allowed = {'repositoryformatversion': {'0'}, 'bare': {'false'}, 'filemode': {'true', 'false'},
-               'logallrefupdates': {'true', 'false'}, 'ignorecase': {'true', 'false'},
-               'precomposeunicode': {'true', 'false'}}
-    if not {'repositoryformatversion', 'bare'} <= set(parser['core']):
+    allowed = {
+        "repositoryformatversion": {"0"},
+        "bare": {"false"},
+        "filemode": {"true", "false"},
+        "logallrefupdates": {"true", "false"},
+        "ignorecase": {"true", "false"},
+        "precomposeunicode": {"true", "false"},
+    }
+    if not {"repositoryformatversion", "bare"} <= set(parser["core"]):
         raise _ReadFailure()
-    for key, value in parser['core'].items():
+    for key, value in parser["core"].items():
         if key not in allowed or value not in allowed[key]:
             raise _ReadFailure()
-    identities['config'] = (_identity(gitdir / 'config'), _hashlib.sha256(config).digest())
-    packed = gitdir / 'packed-refs'
+    identities["config"] = (_identity(gitdir / "config"), _hashlib.sha256(config).digest())
+    packed = gitdir / "packed-refs"
     if _os.path.lexists(packed):
         data = _read_metadata(packed, 65536, context)
-        if b'refs/replace' in data:
+        if b"refs/replace" in data:
             raise _ReadFailure()
-        identities['packed-refs'] = (_identity(packed), _hashlib.sha256(data).digest())
+        identities["packed-refs"] = (_identity(packed), _hashlib.sha256(data).digest())
     context.check()
     return identities
 
@@ -405,23 +423,26 @@ def _boundaries(context):
 def _valid_request(request, cancel):
     if type(request) is not _FixtureRequest or type(cancel) is not _threading.Event:
         return False
-    if type(request.fixture_root) is not str or not request.fixture_root or '\x00' in request.fixture_root:
+    if type(request.fixture_root) is not str or not request.fixture_root or "\x00" in request.fixture_root:
         return False
-    if type(request.commit) is not str or not _re.fullmatch('[0-9a-f]{40}', request.commit):
+    if type(request.commit) is not str or not _re.fullmatch("[0-9a-f]{40}", request.commit):
         return False
-    if type(request.expected_blob_sha256) is not str or not _re.fullmatch('[0-9a-f]{64}', request.expected_blob_sha256):
+    if type(request.expected_blob_sha256) is not str or not _re.fullmatch("[0-9a-f]{64}", request.expected_blob_sha256):
         return False
     if type(request.path) is not str or not 1 <= len(request.path) <= 4096:
         return False
-    if len(request.path.encode('utf-8')) > 4096:
+    if len(request.path.encode("utf-8")) > 4096:
         return False
-    parts = request.path.split('/')
-    if len(parts) > 64 or any(p in ('', '.', '..') for p in parts):
+    parts = request.path.split("/")
+    if len(parts) > 64 or any(p in ("", ".", "..") for p in parts):
         return False
-    if '\\' in request.path or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in request.path):
+    if "\\" in request.path or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in request.path):
         return False
-    return (type(request.first_line) is int and type(request.last_line) is int
-            and 0 < request.first_line <= request.last_line)
+    return (
+        type(request.first_line) is int
+        and type(request.last_line) is int
+        and 0 < request.first_line <= request.last_line
+    )
 
 
 def _load_fixture_git(request, cancel):
@@ -436,7 +457,7 @@ def _load_fixture_git(request, cancel):
             raise _ReadFailure()
         if cancel.is_set():
             raise _ReadFailure()
-        with _tempfile.TemporaryDirectory(prefix='e08-isolated-home-') as home:
+        with _tempfile.TemporaryDirectory(prefix="e08-isolated-home-") as home:
             context = _GitContext(request.fixture_root, home, cancel, deadline)
             snapshot = _boundaries(context)
 
@@ -448,61 +469,71 @@ def _load_fixture_git(request, cancel):
                     raise _ReadFailure()
                 return result
 
-            for option, expected in (('--absolute-git-dir', '.git'), ('--git-common-dir', '.git'),
-                                     ('--git-path', '.git/objects')):
-                args = ['rev-parse', option] + (['objects'] if option == '--git-path' else [])
+            for option, expected in (
+                ("--absolute-git-dir", ".git"),
+                ("--git-common-dir", ".git"),
+                ("--git-path", ".git/objects"),
+            ):
+                args = ["rev-parse", option] + (["objects"] if option == "--git-path" else [])
                 raw = run(args, 4096)
-                if not raw.endswith(b'\n') or raw.count(b'\n') != 1:
+                if not raw.endswith(b"\n") or raw.count(b"\n") != 1:
                     raise _ReadFailure()
-                path = _Path(raw[:-1].decode('utf-8'))
+                path = _Path(raw[:-1].decode("utf-8"))
                 if not path.is_absolute():
                     path = _Path(context.root) / path
                 if path.resolve() != _Path(context.root) / expected:
                     raise _ReadFailure()
-            if run(['cat-file', '-t', request.commit]) != b'commit\n':
+            if run(["cat-file", "-t", request.commit]) != b"commit\n":
                 raise _ReadFailure()
-            oid = run(['rev-parse', '--verify', request.commit + '^{tree}']).strip().decode('ascii')
-            if not _re.fullmatch('[0-9a-f]{40}', oid):
+            oid = run(["rev-parse", "--verify", request.commit + "^{tree}"]).strip().decode("ascii")
+            if not _re.fullmatch("[0-9a-f]{40}", oid):
                 raise _ReadFailure()
-            parts = request.path.split('/')
+            parts = request.path.split("/")
             for index, segment in enumerate(parts):
-                raw = run(['ls-tree', '-z', oid, '--', segment], 65536)
-                if not raw.endswith(b'\x00') or raw.count(b'\x00') != 1:
+                raw = run(["ls-tree", "-z", oid, "--", segment], 65536)
+                if not raw.endswith(b"\x00") or raw.count(b"\x00") != 1:
                     raise _ReadFailure()
-                metadata, name = raw[:-1].split(b'\t', 1)
-                mode, kind, object_id = metadata.split(b' ')
-                if name != segment.encode('utf-8') or not _re.fullmatch(b'[0-9a-f]{40}', object_id):
+                metadata, name = raw[:-1].split(b"\t", 1)
+                mode, kind, object_id = metadata.split(b" ")
+                if name != segment.encode("utf-8") or not _re.fullmatch(b"[0-9a-f]{40}", object_id):
                     raise _ReadFailure()
                 final = index == len(parts) - 1
-                if (final and (mode not in (b'100644', b'100755') or kind != b'blob')) or (
-                        not final and (mode != b'040000' or kind != b'tree')):
+                if (final and (mode not in (b"100644", b"100755") or kind != b"blob")) or (
+                    not final and (mode != b"040000" or kind != b"tree")
+                ):
                     raise _ReadFailure()
-                oid = object_id.decode('ascii')
-            raw_size = run(['cat-file', '-s', oid])
-            if not _re.fullmatch(b'[0-9]+\n', raw_size):
+                oid = object_id.decode("ascii")
+            raw_size = run(["cat-file", "-s", oid])
+            if not _re.fullmatch(b"[0-9]+\n", raw_size):
                 raise _ReadFailure()
             size = int(raw_size)
             if size > 1048576:
                 raise _ReadFailure()
-            data = run(['cat-file', 'blob', oid], 1048576, blob=True)
+            data = run(["cat-file", "blob", oid], 1048576, blob=True)
             if len(data) != size or _hashlib.sha256(data).hexdigest() != request.expected_blob_sha256:
                 raise _ReadFailure()
-            data.decode('utf-8', errors='strict')
-            if b'\x00' in data:
+            data.decode("utf-8", errors="strict")
+            if b"\x00" in data:
                 raise _ReadFailure()
-            lines = data.split(b'\n')
-            if lines[-1] == b'':
+            lines = data.split(b"\n")
+            if lines[-1] == b"":
                 lines.pop()
             if request.last_line > len(lines):
                 raise _ReadFailure()
-            selected = b'\n'.join(lines[request.first_line-1:request.last_line])
-            if request.last_line < len(lines) or data.endswith(b'\n'):
-                selected += b'\n'
+            selected = b"\n".join(lines[request.first_line - 1 : request.last_line])
+            if request.last_line < len(lines) or data.endswith(b"\n"):
+                selected += b"\n"
             if len(selected) > 65536:
                 raise _ReadFailure()
             context.check()
-            return _LoadedFixture(request.commit, request.path, request.expected_blob_sha256,
-                                  request.first_line, request.last_line, selected.decode('utf-8'))
+            return _LoadedFixture(
+                request.commit,
+                request.path,
+                request.expected_blob_sha256,
+                request.first_line,
+                request.last_line,
+                selected.decode("utf-8"),
+            )
     except (_ReadFailure, OSError, ValueError, _configparser.Error):
         return _LoadUnavailable.VALUE
 
@@ -510,8 +541,8 @@ def _load_fixture_git(request, cancel):
 class _DeclarationMatch(_Enum):
     """Untrusted declaration agreement, never production eligibility."""
 
-    MATCH = 'declaration_match'
-    UNAVAILABLE = 'resource_unavailable'
+    MATCH = "declaration_match"
+    UNAVAILABLE = "resource_unavailable"
 
 
 def _match_declared_formal_use(*, expected_binding, receipt, eligibility) -> _DeclarationMatch:
@@ -529,8 +560,11 @@ def _match_declared_formal_use(*, expected_binding, receipt, eligibility) -> _De
     )
     from .evidence_binding import BindingV2, EvidenceBindingError, canonical_binding_bytes
 
-    if (type(expected_binding) is not BindingV2 or type(receipt) is not VerificationReceiptV2
-            or type(eligibility) is not EligibilityResultV2):
+    if (
+        type(expected_binding) is not BindingV2
+        or type(receipt) is not VerificationReceiptV2
+        or type(eligibility) is not EligibilityResultV2
+    ):
         return _DeclarationMatch.UNAVAILABLE
     try:
         expected_bytes = canonical_binding_bytes(expected_binding)
@@ -539,7 +573,7 @@ def _match_declared_formal_use(*, expected_binding, receipt, eligibility) -> _De
         validate_assessment_fields(eligibility, receipt=receipt)
         if canonical_binding_bytes(receipt.binding) != expected_bytes:
             return _DeclarationMatch.UNAVAILABLE
-        if receipt.status != 'verified' or eligibility.status != 'eligible':
+        if receipt.status != "verified" or eligibility.status != "eligible":
             return _DeclarationMatch.UNAVAILABLE
     except (EvidenceBindingError, EvidenceAssessmentError):
         return _DeclarationMatch.UNAVAILABLE

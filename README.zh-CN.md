@@ -48,40 +48,38 @@ SQLite — 记忆的权威存储
 
 任务执行和操作审批仍由 Agent 或宿主负责。记忆内容不授予执行权限，正式项目仓库仍是工程事实的依据。本地与远程接口的工具集合和检索行为不同，具体边界见[远程服务说明](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/remote-memory-service.md)。
 
-## 当前版本与验证范围
+## V1.2 R1 开发分支
 
-**M1 是当前开发里程碑**，位于 [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration)，于 2026-12-08 完成限定范围的内部离线技术验证。默认 `main` 展示这份介绍，M1 实现尚未合入 `main`；本里程碑没有 release tag 或 PyPI 发布。
+本版源码位于 `development/v1.2-r1`。V1.2 R1 是工程规划版本，软件包仍报告 **2.2.1**。请用提交号和文件校验值区分构建。本分支没有 release tag 或 PyPI 发布。
 
-[工程验证索引（英文）](docs/verification/README.md)提供固定源码版本、制品校验值、已记录结果、复现步骤及限制，并将历史 Paperclip 联调与 M1 离线检查分开。报告中的独立审核由项目内部不同角色完成，不是第三方审计、Paperclip 官方认可或生产认证。
+- **个人记忆**。SQLite 保留跨会话的记忆。可以查来源、修订决策、回看历史和删除记录。使用本地 hash 配置时按共同词语召回，无需调用模型。
+- **工程交接**。把 Git 工作断点和下一步写入项目记录，切换客户端前可以检查代码变化、预览恢复内容。[用临时仓库试跑](docs/development-checkpoint.md)。
+- **项目访问**。可选远程服务和 [Node 客户端](sdk/typescript/README.md)使用单独的项目绑定。个人配置适用于同一位受信任的操作者。
 
-M1 验证不证明真实模型质量、容量、公网部署就绪或完整发布验收。实验控制器使用合成输入和模拟通信，默认保持关闭。下方显式选择的本地 hash 配置不调用模型，但只能匹配共同词语，不能理解语义改写。安装依赖可能联网；可选模型后端可能下载权重或向远程服务发送文本。
+[工程验证索引](docs/verification/README.md)保留了 M1 和 Paperclip 的历史结果。当前开发版仍需分别完成真实宿主、模型质量、容量、生产授权和用户验收。
 
-## 获取本里程碑
+## 源码安装
 
-获取此交付分支：
-
-```bash
-git clone --branch milestone/m1-offline-integration --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1
-cd strata-memory-m1
-uv sync
-STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
-```
-
-也可使用已提供的本地检出目录。准确复现受测产品请检出 `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`；后续提交仅补文档与证据。细分检查范围及内部审核来源标记见[英文验证索引](docs/verification/README.md)与所链接的公开报告；内部审核提交号不作为本仓库的检出目标。
-
-## 本地 MCP 用法（在 M1 检出目录中）
-
-需要 Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。上面的显式本地 hash 配置不需要 API key，也不调用模型服务。安装依赖可能联网；已有配置或可选模型后端可能启用权重下载或远程提供方。
+使用 Python 3.11 或 3.12 和 [uv](https://docs.astral.sh/uv/)。已有开发版源码时，在仓库根目录从 `uv sync` 开始。分支同步到 GitHub 后才可使用下面的克隆命令。
 
 ```bash
-uv run strata-memory-mcp
+git clone --branch development/v1.2-r1 --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-r1
+cd strata-memory-r1
+uv sync --locked
+.venv/bin/strata-memory-mcp --help
+.venv/bin/strata-memory-mcp handoff --help
 ```
 
-请在本地检出目录运行。发行包名为 `strata-memory-mcp`；未固定版本的包仓库或 Git 安装不能复现本里程碑。
+安装依赖可能联网。首次使用建议单独建立临时库，避免影响已有数据。下列命令从当前检出目录启动服务，进程会等待客户端从标准输入发送 MCP 消息。
 
-数据目录是 `STRATA_PALACE`（默认 `~/.strata/palace`）。新 palace 默认 `local`。已经写了提供方的 `config.json` 保持原样。配置片段不会设置 `STRATA_EMBEDDING_PROVIDER`。
+```bash
+demo_palace="$(mktemp -d)" &&
+STRATA_PALACE="$demo_palace" STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash .venv/bin/strata-memory-mcp
+```
 
-给宿主打印一段配置，合并进现有文件，不要整文件覆盖：
+## 配置宿主
+
+新库使用本地嵌入，默认目录为 `~/.strata/palace`。使用旧库前请核实配置，旧库可能指定了在线提供方。以下旧版 `setup --host` 命令生成的 Git 启动配置跟随仓库默认分支。要运行当前开发版，请将命令指定为本仓库 `.venv/bin/strata-memory-mcp` 的绝对路径，并使用专用数据目录。请只合并所需配置，保留宿主已有条目。
 
 ```bash
 uv run strata-memory-mcp setup --host cursor
@@ -209,7 +207,6 @@ uv run strata-memory-mcp
 - 独立 Mac mini 的正式容量结果待回传。真实本地模型、真实宿主和人工签认仍有未完成项。
 - 本地 hash 召回匹配共同词语，不等于语义等价。可选模型和远程提供方需分别配置、验证；M1 完成不证明其质量。
 - 导出记忆 JSON 不等于包含授权凭据、控制状态及所有副本的完整灾难恢复备份；删除也不等于清除了历史备份和外部副本。
-- 后续模块开发已暂停，等待用户安排；M1 没有创建 release tag 或发布 PyPI 包。
 
 ## 许可
 

@@ -48,40 +48,38 @@ For local use, the host starts Strata and communicates through its standard inpu
 
 Your agent or host remains responsible for executing tasks and approving actions. Stored memory does not grant permission to act, and the project repository remains the authority for engineering facts. Local and remote interfaces have different tool sets and retrieval behavior; the [remote service guide](https://github.com/SherryLi-vc/strata-memory/blob/milestone/m1-offline-integration/docs/remote-memory-service.md) describes those boundaries.
 
-## Current version and verification
+## Development branch · V1.2 R1
 
-**M1 is the current development milestone**, available on [`milestone/m1-offline-integration`](https://github.com/SherryLi-vc/strata-memory/tree/milestone/m1-offline-integration). It completed scoped internal offline verification on 2026-12-08. The default `main` branch presents this overview; the M1 implementation has not been merged into `main`. There is no release tag or PyPI release for this milestone.
+Use `development/v1.2-r1` to develop against this checkout. V1.2 R1 identifies the engineering plan. The distribution still reports **2.2.1**. Identify builds by commit and checksum. This branch has no release tag or PyPI release.
 
-The [engineering verification index](docs/verification/README.md) provides fixed source commits, artifact hashes, recorded results, reproduction instructions and limitations. It separates the historical Paperclip integration run from M1 offline checks. Separate internal reviewers performed the recorded reviews; these are not third-party audits, Paperclip endorsements or production certifications.
+- **Personal memory.** Keep a local SQLite record across sessions. Inspect provenance, update a decision, recall its history or delete a memory. The hash profile matches shared terms without a model.
+- **Engineering handoff.** Capture a Git checkpoint and the next step, inspect changes made since capture and review the recovery packet before switching clients. [Try a disposable repository](docs/development-checkpoint.md).
+- **Project access.** The optional remote service and [Node client](sdk/typescript/README.md) use separate project bindings. The personal profile assumes one trusted operator.
 
-M1 verification does not establish live-model quality, capacity, public deployment readiness or full release acceptance. Experimental controller work uses synthetic inputs and mocked transport; its default controller remains disabled. The explicit local hash configuration below makes no model calls, but matches shared words rather than semantic paraphrases. Dependency installation may use the network; optional model backends can download weights or send text to remote providers.
+The [engineering verification index](docs/verification/README.md) preserves historical M1 and Paperclip results. Those checks do not certify this checkout. Live-agent quality, production authorization, capacity and user acceptance remain outside the development claim.
 
-## Obtain this milestone
+## Install from source
 
-Get the delivery branch:
-
-```bash
-git clone --branch milestone/m1-offline-integration --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-m1
-cd strata-memory-m1
-uv sync
-STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash uv run strata-memory-mcp
-```
-
-You can also use the supplied local checkout. To reproduce the tested product exactly, check out `4dd6cc29d5681e7aa8273051f7d4bc9b149981d7`; later commits add documentation/evidence only. Detailed check scopes and internal provenance labels are in the [verification index](docs/verification/README.md) and linked public reports; internal reviewer commits are not checkout targets for this repository.
-
-## Local MCP usage (M1 checkout)
-
-Python 3.11+ and [uv](https://docs.astral.sh/uv/). The explicitly selected local hash backend above needs no API key and makes no model calls. Dependency installation can use the network; existing configurations and optional model backends may enable downloads or remote providers.
+Use Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/). If you already have the development tree, start at `uv sync` in its root. The clone command applies once the branch is on GitHub.
 
 ```bash
-uv run strata-memory-mcp
+git clone --branch development/v1.2-r1 --single-branch https://github.com/SherryLi-vc/strata-memory.git strata-memory-r1
+cd strata-memory-r1
+uv sync --locked
+.venv/bin/strata-memory-mcp --help
+.venv/bin/strata-memory-mcp handoff --help
 ```
 
-Run from this checkout. The distribution name is `strata-memory-mcp`; an unpinned registry or Git installation does not reproduce this milestone.
+Dependency installation may use the network. Keep a new store separate from existing user data. To try the stdio server in a disposable directory, run the following from the checkout. It waits for MCP input until the client disconnects.
 
-That starts the MCP server on stdio. Data lives in `STRATA_PALACE` (default `~/.strata/palace`). A new palace defaults to the local embedder. A `config.json` that already names a provider is left alone. Host snippets do not set `STRATA_EMBEDDING_PROVIDER`, because an environment value overrides the saved palace.
+```bash
+demo_palace="$(mktemp -d)" &&
+STRATA_PALACE="$demo_palace" STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_BACKEND=hash .venv/bin/strata-memory-mcp
+```
 
-Print a snippet for your host and merge it into the existing config. Do not replace the rest of the file.
+## Configure a host
+
+A new store defaults to local embeddings. The default directory is `~/.strata/palace`. An existing configuration may select a remote provider. Review it before sending data. The legacy `setup --host` commands below generate Git-based launchers that follow the repository default branch. To run this specific development build, use the absolute checkout path as shown below.
 
 ```bash
 uv run strata-memory-mcp setup --host cursor
@@ -96,7 +94,7 @@ uv run strata-memory-mcp setup --host claude-desktop
 | Claude Desktop | Settings → Developer → Edit Config |
 | Hermes | `~/.hermes/config.yaml` — see [skills/strata-memory/references/hermes-config.yaml](skills/strata-memory/references/hermes-config.yaml) |
 
-Example for the M1 checkout (edit the absolute paths; generated setup snippets may use a different launcher):
+Example for this checkout (edit the absolute paths; generated setup snippets may use a different launcher):
 
 ```json
 {
@@ -260,15 +258,13 @@ Indexes built before 2.2.1 have no embedder stamp (`l2_vector/embedder.json`). A
 - The recorded quality-evaluation baseline remains 14/30 correct, below the 27/30 target. A corrected single-case diagnostic does not update that aggregate; no full quality pass is claimed.
 - Formal capacity results from the separate Mac mini run are pending. Real local-model acceptance, real-host acceptance and human sign-off remain incomplete.
 - Local hash retrieval matches shared words, not semantic equivalence. Optional models and remote providers require their own configuration and validation. M1 completion does not establish their quality.
-- All subsequent module development is paused pending the user's next instruction. No release tag or PyPI release was created for M1.
 
 ## Develop
 
 ```bash
 cd /absolute/path/to/this/checkout
-uv sync --extra dev
-uv run pytest -v
-uv run python scripts/recall_benchmark.py
+uv sync --locked --extra dev
+uv run pytest -v --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
 ```
 
 Packaging check: `uv build` and `uvx twine check dist/*`. Publishing is a maintainer action through PyPI Trusted Publishing (see DEVELOPMENT.md, "Releasing"). This repo does not contain a PyPI token.

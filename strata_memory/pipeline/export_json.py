@@ -92,8 +92,7 @@ def export_memories(
         "session_id": (session_id or "").strip(),
         "include_archived": include_archived,
     }
-    total = store.count_for_export(**scope)
-    rows = store.list_for_export(**scope, limit=page, offset=start)
+    total, rows = store.export_page(**scope, limit=page, offset=start)
     memories = [_export_memory(row) for row in rows]
     remaining = max(0, total - start - len(memories))
     store.audit(

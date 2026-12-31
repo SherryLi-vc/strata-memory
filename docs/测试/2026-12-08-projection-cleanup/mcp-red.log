@@ -2,7 +2,7 @@ F                                                                        [100%]
 =================================== FAILURES ===================================
 _______________ test_mcp_partial_cleanup_is_recorded_as_partial ________________
 
-env = (<strata_memory.storage.truth_store.TruthStore object at 0x104df7fb0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-18/test_mcp_partial_cleanup_is_re0'))
+env = (<strata_memory.storage.truth_store.TruthStore object at 0x104df7fb0>, PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-18/test_mcp_partial_cleanup_is_re0'))
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x104df5cd0>
 
     @pytest.mark.asyncio

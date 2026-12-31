@@ -2,7 +2,7 @@ FFF                                                                      [100%]
 =================================== FAILURES ===================================
 _____ test_cli_rejects_missing_experimental_flag_without_opening_bootstrap _____
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_cli_rejects_missing_exper0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-215/test_cli_rejects_missing_exper0')
 capsys = <_pytest.capture.CaptureFixture object at 0x106eba5a0>
 
     def test_cli_rejects_missing_experimental_flag_without_opening_bootstrap(tmp_path, capsys):
@@ -31,7 +31,7 @@ E   ModuleNotFoundError: No module named 'strata_memory.control.trust_cli'
 
 During handling of the above exception, another exception occurred:
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_cli_rejects_missing_exper0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-215/test_cli_rejects_missing_exper0')
 capsys = <_pytest.capture.CaptureFixture object at 0x106eba5a0>
 
     def test_cli_rejects_missing_experimental_flag_without_opening_bootstrap(tmp_path, capsys):
@@ -44,7 +44,7 @@ E           Failed: S2 CLI not implemented
 parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py:11: Failed
 ____ test_staging_marker_disallows_legacy_downgrade[trust_stage_candidates] ____
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_staging_marker_disallows_0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-215/test_staging_marker_disallows_0')
 marker = 'trust_stage_candidates'
 
     @pytest.mark.parametrize('marker',['trust_stage_candidates','trust_stage_audit'])
@@ -58,7 +58,7 @@ E       Failed: DID NOT RAISE <class 'ValueError'>
 parallel-development/E00/candidates/20261208-06-s2a/s2a-evidence/test_cli_draft.py:23: Failed
 ______ test_staging_marker_disallows_legacy_downgrade[trust_stage_audit] _______
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-215/test_staging_marker_disallows_1')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-215/test_staging_marker_disallows_1')
 marker = 'trust_stage_audit'
 
     @pytest.mark.parametrize('marker',['trust_stage_candidates','trust_stage_audit'])

@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import sqlite3
+import stat
 import time
 from contextlib import ExitStack, closing, contextmanager
 from datetime import datetime, timezone
@@ -176,6 +177,84 @@ def _validate(conn, binding):
     conn.commit()
 
 
+@_safe
+def inspect_sealed_image(*, path, expected_sha256, identity):
+    """Validate one pinned standalone image without opening it through SQLite."""
+    image = _path(path)
+    _check(
+        isinstance(expected_sha256, str) and re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is not None,
+        "BACKUP_HASH_MISMATCH",
+    )
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    fd = os.open(image, flags)
+    try:
+        before = os.fstat(fd)
+        _check(stat.S_ISREG(before.st_mode) and before.st_nlink == 1, "INPUT_MISSING_OR_INVALID")
+        _check(0 < before.st_size <= 64 * 1024 * 1024, "INPUT_MISSING_OR_INVALID")
+        chunks = []
+        remaining = 64 * 1024 * 1024 + 1
+        while remaining:
+            chunk = os.read(fd, min(1024 * 1024, remaining))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        data = b"".join(chunks)
+        after = os.fstat(fd)
+    finally:
+        os.close(fd)
+
+    # Access time may change as a consequence of this read; content timestamps may not.
+    def stable(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    _check(stable(before) == stable(after) and len(data) == before.st_size, "SOURCE_CHANGED")
+    _check(hashlib.sha256(data).hexdigest() == expected_sha256, "BACKUP_HASH_MISMATCH")
+
+    # A sealed image contains every committed page and never depends on a WAL or journal.
+    _check(len(data) >= 100 and data[:16] == b"SQLite format 3\x00", "BACKUP_NOT_FINALIZED")
+    _check(data[18] == 1 and data[19] == 1, "BACKUP_NOT_FINALIZED")
+    _check(hasattr(sqlite3.Connection, "deserialize"), "PREFLIGHT_UNAVAILABLE")
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA temp_store=MEMORY")
+        db.deserialize(data)
+        db.execute("PRAGMA foreign_keys=ON")
+        # Import lazily to avoid a module cycle and keep one authoritative table allowlist.
+        from .source_loss import _validate_schema
+
+        _validate_schema(db)
+        _validate(db, identity)
+        _check(
+            not db.execute(
+                "SELECT 1 FROM idempotency_ledger l JOIN memories m ON m.id=l.memory_id WHERE l.state='deleted' LIMIT 1"
+            ).fetchone(),
+            "DELETION_STATE_INVALID",
+        )
+        _check(
+            not db.execute(
+                "SELECT 1 FROM idempotency_ledger l JOIN memory_tombstones t ON t.memory_id=l.memory_id "
+                "WHERE l.state='committed' LIMIT 1"
+            ).fetchone(),
+            "LEDGER_STATE_INVALID",
+        )
+        for row in db.execute("SELECT response_json FROM idempotency_ledger WHERE state='deleted'"):
+            try:
+                response = json.loads(row[0])
+            except (TypeError, ValueError):
+                raise RecoveryError("LEDGER_STATE_INVALID") from None
+            _check(type(response) is dict and not response, "LEDGER_STATE_INVALID")
+        counts = {
+            "memories": db.execute("SELECT count(*) FROM memories").fetchone()[0],
+            "tombstones": db.execute("SELECT count(*) FROM memory_tombstones").fetchone()[0],
+            "deleted_requests": db.execute("SELECT count(*) FROM idempotency_ledger WHERE state='deleted'").fetchone()[
+                0
+            ],
+        }
+    _check(all(type(value) is int and value >= 0 for value in counts.values()), "RECOVERY_FAILED")
+    return counts
+
+
 def _destination(value, protected):
     destination = _path(value, existing=False)
     _check(not destination.exists(), "DESTINATION_EXISTS")
@@ -274,6 +353,100 @@ def _manifest(backup_dir, binding):
     return truth
 
 
+def _import_successor(target, latest, row, columns):
+    """Copy only the verified descendant, with its own annotations and replay keys."""
+    mid = row["id"]
+    _check(
+        not target.execute("SELECT 1 FROM memory_tombstones WHERE memory_id=?", (mid,)).fetchone(),
+        "DELETION_STATE_INVALID",
+    )
+    # Legacy v5 databases may have columns in different orders.
+    target.execute(
+        "INSERT INTO memories VALUES (" + ",".join("?" for _ in columns) + ")", tuple(row[k] for k in columns)
+    )
+    for table, size in (("memory_annotations", 3), ("idempotency_ledger", 8)):
+        for entry in latest.execute(f"SELECT * FROM {table} WHERE memory_id=?", (mid,)):
+            if table == "idempotency_ledger":
+                _check(
+                    entry["state"] == "committed" and json.loads(entry["response_json"])["memory_id"] == mid,
+                    "LEDGER_STATE_INVALID",
+                )
+            target.execute(f"INSERT INTO {table} VALUES (" + ",".join("?" for _ in range(size)) + ")", tuple(entry))
+
+
+def _merge_retirements(target, latest):
+    """Never let a historical backup turn a retired conclusion back into an active one."""
+    immutable = (
+        "memory_type",
+        "content_hash",
+        "fact_claim",
+        "created_at",
+        "valid_from",
+        "expires_at",
+        "sensitivity",
+        "authority",
+        "is_negative_schema",
+        "is_scratch",
+        "provenance",
+    )
+    columns = [r[1] for r in target.execute("PRAGMA table_info(memories)")]
+    _check(set(columns) == {r[1] for r in latest.execute("PRAGMA table_info(memories)")}, "SCHEMA_INCOMPLETE")
+    # Scan once to check inverse edges without repeatedly scanning the whole project.
+    children = {}
+    for mid, parent in latest.execute("SELECT id,supersedes_id FROM memories WHERE supersedes_id IS NOT NULL"):
+        children.setdefault(parent, []).append(mid)
+    existing = {r[0] for r in target.execute("SELECT id FROM memories")}
+    removed = {r[0] for r in target.execute("SELECT memory_id FROM memory_tombstones")}
+    seen = set()
+    conflict = "VERSION_CONFLICT"
+    for start in existing:
+        if start in seen:
+            continue
+        mid = start
+        chain = set()
+        while mid is not None:
+            _check(mid not in chain, conflict)
+            row = latest.execute("SELECT * FROM memories WHERE id=?", (mid,)).fetchone()
+            _check(row is not None, conflict)
+            if mid in seen:
+                break
+            seen.add(mid)
+            chain.add(mid)
+            nxt = row["superseded_by"]
+            _check(children.get(mid, []) == ([nxt] if nxt is not None else []), conflict)
+            if nxt is not None:
+                _check(row["status"] == "archived" and row["valid_to"] is not None, conflict)
+                child = latest.execute("SELECT memory_type FROM memories WHERE id=?", (nxt,)).fetchone()
+                _check(child and child[0] == row["memory_type"], conflict)
+            if mid in existing:
+                old = target.execute("SELECT * FROM memories WHERE id=?", (mid,)).fetchone()
+                _check(all(old[k] == row[k] for k in immutable), conflict)
+                parent = row["supersedes_id"]
+                _check(old["supersedes_id"] == (None if parent in removed else parent), conflict)
+                _check(parent is None or parent in removed or parent in existing, conflict)
+                _check(old["superseded_by"] in (None, nxt) and old["valid_to"] in (None, row["valid_to"]), conflict)
+                _check(
+                    old["status"] == row["status"] or (old["status"] == "active" and row["status"] == "archived"),
+                    conflict,
+                )
+                if row["status"] == "archived":
+                    target.execute(
+                        """UPDATE memories SET status='archived',valid_to=?,updated_at=?,superseded_by=?
+                        WHERE id=?""",
+                        (row["valid_to"], row["updated_at"], nxt, mid),
+                    )
+                else:
+                    _check(old["valid_to"] == row["valid_to"], conflict)
+            else:
+                _import_successor(target, latest, row, columns)
+            mid = nxt
+
+
+def _source_stamp(path, witness):
+    info = path.stat()
+    return info.st_dev, info.st_ino, witness.execute("PRAGMA data_version").fetchone()[0]
+
+
 def _merge(store, latest, binding):
     tombstones = [dict(r) for r in latest.execute("SELECT * FROM memory_tombstones")]
     keys = [dict(r) for r in latest.execute("SELECT * FROM idempotency_ledger WHERE state='deleted'")]
@@ -320,6 +493,18 @@ def _merge(store, latest, binding):
                     f"UPDATE memories SET {field}=NULL WHERE {field} IN (SELECT memory_id FROM memory_tombstones)"
                 )
             deleted = [r[0] for r in target.execute("SELECT memory_id FROM memory_tombstones")]
+            _merge_retirements(target, latest)
+            # Never leave a historical replay key claiming an unrelated payload.
+            for entry in target.execute("SELECT * FROM idempotency_ledger WHERE state='committed'"):
+                live = latest.execute(
+                    "SELECT * FROM idempotency_ledger WHERE binding_id=? AND operation=? AND key_digest=?",
+                    (entry["binding_id"], entry["operation"], entry["key_digest"]),
+                ).fetchone()
+                _check(
+                    live
+                    and all(entry[k] == live[k] for k in ("memory_id", "payload_digest", "state", "response_json")),
+                    "LEDGER_CONFLICT",
+                )
             store.redact_audit_for_targets(deleted)
             _integrity(target)
     return len(tombstones), len(keys)
@@ -338,6 +523,8 @@ def restore_backup(
     destination = _destination(destination, [Path(binding["palace"]), backup_dir, registry])
     with ExitStack() as stack:
         old = stack.enter_context(closing(_snapshot(backup_truth)))
+        witness = stack.enter_context(_readonly(source))
+        stamp = _source_stamp(source, witness)
         latest = stack.enter_context(closing(_snapshot(source)))
         _validate(old, binding)
         _validate(latest, binding)
@@ -378,6 +565,7 @@ def restore_backup(
             for path in destination.rglob("*"):
                 path.chmod(0o700 if path.is_dir() else 0o600)
             _write_json(destination / "report.json", report)
+            _check(stamp == _source_stamp(source, witness), "SOURCE_CHANGED")
     return report
 
 

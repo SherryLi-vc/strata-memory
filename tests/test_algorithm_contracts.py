@@ -306,9 +306,174 @@ class ReviewRegressionTests(ContractCase):
 
 class RelationPreflightRegressionTests(ContractCase):
     def test_nested_relation_limit_precedes_copy(self):
-        relation = dict(relation_id="r", source_id="a", target_id="b", type="supports",
-                        status="proposed", scope=scope(), temporal=temporal(),
-                        provenance={"origin": "document", "evidence_refs": [object()] * 65})
+        relation = dict(
+            relation_id="r",
+            source_id="a",
+            target_id="b",
+            type="supports",
+            status="proposed",
+            scope=scope(),
+            temporal=temporal(),
+            provenance={"origin": "document", "evidence_refs": [object()] * 65},
+        )
         with self.assertRaises(self.c.ContractError) as caught:
             self.c.validate_relations([relation], [])
         self.assertEqual(caught.exception.code, "LIMIT_EXCEEDED")
+
+
+def test_mir_candidate_roundtrip_preserves_signals_time_and_utf8():
+    c = importlib.import_module("strata_memory.algorithms.contracts")
+    data = candidate()
+    data.update(
+        content="Synthetic 记忆 🌊",
+        temporal={
+            "valid": {"start": {"kind": "unknown"}, "end": {"kind": "unbounded"}},
+            "system": {
+                "start": {"kind": "instant", "value": "2026-12-08T01:02:03.123456+01:00"},
+                "end": {"kind": "instant", "value": "2026-12-09T00:02:03.123456Z"},
+            },
+        },
+        signals=[
+            dict(
+                purpose="relevance",
+                value=0.5,
+                value_kind="probability",
+                identity=dict(gateway="synthetic", requested_model="model"),
+                generated_at="2026-12-08T00:00:00.654321Z",
+            )
+        ],
+    )
+    record = c.parse_candidate(data)
+    wire = c.dump_mir(record)
+    assert type(wire) is bytes
+    assert wire == c.dump_mir(record)
+    assert not wire.startswith(b"\xef\xbb\xbf")
+    assert "Synthetic 记忆 🌊" in wire.decode("utf-8")
+    envelope = json.loads(wire)
+    assert set(envelope) == {"version", "type", "payload"}
+    assert envelope["version"] == "strata.mir/1"
+    assert envelope["type"] == "candidate"
+    payload = envelope["payload"]
+    assert payload["contract_version"] == "MIR-v1-proposed"
+    assert payload["temporal"]["valid"]["start"] == {"kind": "unknown"}
+    assert payload["temporal"]["valid"]["end"] == {"kind": "unbounded"}
+    assert payload["temporal"]["system"]["start"]["value"] == "2026-12-08T00:02:03.123456Z"
+    assert payload["signals"][0]["generated_at"] == "2026-12-08T00:00:00.654321Z"
+    assert "calibration_status" not in payload["signals"][0]
+    restored = c.load_mir(wire, expected_scope=c.Scope(**scope()))
+    assert type(restored) is c.CandidateRecord
+    assert restored == record
+    assert restored.review_status == "pending"
+    assert c.dump_mir(restored) == wire
+
+
+def test_mir_legacy_roundtrip_preserves_schema5_annotations_and_scope():
+    from pathlib import Path
+
+    c = importlib.import_module("strata_memory.algorithms.contracts")
+    row = json.loads((Path(__file__).resolve().parents[1] / "docs/设计/E05/fixtures.json").read_text())["schema5_row"]
+    binding = dict(scope(), user_id="synthetic-user", module_id="synthetic-module")
+    annotations = {"reason": "Synthetic 注記", "source": {"nested": ["雪", 1, None, True]}}
+    record = c.project_schema5(row, binding, annotations)
+    wire = c.dump_mir(record)
+    envelope = json.loads(wire)
+    assert envelope["type"] == "legacy"
+    assert set(envelope["payload"]) == {"legacy_fields", "scope", "annotations"}
+    assert "memory_id" not in envelope["payload"]
+    assert "Synthetic 注記" in wire.decode("utf-8")
+    restored = c.load_mir(wire, expected_scope=c.Scope(**binding))
+    assert type(restored) is c.LegacyProjection
+    assert restored == record
+    assert restored.legacy_fields == record.legacy_fields
+    assert restored.annotations["source"]["nested"] == ("雪", 1, None, True)
+    assert restored.scope.module_id == "synthetic-module"
+    assert c.dump_mir(restored) == wire
+    absent = c.project_schema5(row, binding, None)
+    assert c.load_mir(c.dump_mir(absent), expected_scope=c.Scope(**binding)).annotations is None
+
+
+def test_mir_load_rejects_malformed_duplicate_nonfinite_and_bad_envelopes():
+    c = importlib.import_module("strata_memory.algorithms.contracts")
+    valid = c.dump_mir(c.parse_candidate(candidate()))
+    envelope = json.loads(valid)
+    changed = []
+    for key, value in (("version", "strata.mir/2"), ("type", "fact")):
+        item = dict(envelope)
+        item[key] = value
+        changed.append(json.dumps(item).encode("utf-8"))
+    changed.append(json.dumps(dict(envelope, extra=True)).encode("utf-8"))
+    changed.append(json.dumps({"version": "strata.mir/1", "type": "candidate"}).encode("utf-8"))
+    duplicate = (
+        valid.decode("utf-8").replace('"kind":"unknown"', '"kind":"unknown","kind":"unbounded"', 1).encode("utf-8")
+    )
+    nonfinite = b'{"version":"strata.mir/1","type":"candidate","payload":{"contract_version":1e999}}'
+    invalid = [
+        b"\xff",
+        b"\xef\xbb\xbf" + valid,
+        valid[:-1],
+        duplicate,
+        nonfinite,
+        b'{"version":"strata.mir/1","type":"candidate","payload":NaN}',
+        *changed,
+    ]
+    for item in invalid:
+        with unittest.TestCase().assertRaises(c.ContractError) as caught:
+            c.load_mir(item, expected_scope=c.Scope(**scope()))
+        assert "synthetic" not in str(caught.exception)
+        assert "proposal" not in str(caught.exception)
+    for item in (valid.decode("utf-8"), bytearray(valid), memoryview(valid)):
+        with unittest.TestCase().assertRaises(c.ContractError):
+            c.load_mir(item, expected_scope=c.Scope(**scope()))
+
+
+def test_mir_candidate_requires_explicit_version_and_rejects_authority_or_derived_fields():
+    c = importlib.import_module("strata_memory.algorithms.contracts")
+    payload = json.loads(c.dump_mir(c.parse_candidate(candidate())))["payload"]
+
+    def encode(value):
+        return json.dumps(
+            {"version": "strata.mir/1", "type": "candidate", "payload": value},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+
+    missing = dict(payload)
+    del missing["contract_version"]
+    approved = dict(payload, review_status="approved")
+    derived = dict(payload, revision=1)
+    verified = dict(payload, subject={"key": None, "provenance": "verified"})
+    for item in (missing, approved, derived, verified):
+        with unittest.TestCase().assertRaises(c.ContractError):
+            c.load_mir(encode(item), expected_scope=c.Scope(**scope()))
+
+
+def test_mir_scope_mismatch_checks_every_dimension_and_expected_scope_type():
+    c = importlib.import_module("strata_memory.algorithms.contracts")
+    wire = c.dump_mir(c.parse_candidate(candidate()))
+    for name in ("tenant_id", "user_id", "binding_id", "project_id", "memory_space_id", "module_id"):
+        other = dict(scope(), **{name: "other"})
+        with unittest.TestCase().assertRaises(c.ContractError) as caught:
+            c.load_mir(wire, expected_scope=c.Scope(**other))
+        assert caught.exception.code == "SCOPE_MISMATCH"
+    with unittest.TestCase().assertRaises(c.ContractError):
+        c.load_mir(wire, expected_scope=scope())
+
+
+def test_mir_export_rejects_projection_drift_approval_and_size_overflow():
+    from pathlib import Path
+
+    c = importlib.import_module("strata_memory.algorithms.contracts")
+    candidate_record = c.parse_candidate(candidate())
+    object.__setattr__(candidate_record, "review_status", "approved")
+    with unittest.TestCase().assertRaises(c.ContractError):
+        c.dump_mir(candidate_record)
+    row = json.loads((Path(__file__).resolve().parents[1] / "docs/设计/E05/fixtures.json").read_text())["schema5_row"]
+    legacy = c.project_schema5(row, dict(scope(), user_id="synthetic-user"), None)
+    object.__setattr__(legacy, "content", "forged")
+    with unittest.TestCase().assertRaises(c.ContractError):
+        c.dump_mir(legacy)
+    with unittest.TestCase().assertRaises(c.ContractError):
+        c.dump_mir(candidate())
+    with unittest.TestCase().assertRaises(c.ContractError) as caught:
+        c.load_mir(b" " * (c.MAX_BYTES + 1), expected_scope=c.Scope(**scope()))
+    assert caught.exception.code == "LIMIT_EXCEEDED"

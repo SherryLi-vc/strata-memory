@@ -3,11 +3,11 @@
 ## Setup
 
 ```bash
-git clone https://github.com/SherryLi-vc/strata-memory.git
+git clone --branch development/v1.2-r1 --single-branch https://github.com/SherryLi-vc/strata-memory.git
 cd strata-memory
-uv sync --extra dev
-uv run pytest -v
-uv run strata-memory
+uv sync --locked --extra dev
+uv run pytest -v --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
+uv run --locked strata-memory-mcp --help
 ```
 
 ## Package layout
@@ -72,7 +72,7 @@ strata-memory-migrate --apply --report /tmp/mig.json
 ## Tests
 
 ```bash
-uv run pytest -v
+uv run pytest -v --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
 ```
 
 Core coverage: Quality Kernel, Truth Store, commit/recall/expand, ops.

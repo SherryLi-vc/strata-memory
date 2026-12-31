@@ -1,0 +1,146 @@
+{
+  "source_commit": "ad86b4a154af69f096cd57f81f3993f36c119eec",
+  "scope": "Legacy pytest path component only. Outcomes unchanged.",
+  "files": [
+    {
+      "path": "docs/测试/2026-12-07-core-foundation/atomic-red.log",
+      "original_sha256": "9891e858480f5c913e17fd32c3b47c548699ddfca5e60077d66eb69284a6f9fa",
+      "public_sha256": "e769cb26a248f672edbf395a7599fca5221c2a08ce1a7f21c17e134e5b7efef1"
+    },
+    {
+      "path": "docs/测试/2026-12-07-core-foundation/han-red.log",
+      "original_sha256": "77ab0d9db629b18d349cc16fef291cf7580a9ee44ea32e63468244d482e9f05c",
+      "public_sha256": "75afb6da8d7bc25977ca23bd83012b7ce98ee00a04d6356a4d63e950131b35ef"
+    },
+    {
+      "path": "docs/测试/2026-12-08-project-identity/access-red.log",
+      "original_sha256": "00415dd2ad6b6678695f6a8fe7a5d67b9c6d193839159135f1937c73330818fd",
+      "public_sha256": "bf01c2d18a4920a0d40d0971123a91b20512b9c79fd2c08d0f189fb6b77b3968"
+    },
+    {
+      "path": "docs/测试/2026-12-08-project-identity/service-red.log",
+      "original_sha256": "766b7877a578c6dc1eca2e257596a5125ded871dbaf9cf3ebed864a12899f605",
+      "public_sha256": "6ee405b04db160996aa58966cbb3ea81d8ba416956d18fdeef52011f13da3231"
+    },
+    {
+      "path": "docs/测试/2026-12-08-project-identity/storage-red.log",
+      "original_sha256": "2c3bdfff0124e3962199db5ba81354aa1a4dd7fca908e8112b119e3806444f00",
+      "public_sha256": "4f7336cca0982dea689b9b2e78e5dea08b9e40e3bcbd449c5fa81b0e561d8628"
+    },
+    {
+      "path": "docs/测试/2026-12-08-projection-cleanup/count-red.log",
+      "original_sha256": "878141a520080e3bd6c19105588c011a446bd9b27c2e74438f3c71af76f776cb",
+      "public_sha256": "c5f71d785d59b571e2721ee586d09d4f28add76433c5750d541f6d2f1ee8de66"
+    },
+    {
+      "path": "docs/测试/2026-12-08-projection-cleanup/initial-full.log",
+      "original_sha256": "05b33c91a0e18e3bc52553eff72e051a5d498df3224b08851f512911708a0012",
+      "public_sha256": "906b47e07d1571c6b4443cd971d699d12c8d466dab2aea2eca1b7918007479ba"
+    },
+    {
+      "path": "docs/测试/2026-12-08-projection-cleanup/initial-red.log",
+      "original_sha256": "a4fa435fc0ce785737b017c7ed7197c3d49b27330a44018987bc83dd1e931b75",
+      "public_sha256": "b725787b8c0987157a7933b1f6b39b8f9a13f2f2e3dea98733191e10a9190d14"
+    },
+    {
+      "path": "docs/测试/2026-12-08-projection-cleanup/mcp-red.log",
+      "original_sha256": "8433ede088831cb1ccd856183ee90b3ecebc396f94eef9edf6e93001b02baa79",
+      "public_sha256": "2aaa80e96de2f22878b125fb935c019b374a6cdab011353a3d381a52a2c5abf0"
+    },
+    {
+      "path": "docs/测试/2026-12-08-projection-cleanup/ownership-red.log",
+      "original_sha256": "15dded45146f7cc1c1912a172bc66e1129a222a1b937d520b8a3bceba406038c",
+      "public_sha256": "177180f3920b84262d24243eb12c78cf639bd56f9f5346ae62531de235b78539"
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/working-red-green/cli-integration-01.log",
+      "original_sha256": "9c9b04e2cbf318d39ef7e2670d0aa13ec9fc06f8d7cb70699e03de3ce7c3fa9a",
+      "public_sha256": "94dcbf0d3bd9ec6faef4381c181c0bfc0806fcbb33f939ef0381055abc9440f0"
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/working-red-green/cli-red.log",
+      "original_sha256": "648fca789efe5e4a4887501b7c6dcaf285554a5119a6b6ea83bf899e33ca4e6f",
+      "public_sha256": "0939be90e7f63f8ea877c9906944fd1ab6aa000a2752391bc87e73e07cb6de39"
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-combination/working-red-green/stage-red-02.log",
+      "original_sha256": "ff26f2f18b48b9996b0c0c807d08a75c33272fdca459c9cd3b410c29f79583d3",
+      "public_sha256": "4cbfe0c64278cb19503ecc8231b90a7284631b998a333aa21a97c13a7b6311e6"
+    },
+    {
+      "path": "docs/测试/E00/20261208-s2a-fifo/red.log",
+      "original_sha256": "1841be1ff93e4fbb307a0db75d5957a597c9af54803d750c71c4cc44022719e1",
+      "public_sha256": "02f082b9d54881e15c2252c181d9ca33ba9d7eb815c40d1940823fd7b2f7a276"
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final/full.log",
+      "original_sha256": "8fe556229bafeb14cc0d8a8a1fd55f98954318f714fd02d4bc39cfc4aa0fc52a",
+      "public_sha256": "42822481aebc333da04cca12aa2ffea8f07dedb92458c368acd296b9322ce722"
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-final/targeted.log",
+      "original_sha256": "338ec6cee4376c706e07470244d6036fc5150690e087a44c6a2e0e7185cc64ce",
+      "public_sha256": "7693cca9138a9de2e19baf193a4bc3cfa228365e9d92b3288fd745b4834adf2a"
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-run1/full.log",
+      "original_sha256": "cd1bb8ba7f7af3d562df69d7db6d51af19dd13f4ea3b51423950ff652e2d8f16",
+      "public_sha256": "dd83981b2656a3ac9436fb5b183a2b75db427c44afeb74965da3e2b3ca05a393"
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/20261208-03-run1/targeted.log",
+      "original_sha256": "feb52f8fe2af1feb48f56166fec5135c0fd058ca7458d33a76d178fcb9bfd658",
+      "public_sha256": "61641df3e4dcf39cc823079db7c0e43487b8412f44e1b1a5ada73ea79a8385bb"
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/prerequisites-red.log",
+      "original_sha256": "a4455090a86b1b3acd874726bf97aae8aa088e078c818095d056c350b9b4f508",
+      "public_sha256": "3bae88df086c0d88b17c32c63889b0dde98bc368318d479e45160e6ac8d6b40d"
+    },
+    {
+      "path": "docs/测试/E03/20261208-03-revision/evidence/review-red.log",
+      "original_sha256": "4cbf2f131f0357ca64c7889a13985b0d6416a905ba33a316e4496f38fd188794",
+      "public_sha256": "c2bbcf9a50edd6f031fbfc6ecd81fe6bfb3a04d26a62d0cd4933ced36db91e31"
+    },
+    {
+      "path": "docs/测试/E03/evidence/contracts-first.log",
+      "original_sha256": "3b79ab113973a5dbbc9623dd2f2c9f09d140d398b6fd0ab26aea849994d97bf2",
+      "public_sha256": "0cc9497cdb07fafa32ce092cdddd359d90cc2894c515fa4cfa3a540e03c78a09"
+    },
+    {
+      "path": "docs/测试/E03/evidence/contracts-red.log",
+      "original_sha256": "872cdd431163351a5d865cd3b50676b44f7bc27615388cbf38c60b8e5212b265",
+      "public_sha256": "ad5ea08680f8cc961afdb8bad5f94e7950cc322ab9bbb896f9e5fed9daecb679"
+    },
+    {
+      "path": "docs/测试/E03/evidence/contracts-second.log",
+      "original_sha256": "78327559de8cc12ac3c4e60bf0b7c2957f28afb7261a813d318304740b7391fd",
+      "public_sha256": "0f8be8fc3deada3ae72b4d570f79fa0caef9079bad6f7d52d1bcb729ee01511a"
+    },
+    {
+      "path": "docs/测试/E03/evidence/full-regression-01.log",
+      "original_sha256": "9c3d9c178875ca99c87fa824ddb188b4d78ce9dbe09ef8665fa2c2d99fd54085",
+      "public_sha256": "2e69f4981b60b268e033362aa954796d0379160b818405d2bc8b7a317db24980"
+    },
+    {
+      "path": "docs/测试/E03/evidence/full-regression-02.log",
+      "original_sha256": "00c9e540a003fca283c1192a382e95ffaa2494a9c724d4ca2103cbdb7442dbd9",
+      "public_sha256": "d7b7c51389e2aa7b31d44331fcd577197628f119cd38e6ce0f5fcae2a6b22969"
+    },
+    {
+      "path": "docs/测试/E03/evidence/full-regression-final.log",
+      "original_sha256": "e7879118e3d803edff0b2bad781995ce437265c43edef30c39162d1077a9970a",
+      "public_sha256": "52bfab9f99e1fe4b2146584b4a4bbf86d559201e681ad4275839c0a956802e48"
+    },
+    {
+      "path": "docs/测试/E03/evidence/guard-review-red.log",
+      "original_sha256": "45ffc60d962998677bca4b50eede6ea9c0f8143d9a07c2b0b9d8bb6427b00fff",
+      "public_sha256": "8a6ac5a242aa3bad032f582a2727a030774a65cc8cc713f3a941eb1628e3e49d"
+    },
+    {
+      "path": "docs/测试/E03/evidence/targeted-final.log",
+      "original_sha256": "952411c2eb82b55f8b8d9ba6666bef3aa6d2646cd1c25ff72445ef14ce09e621",
+      "public_sha256": "02b171a0d8458a3c2fc1755af6c555f5749905b8b60f841c531f588131c48953"
+    }
+  ]
+}

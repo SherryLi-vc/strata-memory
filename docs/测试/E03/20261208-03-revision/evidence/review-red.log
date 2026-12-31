@@ -6,7 +6,7 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
 =================================== FAILURES ===================================
 _____ test_source_fingerprint_records_missing_and_replaced_links[missing] ______
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record0')
 change = 'missing'
 
     @pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
@@ -41,7 +41,7 @@ scripts/accept_install/run.py:58: in source_snapshot
          ^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record0/folder/tracked.txt')
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record0/folder/tracked.txt')
 mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -54,12 +54,12 @@ mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record0/folder/tracked.txt'
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record0/folder/tracked.txt'
 
 ../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
 _____ test_source_fingerprint_records_missing_and_replaced_links[symlink] ______
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record1')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record1')
 change = 'symlink'
 
     @pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
@@ -94,7 +94,7 @@ scripts/accept_install/run.py:58: in source_snapshot
          ^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record1/folder/tracked.txt')
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record1/folder/tracked.txt')
 mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -107,12 +107,12 @@ mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record1/folder/tracked.txt'
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record1/folder/tracked.txt'
 
 ../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
 _ test_source_fingerprint_records_missing_and_replaced_links[ancestor-symlink] _
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record2')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record2')
 change = 'ancestor-symlink'
 
     @pytest.mark.parametrize('change', ['missing', 'symlink', 'ancestor-symlink'])
@@ -147,7 +147,7 @@ scripts/accept_install/run.py:58: in source_snapshot
          ^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record2/folder/tracked.txt')
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record2/folder/tracked.txt')
 mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -160,12 +160,12 @@ mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_source_fingerprint_record2/folder/tracked.txt'
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_source_fingerprint_record2/folder/tracked.txt'
 
 ../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
 __________ test_dry_run_failure_preserves_child_streams_and_snapshots __________
 
-tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_dry_run_failure_preserves0')
+tmp_path = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_dry_run_failure_preserves0')
 
     def test_dry_run_failure_preserves_child_streams_and_snapshots(tmp_path):
         from accept_install.run import guarded_env
@@ -191,7 +191,7 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_dry_run_failure_preserves0/dry-run-command.json')
+self = PosixPath('/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_dry_run_failure_preserves0/dry-run-command.json')
 mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -204,7 +204,7 @@ mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-vizhangkk/pytest-131/test_dry_run_failure_preserves0/dry-run-command.json'
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6c/9wv_7cb54wxdrkzkvnkz7hym0000gp/T/pytest-of-redacted/pytest-131/test_dry_run_failure_preserves0/dry-run-command.json'
 
 ../../../../../.local/share/uv/python/cpython-3.12.8-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
 =========================== short test summary info ============================

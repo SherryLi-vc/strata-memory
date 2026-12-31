@@ -6,7 +6,8 @@ from typing import Any
 
 from ..config import Config
 from ..embedder_stamp import identity_for, incompatibility, read_stamp, stamp_path, write_stamp
-from ..embedding import EmbeddingProvider
+from ..embedding import EmbeddingProvider, e5
+from ..embedding.local import LocalEmbeddingProvider
 from ..governance.source_pointer import pointer_metadata, row_provenance
 from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
@@ -44,9 +45,24 @@ def _rebuild_item(row: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
     return text, metadata, row["id"]
 
 
-async def _write_row(row: dict[str, Any], embed_provider: EmbeddingProvider, chroma: SqliteVectorStore) -> None:
+def _check_space(config, embed_provider, ident, vectors, expected):
+    # The companion store packs float32. Reject overflow, booleans and NaNs
+    # before touching a batch, including single-record retries.
+    if type(vectors) is not list or len(vectors) != expected:
+        raise ValueError("INVALID_EMBEDDING_BATCH")
+    for vector in vectors:
+        if type(vector) is not list or len(vector) != ident["dimension"]:
+            raise ValueError("INVALID_EMBEDDING_DIMENSION")
+        if any(type(n) not in (int, float) or not -3.4028234663852886e38 <= n <= 3.4028234663852886e38 for n in vector):
+            raise ValueError("INVALID_EMBEDDING_COORDINATE")
+    if identity_for(config.embedding, embed_provider) != ident:
+        raise ValueError("EMBEDDER_MISMATCH")
+
+
+async def _write_row(row, embed_provider, chroma, config, ident) -> None:
     text, metadata, row_id = _rebuild_item(row)
-    vec = await embed_provider.embed(text)
+    vec = await embed_provider.embed(e5.document(ident_provider=embed_provider, claim=row["fact_claim"], legacy=text))
+    _check_space(config, embed_provider, ident, [vec], 1)
     chroma.add(documents=[text], metadatas=[metadata], ids=[row_id], embeddings=[vec])
 
 
@@ -82,6 +98,9 @@ async def strata_rebuild_index(
     requested_tenant = tenant_id or config.tenant_id or ""
     persist = chroma.persist_dir
     stamp = stamp_path(persist)
+    # Do not clear the old index until any local fallback has settled.
+    if isinstance(embed_provider, LocalEmbeddingProvider):
+        await embed_provider.prepare_backend()
     ident = identity_for(config.embedding, embed_provider)
 
     # A tenant-scoped rebuild may only touch that tenant's vectors. It is only
@@ -94,7 +113,12 @@ async def strata_rebuild_index(
         try:
             total_before = chroma.count()
         except Exception:
-            total_before = 0
+            return {
+                "status": "error",
+                "error_code": "REBUILD_INCOMPLETE",
+                "message": "Cannot verify vector count before tenant rebuild. No vectors were changed.",
+                "retry_safe": True,
+            }
         if total_before == 0 or (
             read_stamp(persist) is not None and incompatibility(persist, ident, vector_count=total_before) is None
         ):
@@ -141,7 +165,12 @@ async def strata_rebuild_index(
             texts = [item[0] for item in items]
             metadatas = [item[1] for item in items]
             ids = [item[2] for item in items]
-            embeddings = await embed_provider.embed_batch(texts)
+            inputs = [
+                e5.document(ident_provider=embed_provider, claim=row["fact_claim"], legacy=text)
+                for row, text in zip(chunk, texts, strict=True)
+            ]
+            embeddings = await embed_provider.embed_batch(inputs)
+            _check_space(config, embed_provider, ident, embeddings, len(texts))
             chroma.add(
                 documents=texts,
                 metadatas=metadatas,
@@ -154,7 +183,7 @@ async def strata_rebuild_index(
             # not prevent healthy records elsewhere from using the batch path.
             for row in chunk:
                 try:
-                    await _write_row(row, embed_provider, chroma)
+                    await _write_row(row, embed_provider, chroma, config, ident)
                     ok += 1
                 except Exception as e:
                     failed += 1

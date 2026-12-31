@@ -353,11 +353,13 @@ def test_explicit_supersede_is_validated_and_does_not_use_unchecked_archive(env)
 
     def wrapped(*args, **kwargs):
         if kwargs.get("supersedes_id"):
-            calls.append({
-                "supersedes_id": kwargs.get("supersedes_id"),
-                "scope": kwargs.get("supersede_scope"),
-                "apply": kwargs.get("apply_supersede_archive"),
-            })
+            calls.append(
+                {
+                    "supersedes_id": kwargs.get("supersedes_id"),
+                    "scope": kwargs.get("supersede_scope"),
+                    "apply": kwargs.get("apply_supersede_archive"),
+                }
+            )
         return original(*args, **kwargs)
 
     store.insert_memory = wrapped  # type: ignore[method-assign]

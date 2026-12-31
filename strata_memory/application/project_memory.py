@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from types import MappingProxyType
 
 from ..config import Config, truth_db_path
 from ..governance import ToolError
@@ -18,7 +20,7 @@ from ..governance.source_pointer import ALL_POINTER_KEYS, extract_pointer_fields
 from ..pipeline.commit import commit_memory
 from ..pipeline.forget import forget_memories
 from ..pipeline.recall import expand_memory_detail, recall_context
-from ..storage import project_state
+from ..storage import episode_dependencies, project_state
 from ..storage.truth_store import TruthStore
 
 
@@ -72,6 +74,8 @@ def _annotate_source_claims(store, binding, result):
         # Recall cards omit source_repo and annotations. Carry presence only,
         # using the same source-or-repository criterion as detail's facade.
         row = _owned(store, binding, hit["id"])
+        if not episode_dependencies.available(store, row):
+            raise _missing()
         metadata = project_state.annotations(store, hit["id"]) or {}
         hit["_source_claim_present"] = bool(
             metadata.get("source") or extract_pointer_fields(row_provenance(row)).get("source_repo")
@@ -137,7 +141,42 @@ def _remember_args(payload):
 
 
 class ProjectMemoryService:
-    def __init__(self, registry: ProjectAccessRegistry, *, remote_semantic=None):
+    def __init__(
+        self,
+        registry: ProjectAccessRegistry,
+        *,
+        remote_semantic=None,
+        local_semantic=None,
+        recovery_writer=None,
+        module_scope=None,
+    ):
+        self._module_scope = None
+        if module_scope is not None:
+            from ..algorithms.contracts import Scope, validate_fields
+
+            if type(module_scope) is not Scope:
+                raise ValueError("INVALID_MODULE_SCOPE")
+            validate_fields(module_scope)
+            if module_scope.module_id != module_scope.binding_id:
+                raise ValueError("INVALID_MODULE_SCOPE")
+            if remote_semantic is not None or local_semantic is not None:
+                raise ValueError("MODULE_SEMANTIC_UNSUPPORTED")
+            # Detach the immutable pin from the caller's DTO before any model use.
+            self._module_scope = MappingProxyType(
+                {field: getattr(module_scope, field) for field in project_state.IDENTITY_FIELDS}
+            )
+        if recovery_writer is not None:
+            from ..ops.source_loss import RecoveryWriter
+
+            if type(recovery_writer) is not RecoveryWriter:
+                raise ValueError("INVALID_RECOVERY_WRITER")
+        self._recovery_writer = recovery_writer
+        if local_semantic is not None:
+            from .local_semantic import LocalProjectEncoder
+
+            if type(local_semantic) is not LocalProjectEncoder or remote_semantic is not None:
+                raise ValueError("INVALID_LOCAL_ENCODER")
+        self.local_semantic = local_semantic
         if remote_semantic is not None:
             from .remote_semantic import OfflineRemoteRecallController
 
@@ -148,7 +187,15 @@ class ProjectMemoryService:
 
     def _context(self, token, operation):
         binding = self.registry.authorize(token, operation)
-        store = TruthStore(truth_db_path(Path(binding["palace"])))
+        if self._module_scope is not None and any(
+            binding[field] != self._module_scope[field] for field in project_state.IDENTITY_FIELDS
+        ):
+            # A pin restricts an existing authorization; it never substitutes for one.
+            raise _missing()
+        path = truth_db_path(Path(binding["palace"]))
+        if self._recovery_writer is not None:
+            self._recovery_writer.check(binding, path)
+        store = TruthStore(path)
         try:
             project_state.verify_identity(store, binding)
         except ValueError as exc:
@@ -161,99 +208,197 @@ class ProjectMemoryService:
         config = Config(palace_path=binding["palace"], tenant_id=binding["tenant_id"], on_secret="reject")
         return binding, store, config
 
+    def _protect(self, binding, store, *, key=None, forget=None):
+        if self._recovery_writer is None:
+            return nullcontext()
+        return self._recovery_writer.protect(binding, store, key=key, forget=forget)
+
+    @contextmanager
+    def _direct_writer(self, token, binding, store, **operation):
+        if self._recovery_writer is None:
+            yield
+            return
+        right = "forget" if "forget" in operation else "remember"
+        with self.registry._conn() as auth:
+            auth.execute("BEGIN IMMEDIATE")
+
+            def verify():
+                live = self.registry._credential(auth, token)
+                if any(live[k] != binding[k] for k in (*project_state.IDENTITY_FIELDS, "palace")) or right not in set(
+                    json.loads(live["allowed_ops"])
+                ) & set(json.loads(live["credential_ops"])):
+                    raise _missing()
+
+            verify()
+            with self._protect(binding, store, **operation):
+                verify()
+                yield
+
     async def remember(self, token, payload):
         binding, store, config = self._context(token, "remember")
-        key_digest, digest, args, metadata = _remember_args(payload)
-        with store.transaction():
-            prior = project_state.lookup_request(store, binding["binding_id"], key_digest)
-            if prior:
-                if prior["payload_digest"] != digest:
+        args = _remember_args(payload)
+        with self._direct_writer(token, binding, store, key=args[0]), store.transaction():
+            return await self._remember_in_transaction(binding, store, config, args)
+
+    async def _remember_in_transaction(self, binding, store, config, prepared):
+        """Caller owns the canonical transaction. Keep this path local and embedding-free."""
+        key_digest, digest, args, metadata = prepared
+        prior = project_state.lookup_request(store, binding["binding_id"], key_digest)
+        if prior:
+            if prior["payload_digest"] != digest:
+                # Only the two representations of logically absent annotations are
+                # replay-compatible. Copy the canonical mapping so neither the
+                # caller's payload nor the prepared write arguments are mutated.
+                alternate = None
+                empty_metadata = {"reason": None, "source": None, "context_tags": []}
+                if metadata is None or metadata == empty_metadata:
+                    canonical = dict(args)
+                    if metadata is None:
+                        canonical.update(empty_metadata)
+                    else:
+                        for field in empty_metadata:
+                            canonical.pop(field, None)
+                    serialized = json.dumps(
+                        canonical, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False
+                    )
+                    alternate = hashlib.sha256(serialized.encode()).hexdigest()
+                if prior["payload_digest"] != alternate:
                     raise ToolError(
                         "IDEMPOTENCY_CONFLICT",
                         "This request key was used with a different payload.",
                         fix="Use the original payload, or an explicit new operation key.",
                         retry_safe=False,
                     )
-                if prior["state"] == "deleted" or store.get_by_id(prior["memory_id"]) is None:
-                    raise ToolError(
-                        "MEMORY_DELETED",
-                        "The original operation refers to a deleted memory.",
-                        fix="Do not replay it. An intentional new memory requires a new operation key.",
-                        retry_safe=False,
-                    )
-                return json.loads(prior["response_json"])
-            # Only a new operation depends on the old target still existing.
-            if args["supersedes_id"]:
-                _owned(store, binding, args["supersedes_id"])
-            result = await commit_memory(
-                config=config,
-                store=store,
-                embed_provider=None,
-                chroma=None,
-                tenant_id=binding["tenant_id"],
-                user_id=binding["user_id"],
-                supersede=False,
-                **args,
-            )
-            stored = _owned(store, binding, result["memory_id"])
-            if metadata is not None:
-                if result.get("deduplicated"):
-                    previous = project_state.annotations(store, result["memory_id"])
-                    tags = stored.get("context_tags") or []
-                    if isinstance(tags, str):
-                        tags = json.loads(tags)
-                    if previous != {k: metadata[k] for k in ("reason", "source")} or tags != metadata["context_tags"]:
-                        raise ToolError(
-                            "CONFLICT_REQUIRES_REVIEW",
-                            "Existing memory metadata differs.",
-                            fix="Review the existing fact before proposing a new version.",
-                            retry_safe=False,
-                        )
-                else:
-                    project_state.record_annotations(store, result["memory_id"], metadata)
-            response = {
-                "status": "ok",
-                "memory_id": result["memory_id"],
-                "memory_type": stored["memory_type"],
-                "layer": result["layer"],
-                "indexed": False,
-                "deduplicated": bool(result.get("deduplicated")),
-                "superseded": bool(result.get("superseded")),
-            }
-            project_state.record_request(store, binding["binding_id"], key_digest, digest, response)
-        return response
-
-    async def recall(self, token, payload):
-        binding, store, config = self._context(token, "recall")
-        _object(payload, ("query",), ("limit",))
-        query = _text(payload["query"], 2000)
-        limit = payload.get("limit", 5)
-        if type(limit) is not int or not 1 <= limit <= 20:
-            raise _invalid()
-        if self.remote_semantic is not None:
-            return await self.remote_semantic.recall(token, store, config, query=query, limit=limit)
-        result = await recall_context(
+            if prior["state"] == "deleted" or store.get_by_id(prior["memory_id"]) is None:
+                raise ToolError(
+                    "MEMORY_DELETED",
+                    "The original operation refers to a deleted memory.",
+                    fix="Do not replay it. An intentional new memory requires a new operation key.",
+                    retry_safe=False,
+                )
+            return json.loads(prior["response_json"])
+        # Only a new operation depends on the old target still existing.
+        if args["supersedes_id"]:
+            _owned(store, binding, args["supersedes_id"])
+        result = await commit_memory(
             config=config,
             store=store,
             embed_provider=None,
             chroma=None,
             tenant_id=binding["tenant_id"],
             user_id=binding["user_id"],
-            query=query,
-            limit=limit,
-            verify_source=False,
+            supersede=False,
+            **args,
         )
-        result["source_verification"] = "not_checked"
-        _annotate_source_claims(store, binding, result)
-        result["semantic"] = dict(
-            state="disabled", reason=None, provider=None, model=None, dimension=None, sent_requests=0
-        )
+        stored = _owned(store, binding, result["memory_id"])
+        if metadata is not None:
+            if result.get("deduplicated"):
+                previous = project_state.annotations(store, result["memory_id"])
+                tags = stored.get("context_tags") or []
+                if isinstance(tags, str):
+                    tags = json.loads(tags)
+                if previous != {k: metadata[k] for k in ("reason", "source")} or tags != metadata["context_tags"]:
+                    raise ToolError(
+                        "CONFLICT_REQUIRES_REVIEW",
+                        "Existing memory metadata differs.",
+                        fix="Review the existing fact before proposing a new version.",
+                        retry_safe=False,
+                    )
+            else:
+                project_state.record_annotations(store, result["memory_id"], metadata)
+        response = {
+            "status": "ok",
+            "memory_id": result["memory_id"],
+            "memory_type": stored["memory_type"],
+            "layer": result["layer"],
+            "indexed": False,
+            "deduplicated": bool(result.get("deduplicated")),
+            "superseded": bool(result.get("superseded")),
+        }
+        project_state.record_request(store, binding["binding_id"], key_digest, digest, response)
+        return response
+
+    async def recall(self, token, payload, *, _delivery=None, _audit=None):
+        binding, store, config = self._context(token, "recall")
+        _object(payload, ("query",), ("limit",))
+        query = _text(payload["query"], 2000)
+        limit = payload.get("limit", 5)
+        if type(limit) is not int or not 1 <= limit <= 20:
+            raise _invalid()
+        if _audit is not None and (
+            type(_audit) is not dict or _audit or _delivery is not None or self.local_semantic is None
+        ):
+            raise ValueError("INVALID_AUDIT_TARGET")
+        if _delivery is not None and self.remote_semantic is not None:
+            raise ValueError("UNSUPPORTED_DELIVERY_MODE")
+        if self.local_semantic is not None:
+            from .local_semantic import local_recall
+
+            return await local_recall(
+                self.registry,
+                self.local_semantic,
+                token,
+                store,
+                config,
+                query,
+                limit,
+                _binding=binding,
+                _audit=_audit,
+                _delivery=_delivery,
+            )
+        if self.remote_semantic is not None:
+            return await self.remote_semantic.recall(token, store, config, query=query, limit=limit)
+        delivery = _delivery
+        if delivery is None:
+            from ..remote.delivery import ReadDelivery
+
+            delivery = ReadDelivery("recall", None)
+        with store.transaction():
+            result = await recall_context(
+                config=config,
+                store=store,
+                embed_provider=None,
+                chroma=None,
+                tenant_id=binding["tenant_id"],
+                user_id=binding["user_id"],
+                query=query,
+                limit=limit,
+                verify_source=False,
+            )
+            result["source_verification"] = "not_checked"
+            _annotate_source_claims(store, binding, result)
+            result["semantic"] = dict(
+                state="disabled", reason=None, provider=None, model=None, dimension=None, sent_requests=0
+            )
+            delivery.capture(binding, store, result)
+        if _delivery is None:
+            try:
+                delivery.release_local(self.registry, token)
+            except (ToolError, PermissionError, ValueError):
+                raise _missing() from None
         return result
 
-    def get(self, token, payload):
+    def get(self, token, payload, *, _delivery=None):
         binding, store, config = self._context(token, "get")
         _object(payload, ("memory_id",))
         memory_id = _text(payload["memory_id"], 128)
+        delivery = _delivery
+        if delivery is None:
+            from ..remote.delivery import ReadDelivery
+
+            delivery = ReadDelivery("get", None)
+        with store.transaction():
+            result = self._detail(binding, store, config, memory_id)
+            delivery.capture(binding, store, result)
+        if _delivery is None:
+            try:
+                delivery.release_local(self.registry, token)
+            except (ToolError, PermissionError, ValueError):
+                raise _missing() from None
+        return result
+
+    @staticmethod
+    def _detail(binding, store, config, memory_id):
         row = _owned(store, binding, memory_id)
         try:
             result = expand_memory_detail(
@@ -266,6 +411,10 @@ class ProjectMemoryService:
             )
             result["source_verification"] = "not_checked"
             result.update(project_state.annotations(store, memory_id) or {"reason": None, "source": None})
+            if episode_dependencies.marked(row):
+                if not episode_dependencies.available(store, row):
+                    raise _missing()
+                result["reason"] = "operator-report:" + result["reason"].split(":")[1]
             result.update(status=row["status"], updated_at=row["updated_at"])
             tags = row.get("context_tags") or []
             result["context_tags"] = json.loads(tags) if isinstance(tags, str) else tags
@@ -285,6 +434,11 @@ class ProjectMemoryService:
         binding, store, _ = self._context(token, "forget")
         _object(payload, ("memory_id",))
         memory_id = _text(payload["memory_id"], 128)
+        with self._direct_writer(token, binding, store, forget=memory_id):
+            return self._forget(binding, store, memory_id)
+
+    @staticmethod
+    def _forget(binding, store, memory_id):
         if project_state.tombstone(store, memory_id, binding):
             return {
                 "status": "ok",

@@ -55,9 +55,7 @@ def interval_relation(
     return "contains"
 
 
-def _filter_temporal(
-    *, rows: tuple, as_of: datetime, known_at: datetime, max_rows: int
-) -> tuple[str, tuple]:
+def _filter_temporal(*, rows: tuple, as_of: datetime, known_at: datetime, max_rows: int) -> tuple[str, tuple]:
     """Filter synthetic version keys by two explicit time axes, never authority.
 
     Validate the entire bounded batch before choosing any candidates. A result
@@ -72,8 +70,7 @@ def _filter_temporal(
     # Even an empty batch must reject invalid query times. Reuse the scalar
     # validator, including fixed-offset normalization and overflow rejection.
     for point in (as_of, known_at):
-        interval_relation(start_kind="unbounded", start_value=None,
-                          end_kind="unbounded", end_value=None, point=point)
+        interval_relation(start_kind="unbounded", start_value=None, end_kind="unbounded", end_value=None, point=point)
 
     checked = []
     previous = None
@@ -81,18 +78,27 @@ def _filter_temporal(
         if type(row) is not tuple or len(row) != 4:
             raise ValueError("INVALID_TEMPORAL_INPUT")
         memory_id, revision, valid, system = row
-        if (type(memory_id) is not str or not 1 <= len(memory_id) <= 64
-                or any(not ("a" <= c <= "z" or "A" <= c <= "Z"
-                           or "0" <= c <= "9" or c in "_-.") for c in memory_id)
-                or type(revision) is not int or not 1 <= revision <= 2**63 - 1):
+        if (
+            type(memory_id) is not str
+            or not 1 <= len(memory_id) <= 64
+            or any(not ("a" <= c <= "z" or "A" <= c <= "Z" or "0" <= c <= "9" or c in "_-.") for c in memory_id)
+            or type(revision) is not int
+            or not 1 <= revision <= 2**63 - 1
+        ):
             raise ValueError("INVALID_TEMPORAL_INPUT")
         relations = []
         for interval, point in ((valid, as_of), (system, known_at)):
             if type(interval) is not tuple or len(interval) != 4:
                 raise ValueError("INVALID_TEMPORAL_INPUT")
-            relations.append(interval_relation(
-                start_kind=interval[0], start_value=interval[1],
-                end_kind=interval[2], end_value=interval[3], point=point))
+            relations.append(
+                interval_relation(
+                    start_kind=interval[0],
+                    start_value=interval[1],
+                    end_kind=interval[2],
+                    end_value=interval[3],
+                    point=point,
+                )
+            )
         key = (memory_id, revision)
         if previous is not None and key <= previous:
             raise ValueError("INVALID_TEMPORAL_INPUT")
@@ -106,8 +112,12 @@ def _filter_temporal(
     for key, valid_relation, system_relation, system_start, system_end in checked:
         if valid_relation == "outside" or system_relation == "outside":
             continue
-        if (valid_relation == "indeterminate" or system_relation == "indeterminate"
-                or system_start != "instant" or system_end not in ("instant", "unbounded")):
+        if (
+            valid_relation == "indeterminate"
+            or system_relation == "indeterminate"
+            or system_start != "instant"
+            or system_end not in ("instant", "unbounded")
+        ):
             uncertain = True
             continue
         if key[0] in selected_ids:

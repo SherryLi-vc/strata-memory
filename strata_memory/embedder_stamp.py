@@ -25,6 +25,10 @@ def expected_backend(provider: str, model: str) -> str:
     choice = (os.environ.get("STRATA_LOCAL_EMBED_BACKEND") or "").strip().lower()
     if choice in {"hash", "hashing"} or (model or "").strip().lower() in {"hash", "hashing"}:
         return "hashing"
+    from .embedding import e5
+
+    if model in e5.PROFILES:
+        return e5.PROFILES[model]
     try:
         import fastembed  # noqa: F401
 
@@ -83,7 +87,7 @@ def log_effective_embedding(provider: str, model: str, dimension: int, backend: 
         model,
         dimension,
         backend,
-        base_url or "-",
+        "[configured]" if base_url else "-",
     )
 
 

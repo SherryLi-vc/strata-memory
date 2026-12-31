@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import threading
+from pathlib import Path
 
+from . import e5
 from .base import EmbeddingProvider
 from .hashing import hash_embed
 from .vectors import fit_vector
@@ -52,13 +55,27 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         dimension: int = 384,
     ):
         super().__init__(model, base_url, api_key, dimension)
+        self._load_lock = threading.Lock()
         self._backend: str | None = None
         self._model: object | None = None
         self.install_hint = _INSTALL
 
+    @property
+    def may_fall_back_to_hash(self) -> bool:
+        return self.model not in e5.PROFILES and self._backend is None and _hash_fallback_enabled()
+
+    async def prepare_backend(self) -> None:
+        """Resolve the actual vector space before a destructive rebuild."""
+        await asyncio.to_thread(self._load)
+
     async def embed(self, text: str) -> list[float]:
         rows = await self.embed_batch([text])
         return rows[0]
+
+    async def embed_query(self, text: str) -> list[float]:
+        if self.model not in e5.PROFILES:
+            return await self.embed(text)
+        return (await asyncio.to_thread(self._embed_sync, [text], query=True))[0]
 
     async def embed_batch(self, texts: list[str]) -> list[list[float]]:
         if not texts:
@@ -75,10 +92,12 @@ class LocalEmbeddingProvider(EmbeddingProvider):
             for vec in vectors
         ]
 
-    def _embed_sync(self, texts: list[str]) -> list[list[float]]:
+    def _embed_sync(self, texts: list[str], *, query=False) -> list[list[float]]:
         self._load()
         if self._backend == "hashing":
             return [hash_embed(text, self.dimension) for text in texts]
+        if self._backend in e5.PROFILES.values():
+            return self._model.vectors(texts, query=query)
         if self._backend == "fastembed":
             rows = list(self._model.embed(texts))  # type: ignore[union-attr]
             return [list(map(float, row)) for row in rows]
@@ -94,20 +113,36 @@ class LocalEmbeddingProvider(EmbeddingProvider):
     def _semantic_failed(self, exc: Exception, library: str) -> None:
         if _hash_fallback_enabled():
             logger.warning(
-                "%s failed to load %s (%s); STRATA_EMBEDDING_HASH_FALLBACK is set, using hashing",
+                "%s failed to load (%s); STRATA_EMBEDDING_HASH_FALLBACK is set, using hashing",
                 library,
-                self.model,
-                exc,
+                type(exc).__name__,
             )
             self._use_hash(f"{library} failed and hash fallback is enabled")
             return
-        raise RuntimeError(f"{library} could not load {self.model}: {exc}. {_INSTALL}") from exc
+        raise RuntimeError(f"{library} could not load the local model ({type(exc).__name__}). {_INSTALL}") from None
 
     def _load(self) -> None:
+        with self._load_lock:
+            self._load_once()
+
+    def _load_once(self) -> None:
         if self._backend is not None:
             return
         if _hash_requested(self.model):
             self._use_hash("STRATA_LOCAL_EMBED_BACKEND or model=hashing")
+            return
+        if self.model == "strata/e5-small-761b726d-v1":
+            raise RuntimeError("E5_REBUILD_REQUIRED")
+        if self.model in e5.PROFILES:
+            # Never delegate a private model alias to download-capable libraries.
+            directory = Path(os.environ.get("STRATA_E5_DIR", ""))
+            if self.dimension != 384 or not directory.is_absolute():
+                raise RuntimeError("E5_UNAVAILABLE")
+            try:
+                self._model = e5.LocalProjectEncoder(directory, model=self.model)
+            except Exception:
+                raise RuntimeError("E5_UNAVAILABLE") from None
+            self.backend = self._backend = e5.PROFILES[self.model]
             return
         _tighten_download_timeouts()
         # Optional imports: these extras must not be imported at module load.
@@ -143,3 +178,9 @@ class LocalEmbeddingProvider(EmbeddingProvider):
     async def close(self) -> None:
         self._model = None
         self._backend = None
+
+
+async def query_vector(provider, text):
+    if isinstance(provider, LocalEmbeddingProvider) and provider.model in e5.PROFILES:
+        return await provider.embed_query(text)
+    return await provider.embed(text)

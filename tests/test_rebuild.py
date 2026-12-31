@@ -274,3 +274,315 @@ def test_doctor_severity_is_error_when_any_error(tmp_path: Path):
     )
     report = strata_doctor(config=cfg, store=store, chroma=chroma)
     assert (report["status"], report["severity"]) == ("degraded", "error")
+
+
+def _offline_personal(tmp_path: Path, claims=("The falcon project uses an offline memory index.",)):
+    palace = tmp_path / "offline_palace"
+    ensure_palace(palace)
+    cfg = Config(
+        palace_path=str(palace.absolute()),
+        mode="personal",
+        tenant_id="",
+        storage_backend="sqlite",
+        version="2.2.1",
+        # offline_index must ignore these external settings in its isolated copy.
+        embedding={"provider": "openai", "model": "not-used", "base_url": "https://invalid.example", "dimension": 7},
+        cbt={"enabled": False, "mode": "off", "cooling_hours": 48, "detect_distortions": False},
+    )
+    store = TruthStore(truth_db_path(palace))
+    rows = []
+    for number, claim in enumerate(claims):
+        rows.append(
+            store.insert_memory(
+                tenant_id="",
+                user_id="owner",
+                session_id="",
+                memory_type="episodic_event",
+                layer="L2",
+                fact_claim=claim,
+                content_hash=f"offline-{number}",
+                confidence=0.9,
+                force_no_ttl=True,
+            )
+        )
+    return cfg, store, SqliteVectorStore(palace / "l2_vector"), rows
+
+
+def test_offline_hash_rebuild_query_touch_and_data_drift(tmp_path: Path):
+    import json
+
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, rows = _offline_personal(tmp_path)
+    original_embedding = cfg.embedding.model_copy(deep=True)
+
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    ) == ("rebuilt", None)
+    receipt_path = chroma.persist_dir / "offline_freshness.json"
+    receipt_raw = receipt_path.read_text(encoding="utf-8")
+    assert set(json.loads(receipt_raw)) == {"version", "digest"}
+    assert rows[0]["id"] not in receipt_raw and "owner" not in receipt_raw and "falcon" not in receipt_raw
+
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", query="falcon offline")
+    )
+    assert code == "hash"
+    assert payload["query"] == "falcon offline"
+    assert payload["hits"] and all(hit["layer"] == "L2" for hit in payload["hits"])
+    assert cfg.embedding == original_embedding
+    # The preceding recall touched usage_count, last_accessed and updated_at.
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "ready",
+        None,
+    )
+
+    with store._conn() as conn:
+        conn.execute("UPDATE memories SET fact_claim=? WHERE id=?", ("changed source", rows[0]["id"]))
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "rebuild_required",
+        None,
+    )
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", query="changed source")
+    )
+    assert code == "fallback_index"
+    assert payload["query"] == "changed source" and payload["hits"]
+
+
+def test_offline_hash_reopen_and_expiry_invalidate_receipt(tmp_path: Path):
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, rows = _offline_personal(tmp_path)
+    asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    )
+    chroma.close()
+
+    reopened_store = TruthStore(truth_db_path(Path(cfg.palace_path)))
+    reopened_chroma = SqliteVectorStore(Path(cfg.palace_path) / "l2_vector")
+    assert asyncio.run(
+        offline_index(config=cfg, store=reopened_store, chroma=reopened_chroma, user_id="owner", mode="hash")
+    ) == ("ready", None)
+    with reopened_store._conn() as conn:
+        conn.execute("UPDATE memories SET expires_at='2000-01-01T00:00:00+00:00' WHERE id=?", (rows[0]["id"],))
+    assert asyncio.run(
+        offline_index(config=cfg, store=reopened_store, chroma=reopened_chroma, user_id="owner", mode="hash")
+    ) == ("rebuild_required", None)
+
+
+def test_offline_rebuild_rejects_foreign_owner_before_reset(tmp_path: Path):
+    import pytest
+
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, _rows = _offline_personal(tmp_path)
+    store.insert_memory(
+        tenant_id="",
+        user_id="other",
+        session_id="",
+        memory_type="episodic_event",
+        layer="L2",
+        fact_claim="Another owner's private synthetic row.",
+        content_hash="other-owner",
+        confidence=0.9,
+        force_no_ttl=True,
+    )
+    with pytest.raises(ValueError, match="^OFFLINE_UNAVAILABLE$"):
+        asyncio.run(
+            offline_index(
+                config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True
+            )
+        )
+    assert chroma.count() == 0 and read_stamp(chroma.persist_dir) is None
+    assert not (chroma.persist_dir / "offline_freshness.json").exists()
+
+
+def test_offline_bad_stamp_and_malformed_receipt_use_lexical_only(tmp_path: Path):
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, _rows = _offline_personal(tmp_path)
+    asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    )
+    write_stamp(
+        chroma.persist_dir,
+        identity_dict(provider="local", model="hashing", dimension=384, backend="e5_onnx_v3"),
+    )
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "rebuild_required",
+        None,
+    )
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", query="falcon")
+    )
+    assert code == "fallback_index" and payload["hits"]
+
+    asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    )
+    (chroma.persist_dir / "offline_freshness.json").write_text('{"version": 1, "digest": "x", "extra": true}')
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "rebuild_required",
+        None,
+    )
+
+
+def test_offline_e5_missing_assets_and_hash_override_preserve_hash_index(tmp_path: Path, monkeypatch):
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, _rows = _offline_personal(tmp_path)
+    asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    )
+    old_stamp = read_stamp(chroma.persist_dir)
+    old_receipt = (chroma.persist_dir / "offline_freshness.json").read_bytes()
+
+    monkeypatch.setenv("STRATA_E5_DIR", str(tmp_path / "missing-model"))
+    monkeypatch.delenv("STRATA_LOCAL_EMBED_BACKEND", raising=False)
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="e5", rebuild=True, confirm=True)
+    ) == ("assets_unavailable", None)
+    assert chroma.count() == 1 and read_stamp(chroma.persist_dir) == old_stamp
+    assert (chroma.persist_dir / "offline_freshness.json").read_bytes() == old_receipt
+
+    monkeypatch.setenv("STRATA_LOCAL_EMBED_BACKEND", "hash")
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="e5", rebuild=True, confirm=True)
+    ) == ("assets_unavailable", None)
+    monkeypatch.delenv("STRATA_LOCAL_EMBED_BACKEND")
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "ready",
+        None,
+    )
+
+
+def test_offline_lexical_bypasses_provider_and_enforces_query_boundary(tmp_path: Path, monkeypatch):
+    import pytest
+
+    from strata_memory.embedding.local import LocalEmbeddingProvider
+    from strata_memory.pipeline.recall import offline_index
+
+    async def forbidden_prepare(_self):
+        raise AssertionError("lexical mode loaded an embedding provider")
+
+    monkeypatch.setattr(LocalEmbeddingProvider, "prepare_backend", forbidden_prepare)
+    cfg, store, chroma, _rows = _offline_personal(tmp_path)
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="lexical")) == (
+        "ready",
+        None,
+    )
+    boundary = "falcon " + ("x" * 1993)
+    assert len(boundary) == 2000
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="lexical", query=boundary)
+    )
+    assert code == "lexical" and payload["query"] == boundary
+    with pytest.raises(ValueError, match="^OFFLINE_UNAVAILABLE$"):
+        asyncio.run(
+            offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="lexical", query="x" * 2001)
+        )
+    with pytest.raises(ValueError, match="^OFFLINE_UNAVAILABLE$"):
+        asyncio.run(
+            offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="lexical", confirm=True)
+        )
+
+
+def test_offline_empty_index_is_fallback_vector_not_semantic(tmp_path: Path):
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, _rows = _offline_personal(tmp_path, claims=())
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    ) == ("rebuilt", None)
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", query="falcon")
+    )
+    assert code == "fallback_vector" and payload["hits"] == [] and payload["query"] == "falcon"
+
+
+def test_offline_mocked_pinned_e5_uses_document_and_query_roles(tmp_path: Path, monkeypatch):
+    from strata_memory.embedding import e5
+    from strata_memory.embedding.local import LocalEmbeddingProvider
+    from strata_memory.pipeline.recall import offline_index
+
+    calls = {"documents": [], "queries": []}
+
+    async def prepare(self):
+        self._backend = self.backend = e5.PROFILES[e5.SYMMETRIC]
+
+    async def embed_batch(self, texts):
+        calls["documents"].extend(texts)
+        return [[1.0] + [0.0] * 383 for _text in texts]
+
+    async def embed_query(self, text):
+        calls["queries"].append(text)
+        return [1.0] + [0.0] * 383
+
+    monkeypatch.setattr(LocalEmbeddingProvider, "prepare_backend", prepare)
+    monkeypatch.setattr(LocalEmbeddingProvider, "embed_batch", embed_batch)
+    monkeypatch.setattr(LocalEmbeddingProvider, "embed_query", embed_query)
+    monkeypatch.delenv("STRATA_LOCAL_EMBED_BACKEND", raising=False)
+    claim = "E5 synthetic L2 " + ("z" * 2100)
+    cfg, store, chroma, _rows = _offline_personal(tmp_path, claims=(claim,))
+
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="e5", rebuild=True, confirm=True)
+    ) == ("rebuilt", None)
+    assert calls["documents"] == [claim[:2000]]
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="e5", query="E5 synthetic")
+    )
+    assert code == "e5" and calls["queries"] == ["E5 synthetic"]
+    assert payload["query"] == "E5 synthetic"
+
+
+def test_offline_duplicate_receipt_keys_fail_closed_without_repair(tmp_path: Path):
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, _rows = _offline_personal(tmp_path)
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    ) == ("rebuilt", None)
+    receipt = chroma.persist_dir / "offline_freshness.json"
+    original = receipt.read_text(encoding="utf-8")
+    malformed = '{"version": 2, ' + original.lstrip()[1:]
+    receipt.write_text(malformed, encoding="utf-8")
+
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "rebuild_required",
+        None,
+    )
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", query="falcon")
+    )
+    assert code == "fallback_index"
+    assert payload["query"] == "falcon" and payload["hits"]
+    assert payload["fusion"]["vector_hits"] == 0
+    assert receipt.read_text(encoding="utf-8") == malformed
+
+
+def test_offline_duplicate_stamp_keys_fail_closed_without_repair(tmp_path: Path):
+    from strata_memory.embedder_stamp import stamp_path
+    from strata_memory.pipeline.recall import offline_index
+
+    cfg, store, chroma, _rows = _offline_personal(tmp_path)
+    assert asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", rebuild=True, confirm=True)
+    ) == ("rebuilt", None)
+    stamp = stamp_path(chroma.persist_dir)
+    original = stamp.read_text(encoding="utf-8")
+    malformed = '{"model": "other", ' + original.lstrip()[1:]
+    stamp.write_text(malformed, encoding="utf-8")
+
+    assert asyncio.run(offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash")) == (
+        "rebuild_required",
+        None,
+    )
+    code, payload = asyncio.run(
+        offline_index(config=cfg, store=store, chroma=chroma, user_id="owner", mode="hash", query="falcon")
+    )
+    assert code == "fallback_index"
+    assert payload["query"] == "falcon" and payload["hits"]
+    assert payload["fusion"]["vector_hits"] == 0
+    assert stamp.read_text(encoding="utf-8") == malformed

@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from ..config import Config
 from ..embedder_stamp import identity_for, mismatch_fix, mismatch_message, write_compatibility, write_stamp
-from ..embedding import EmbeddingProvider
+from ..embedding import EmbeddingProvider, e5
 from ..governance import CBTMiddleware, QualityKernel, ToolError, success_payload
 from ..governance.secrets import redact_secrets
 from ..governance.source_pointer import (
@@ -281,8 +281,10 @@ async def commit_memory(
         raise ToolError(
             "SUPERSEDE_TARGET_INVALID",
             str(exc),
-            fix=("Re-read supersedes_id: it must be active with no valid_to, and belong to the same "
-                 "tenant_id, user_id, and memory_type. A concurrent replacement may have invalidated it."),
+            fix=(
+                "Re-read supersedes_id: it must be active with no valid_to, and belong to the same "
+                "tenant_id, user_id, and memory_type. A concurrent replacement may have invalidated it."
+            ),
         ) from exc
 
     try:
@@ -304,7 +306,7 @@ async def commit_memory(
     if not force_scratch and embed_provider is not None and chroma is not None and not assessment.is_negative_schema:
         try:
             text_embed = f"[{user_id}/{room}] {claim[:2000]}"
-            vec = await embed_provider.embed(text_embed)
+            vec = await embed_provider.embed(e5.document(ident_provider=embed_provider, claim=claim, legacy=text_embed))
             ident = identity_for(config.embedding, embed_provider)
             problem, needs_stamp = write_compatibility(chroma.persist_dir, ident, chroma.count)
             if problem:
@@ -446,9 +448,7 @@ def _resolve_pointer_supersede(
             raise ToolError(
                 "SUPERSEDE_LOGIC_NOT_FOUND",
                 "No active memory matched the confirmed source_logic_key at this repo and path.",
-                fix=(
-                    "Omit confirm_supersede to write a new row, or pass supersedes_id for the memory to replace."
-                ),
+                fix=("Omit confirm_supersede to write a new row, or pass supersedes_id for the memory to replace."),
             )
         raise ToolError(
             "SUPERSEDE_LOGIC_AMBIGUOUS",
@@ -573,7 +573,11 @@ async def promote_session(
             try:
                 claim = row["fact_claim"]
                 text = f"[{user_id}/{row.get('room', 'general')}] {claim[:2000]}"
-                vec = await embed_provider.embed(text)
+                vec = await embed_provider.embed(e5.document(ident_provider=embed_provider, claim=claim, legacy=text))
+                ident = identity_for(config.embedding, embed_provider)
+                problem, needs_stamp = write_compatibility(chroma.persist_dir, ident, chroma.count)
+                if problem:
+                    continue
                 chroma.add(
                     documents=[text],
                     metadatas=[
@@ -587,6 +591,8 @@ async def promote_session(
                     ids=[mid],
                     embeddings=[vec],
                 )
+                if needs_stamp:
+                    write_stamp(chroma.persist_dir, ident)
                 indexed += 1
             except Exception:
                 continue

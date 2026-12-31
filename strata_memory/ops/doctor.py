@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import math
+import re
+import sys
 from pathlib import Path
 from typing import Any, Optional
 
@@ -58,6 +63,7 @@ def strata_doctor(
             "reason": "not_required",
             "prefix": key_stat.get("prefix") or "",
         }
+    key_stat["prefix"] = ""
     checks.append(
         {
             "name": "embedding_api_key",
@@ -66,7 +72,7 @@ def strata_doctor(
                 **key_stat,
                 "provider": embedding.provider,
                 "model": embedding.model,
-                "base_url": embedding.base_url,
+                "base_url": "[configured]" if embedding.base_url else "",
                 "dimension": embedding.dimension,
                 "backend": expected_backend(embedding.provider, embedding.model),
                 "key_required": requires_key,
@@ -77,6 +83,28 @@ def strata_doctor(
         }
     )
     backend = expected_backend(embedding.provider, embedding.model)
+    from ..embedding.e5 import PROFILES
+
+    if embedding.provider == "local" and embedding.model in PROFILES:
+        import os
+
+        from .local_host import probe
+
+        ready = backend == PROFILES[embedding.model] and embedding.dimension == 384
+        if ready:
+            try:
+                probe(Path(os.environ["STRATA_E5_DIR"]), embedding.model)
+            except Exception:
+                ready = False
+        checks.append({"name": "embedding_local", "ok": ready})
+        if not ready:
+            issues.append(
+                {
+                    "severity": "error",
+                    "code": "LOCAL_E5_UNAVAILABLE",
+                    "message": "Pinned offline embedding profile unavailable.",
+                }
+            )
     log_effective_embedding(
         embedding.provider,
         embedding.model,
@@ -123,7 +151,7 @@ def strata_doctor(
                 "message": (
                     f"No usable API key for {embedding.provider} "
                     f"(reason={key_stat.get('reason')}, length={key_stat.get('length', 0)}, "
-                    f"base_url={embedding.base_url}). "
+                    f"endpoint_configured={bool(embedding.base_url)}). "
                     "Set STRATA_EMBEDDING_API_KEY or STRATA_API_KEY. "
                     "Do not use redacted keys containing '...'."
                 ),
@@ -134,9 +162,9 @@ def strata_doctor(
     try:
         st = store.stats()
         checks.append({"name": "truth_store", "ok": True, "detail": st})
-    except Exception as e:
-        checks.append({"name": "truth_store", "ok": False, "detail": str(e)})
-        issues.append({"severity": "error", "code": "SOT_UNREADABLE", "message": str(e)})
+    except Exception:
+        checks.append({"name": "truth_store", "ok": False, "detail": "Local inspection failed"})
+        issues.append({"severity": "error", "code": "SOT_UNREADABLE", "message": "Local inspection failed"})
         st = {}
 
     # Vector companion consistency
@@ -145,9 +173,9 @@ def strata_doctor(
         try:
             vector_count = chroma.count()
             checks.append({"name": "vector_index", "ok": True, "detail": {"count": vector_count}})
-        except Exception as e:
-            checks.append({"name": "vector_index", "ok": False, "detail": str(e)})
-            issues.append({"severity": "warn", "code": "VECTOR_UNREADABLE", "message": str(e)})
+        except Exception:
+            checks.append({"name": "vector_index", "ok": False, "detail": "Local inspection failed"})
+            issues.append({"severity": "warn", "code": "VECTOR_UNREADABLE", "message": "Local inspection failed"})
 
     # Hash duplicates + secret residual sample
     try:
@@ -167,8 +195,8 @@ def strata_doctor(
                     "message": f"{len(dups)} content_hash groups with >1 active row. Run strata_hygiene.",
                 }
             )
-    except Exception as e:
-        issues.append({"severity": "warn", "code": "DUP_SCAN_FAILED", "message": str(e)})
+    except Exception:
+        issues.append({"severity": "warn", "code": "DUP_SCAN_FAILED", "message": "Local inspection failed"})
 
     try:
         from ..governance.quality_kernel import SECRET_PATTERNS
@@ -194,8 +222,8 @@ def strata_doctor(
                     "message": f"{secret_n} active claims look secret-like. Review via strata_hygiene.",
                 }
             )
-    except Exception as e:
-        issues.append({"severity": "warn", "code": "SECRET_SCAN_FAILED", "message": str(e)})
+    except Exception:
+        issues.append({"severity": "warn", "code": "SECRET_SCAN_FAILED", "message": "Local inspection failed"})
 
     durable = st.get("active", 0) - st.get("scratch", 0) if st else 0
     if durable < 0:
@@ -234,8 +262,8 @@ def strata_doctor(
                         ),
                     }
                 )
-        except Exception as e:
-            issues.append({"severity": "warn", "code": "COVERAGE_CHECK_FAILED", "message": str(e)})
+        except Exception:
+            issues.append({"severity": "warn", "code": "COVERAGE_CHECK_FAILED", "message": "Local inspection failed"})
 
     if st and vector_count > durable * 3 + 50:
         issues.append(
@@ -266,8 +294,8 @@ def strata_doctor(
                     "detail": {"sampled": len(rows)},
                 }
             )
-        except Exception as e:
-            issues.append({"severity": "warn", "code": "SAMPLE_FAILED", "message": str(e)})
+        except Exception:
+            issues.append({"severity": "warn", "code": "SAMPLE_FAILED", "message": "Local inspection failed"})
 
     ok = not any(i["severity"] == "error" for i in issues)
     rec = "All clear."
@@ -278,6 +306,8 @@ def strata_doctor(
             "Or set STRATA_EMBEDDING_PROVIDER=local, or a loopback STRATA_EMBEDDING_BASE_URL. "
             "Then re-run strata_doctor."
         )
+    elif any(i.get("code") == "LOCAL_E5_UNAVAILABLE" for i in issues):
+        rec = "Check project-local dependencies, STRATA_E5_DIR, dimension and backend before rebuilding."
     elif issues:
         rec = "Address issues above; prefer strata_rebuild_index for index drift."
 
@@ -302,10 +332,190 @@ def strata_doctor(
                 "model": embedding.model,
                 "dimension": embedding.dimension,
                 "backend": expected_backend(embedding.provider, embedding.model),
-                "base_url": embedding.base_url,
+                "base_url": "[configured]" if embedding.base_url else "",
             },
         },
         "orphan_sample": orphan_sample,
         "missing_sample": missing_sample,
         "recommendation": rec,
     }
+
+
+# --- UX-HANDOVER-34: guarded handover comparison (read only, no launch, no write) ---
+
+_HANDOFF_HOSTS = {"claude-code": "claude", "codex": "codex"}
+_HANDOFF_FIELDS = ("goal", "constraint")
+_HANDOFF_KEYS = {"payload", "fields", "changed", "review", "tools", "remaining", "args"}
+_HANDOFF_MODULE = "strata_memory.application.host_pack_server"
+_HANDOFF_TOOLS = (["recovery_context"], ["recovery_context", "save_checkpoint"])
+
+
+def _hex64(value):
+    return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value, flags=re.ASCII) is not None
+
+
+def _plain_json_object(payload):
+    """Decode ``payload`` as exactly one strict UTF-8 JSON object.
+
+    Boundary: the packet is untrusted data even when its digest and review are
+    consistent. Duplicate keys at any depth, the NaN/Infinity constants, floats
+    that overflow to infinity, invalid UTF-8 and any non-object top level are
+    rejected, so two different serializations can never be read as one envelope.
+    """
+
+    def object_(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise ValueError
+            out[key] = value
+        return out
+
+    def constant(name):
+        raise ValueError
+
+    def float_(text):
+        value = float(text)
+        if not math.isfinite(value):
+            raise ValueError
+        return value
+
+    envelope = json.loads(
+        payload.decode("utf-8"),
+        object_pairs_hook=object_,
+        parse_constant=constant,
+        parse_float=float_,
+    )
+    if type(envelope) is not dict:
+        raise ValueError
+    return envelope
+
+
+def _handoff(config, host, previous, total, reserved, count):
+    """Run one guarded comparison and return ``(report, argv)``.
+
+    Boundary: ``host_session.compare_handoff`` is looked up late and everything it
+    returns is re-validated here as untrusted data. The packet bytes never leave
+    this function, nothing is printed, and any failure raises
+    ``ValueError("HANDOFF_UNAVAILABLE")`` from ``None``. The result is a review of
+    the current packet only: it is not launch permission, identity or persistence,
+    so a caller must re-run this before acting (``setup_host.setup_handoff`` does).
+    """
+    from ..application import host_checkpoint, host_session
+
+    try:
+        if type(host) is not str or host not in _HANDOFF_HOSTS:
+            raise ValueError
+        if not isinstance(config, (str, Path)) or not Path(config).is_absolute():
+            raise ValueError
+        if type(total) is not int or type(reserved) is not int or not 0 <= reserved < total < 2**63:
+            raise ValueError
+        if not callable(count):
+            raise ValueError
+        # Hints from a prior review only: exact shape, never substituted for evidence.
+        if previous is not None and (
+            type(previous) is not dict
+            or set(previous) != set(_HANDOFF_FIELDS)
+            or any(type(name) is not str for name in previous)
+            or not all(_hex64(previous[name]) for name in _HANDOFF_FIELDS)
+        ):
+            raise ValueError
+
+        result = host_session.compare_handoff(config, previous=previous, total=total, reserved=reserved, count=count)
+        if type(result) is not dict or set(result) != _HANDOFF_KEYS:
+            raise ValueError
+        payload, fields, changed, review, tools, remaining, argv = (
+            result[name] for name in ("payload", "fields", "changed", "review", "tools", "remaining", "args")
+        )
+        if type(payload) is not bytes or not 0 < len(payload) <= 65536:
+            raise ValueError
+        # A malformed packet is rejected even when digest and review are consistent.
+        envelope = _plain_json_object(payload)
+        if envelope.get("purpose") != "handoff":
+            raise ValueError
+        # ``is True``: the JSON booleans only, never 1, "true" or a missing flag.
+        if envelope.get("read_only") is not True or envelope.get("recheck_before_action") is not True:
+            raise ValueError
+        if (
+            type(fields) is not dict
+            or set(fields) != set(_HANDOFF_FIELDS)
+            or any(type(name) is not str for name in fields)
+        ):
+            raise ValueError
+        if not all(_hex64(fields[name]) for name in _HANDOFF_FIELDS):
+            raise ValueError
+        if (
+            type(changed) is not list
+            or not all(type(name) is str for name in changed)
+            or changed != sorted(set(changed))
+            or not set(changed) <= set(_HANDOFF_FIELDS)
+        ):
+            raise ValueError
+        expected = (
+            [] if previous is None else sorted(name for name in _HANDOFF_FIELDS if fields[name] != previous[name])
+        )
+        if changed != expected:
+            raise ValueError
+        if not _hex64(review):
+            raise ValueError
+        if (
+            type(tools) is not list
+            or any(type(name) is not str for name in tools)
+            or not any(tools == list(allowed) for allowed in _HANDOFF_TOOLS)
+        ):
+            raise ValueError
+        if type(remaining) is not int or not 0 <= remaining or total - reserved - remaining <= 0:
+            raise ValueError
+        tokens = total - reserved - remaining
+
+        # The argv must be exactly the pinned stdio outline for this interpreter,
+        # this absolute config and a 64-hex pin, followed by the handoff digest.
+        if type(argv) is not list or len(argv) != 12 or not all(type(arg) is str for arg in argv):
+            raise ValueError
+        pin = argv[9]
+        if not _hex64(pin) or argv[:10] != [
+            "-i",
+            "PATH=/usr/bin:/bin",
+            "LANG=en_US.UTF-8",
+            sys.executable,
+            "-I",
+            "-B",
+            "-m",
+            _HANDOFF_MODULE,
+            str(config),
+            pin,
+        ]:
+            raise ValueError
+        digest = argv[11]
+        if argv[10] != "handoff" or not _hex64(digest) or hashlib.sha256(payload).hexdigest() != digest:
+            raise ValueError
+        prior = None if previous is None else [previous[name] for name in _HANDOFF_FIELDS]
+        if host_checkpoint._hash(["handover-v1", pin, prior, digest, total, reserved, remaining]) != review:
+            raise ValueError
+        report = dict(
+            state="needs_review",
+            host=host,
+            fields=dict(fields),
+            changed=list(changed),
+            review=review,
+            tools=list(tools),
+            tokens=tokens,
+            remaining=remaining,
+        )
+        return report, list(argv)
+    except Exception:
+        raise ValueError("HANDOFF_UNAVAILABLE") from None
+
+
+def handoff_doctor(config, *, host, previous, total, reserved, count):
+    """Compare the approved requirements packet for a trusted local host.
+
+    Returns ``{"state": "needs_review", ...}`` with the two field fingerprints,
+    the changed names, the review hash, the tool list and the token budget, or
+    only ``{"state": "unavailable"}``. The packet, command paths, claims, errors
+    and credentials are never printed or returned. Read only: no launch, no write.
+    """
+    try:
+        return _handoff(config, host, previous, total, reserved, count)[0]
+    except Exception:
+        return {"state": "unavailable"}
