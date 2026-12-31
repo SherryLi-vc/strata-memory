@@ -1,10 +1,12 @@
 """Local operator CLI checks. Never initialize, migrate or repair a source store."""
 
+import json
 import os
 import sqlite3
 import stat
 import tempfile
 from contextlib import ExitStack, closing, contextmanager
+from datetime import date
 from pathlib import Path
 
 from ..config import _default_palace_path, load_config, truth_db_path
@@ -100,6 +102,345 @@ def _failure(code):
     )
 
 
+_MARKDOWN_FILE_LIMIT = 8 * 1024 * 1024
+_MARKDOWN_REGISTRY_LIMIT = 1024 * 1024
+_MARKDOWN_MARKER_LIMIT = 128
+
+
+def _markdown_file_state(path):
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        raise ValueError
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_mode, st.st_nlink
+
+
+def _markdown_dir_state(path):
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISDIR(st.st_mode):
+        raise ValueError
+    return st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_mode, st.st_nlink
+
+
+def _markdown_read(path, before, limit, directories=()):
+    """Read one bounded regular file without following a final symbolic link."""
+    if before is None:
+        return None
+    if before[2] > limit:
+        raise ValueError
+    for directory in directories:
+        if _markdown_dir_state(directory) is None:
+            raise ValueError
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+            raise ValueError
+        signature = (
+            opened.st_dev,
+            opened.st_ino,
+            opened.st_size,
+            opened.st_mtime_ns,
+            opened.st_ctime_ns,
+            opened.st_mode,
+            opened.st_nlink,
+        )
+        if signature != before:
+            raise ValueError
+        chunks = []
+        size = 0
+        while True:
+            chunk = os.read(fd, min(1024 * 1024, limit + 1 - size))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            size += len(chunk)
+            if size > limit:
+                raise ValueError
+        if (
+            opened.st_dev,
+            opened.st_ino,
+            opened.st_size,
+            opened.st_mtime_ns,
+            opened.st_ctime_ns,
+            opened.st_mode,
+            opened.st_nlink,
+        ) != before:
+            raise ValueError
+    finally:
+        os.close(fd)
+    if _markdown_file_state(path) != before:
+        raise ValueError
+    for directory in directories:
+        if _markdown_dir_state(directory) is None:
+            raise ValueError
+    return b"".join(chunks)
+
+
+def _markdown_json(raw):
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if type(key) is not str or key in result:
+                raise ValueError
+            result[key] = value
+        return result
+
+    def reject_constant(_):
+        raise ValueError
+
+    return json.loads(
+        raw.decode("utf-8"),
+        object_pairs_hook=unique_object,
+        parse_constant=reject_constant,
+    )
+
+
+def _markdown_registry(raw):
+    data = _markdown_json(raw)
+    if (
+        type(data) is not dict
+        or set(data) != {"version", "entries"}
+        or type(data["version"]) is not int
+        or data["version"] != 1
+        or type(data["entries"]) is not list
+    ):
+        raise ValueError
+    seen = set()
+    for entry in data["entries"]:
+        if (
+            type(entry) is not dict
+            or set(entry) != {"root", "tenant_id", "user_id"}
+            or any(type(value) is not str for value in entry.values())
+            or not entry["user_id"]
+            or not Path(entry["root"]).is_absolute()
+        ):
+            raise ValueError
+        key = (entry["root"], entry["tenant_id"], entry["user_id"])
+        if key in seen:
+            raise ValueError
+        seen.add(key)
+    return data["entries"]
+
+
+def _markdown_rows(db, tenant_id, user_id):
+    """Match iter_for_index's selection, with an explicit empty-tenant filter."""
+    from ..algorithms.memory_rules import LIMIT
+    from ..storage.episode_dependencies import filter_rows
+    from ..storage.truth_store import _utcnow
+
+    now = _utcnow()
+    where = (
+        " FROM memories WHERE status='active' AND valid_to IS NULL AND is_scratch=0"
+        " AND (expires_at IS NULL OR expires_at > ?)"
+        " AND tenant_id COLLATE BINARY=? AND user_id COLLATE BINARY=?"
+    )
+    order_limit = " ORDER BY created_at ASC LIMIT ?"
+    columns = [row[1] for row in db.execute("PRAGMA table_info(memories)")]
+    if not columns or any(type(column) is not str or not column for column in columns):
+        raise ValueError
+
+    def quoted(column):
+        return '"' + column.replace('"', '""') + '"'
+
+    sizes = "+".join(f"COALESCE(length(CAST({quoted(column)} AS BLOB)),0)" for column in columns)
+    params = (now, tenant_id, user_id, LIMIT + 1)
+    # The byte preflight and data read use the same statement parameters and
+    # transaction. No large source field is fetched before this aggregate.
+    preflight = db.execute(
+        f"SELECT COUNT(*),COALESCE(SUM(payload_bytes),0) FROM (SELECT {sizes} AS payload_bytes"
+        + where
+        + order_limit
+        + ")",
+        params,
+    ).fetchone()
+    if (
+        type(preflight[0]) is not int
+        or not 0 <= preflight[0] <= LIMIT
+        or type(preflight[1]) is not int
+        or not 0 <= preflight[1] <= _MARKDOWN_FILE_LIMIT
+    ):
+        raise ValueError
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, _MARKDOWN_FILE_LIMIT)
+    rows = db.execute("SELECT *" + where + order_limit, params).fetchall()
+    if len(rows) > LIMIT:
+        raise ValueError
+    return filter_rows(db, rows)
+
+
+def _markdown_scan(store, root, db, tenant_id, user_id, deleted):
+    from . import projection_state
+
+    registry_path = projection_state.registry_path(store)
+    projection = root / "projection"
+    registry_state = _markdown_file_state(registry_path)
+    projection_state_before = _markdown_dir_state(projection)
+    if registry_state is None and projection_state_before is None:
+        if _markdown_file_state(registry_path) is not None or _markdown_dir_state(projection) is not None:
+            raise ValueError
+        return dict(status="not_registered", residue=None, stale_files=None)
+
+    directory = projection_state.user_dir(root, tenant_id, user_id)
+    relative = directory.relative_to(projection)
+    directories = [projection]
+    current = projection
+    for part in relative.parts:
+        current = current / part
+        directories.append(current)
+    marker = projection / ".strata-owner"
+    paths = [registry_path, marker, *projection_state.scope_paths(root, tenant_id, user_id)]
+
+    def capture():
+        states = {path: _markdown_file_state(path) for path in paths}
+        states.update({path: _markdown_dir_state(path) for path in directories})
+        return states
+
+    before = capture()
+    registry_raw = _markdown_read(registry_path, before[registry_path], _MARKDOWN_REGISTRY_LIMIT)
+    entries = _markdown_registry(registry_raw) if registry_raw is not None else []
+    exact = {"root": str(root), "tenant_id": tenant_id, "user_id": user_id}
+    matches = [entry for entry in entries if entry == exact]
+    if len(matches) > 1:
+        raise ValueError
+    expected_owner = projection_state.owner(store)
+    marker_raw = _markdown_read(marker, before[marker], _MARKDOWN_MARKER_LIMIT, directories[:1])
+    if marker_raw is not None and marker_raw.decode("utf-8") != expected_owner:
+        raise ValueError
+    if matches and marker_raw is None:
+        raise ValueError
+
+    managed_names = set(projection_state.NAMES)
+    scoped_entries = []
+    if before[directory] is not None:
+        with os.scandir(directory) as scan:
+            for index, entry in enumerate(scan):
+                if index >= len(managed_names):
+                    raise ValueError
+                scoped_entries.append(entry.name)
+    if any(name not in managed_names for name in scoped_entries) or (scoped_entries and not matches):
+        raise ValueError
+    # A crash temporary is never evidence of a complete published snapshot.
+    if any(before[path] is not None for path in projection_state.scope_paths(root, tenant_id, user_id)[1::2]):
+        raise ValueError
+    if not matches:
+        if capture() != before:
+            raise ValueError
+        return dict(status="not_registered", residue=None, stale_files=None)
+
+    # These are intentionally late imports: solo installations without either
+    # managed-Markdown peer must report unavailable, never a successful scan.
+    from ..algorithms.markdown_check import compare
+    from .projection import render_user
+
+    scope = projection_state.scope_line(tenant_id, user_id)
+    rows = _markdown_rows(db, tenant_id, user_id)
+    rendered = render_user(tenant_id, user_id, rows, generated=date.today().isoformat())
+    if (
+        type(rendered) is not dict
+        or not set(rendered) <= managed_names
+        or any(type(value) is not str or not value for value in rendered.values())
+    ):
+        raise ValueError
+
+    texts = {}
+    for name in projection_state.NAMES:
+        path = directory / name
+        raw = _markdown_read(path, before[path], _MARKDOWN_FILE_LIMIT, directories)
+        texts[name] = raw.decode("utf-8") if raw is not None else None
+    if capture() != before:
+        raise ValueError
+
+    residue = set()
+    stale = []
+    for name in projection_state.NAMES:
+        state, hits = compare(
+            texts[name],
+            scope_line=scope,
+            filename=name,
+            expected=rendered.get(name),
+            deleted=frozenset(deleted),
+        )
+        if (
+            state not in ("current", "stale", "unverified")
+            or type(hits) is not frozenset
+            or not hits <= deleted
+            or texts[name] is None
+            and hits
+        ):
+            raise ValueError
+        if state == "unverified":
+            raise ValueError
+        residue.update(hits)
+        if state == "stale":
+            stale.append(name)
+    if capture() != before:
+        raise ValueError
+    return dict(status="checked", residue=residue, stale_files=stale)
+
+
+def _inspect_markdown(report, store, root, db, tenant_id, user_id, deleted):
+    try:
+        outcome = _markdown_scan(store, root, db, tenant_id, user_id, deleted)
+    except Exception:
+        outcome = dict(status="unavailable", residue=None, stale_files=None)
+
+    if outcome["status"] != "checked":
+        report["markdown"] = dict(
+            status=outcome["status"],
+            coverage="default_root_only",
+            residue=None,
+            stale_files=None,
+        )
+        if outcome["status"] == "unavailable":
+            report["status"] = "degraded"
+        return
+
+    residue = outcome["residue"]
+    stale = outcome["stale_files"]
+    report["markdown"] = dict(
+        status="checked",
+        coverage="default_root_only",
+        residue=len(residue),
+        stale_files=len(stale),
+    )
+    report["deletion_checks"].append("markdown_default")
+    report["counts"]["MRC-007"] += len(residue)
+    report["counts"]["MRC-014"] = len(stale)
+
+    findings = [
+        dict(
+            rule_id="MRC-007",
+            severity="critical",
+            affected_ref="markdown",
+            expected="absent",
+            observed="markdown_residue",
+            recommendation="isolate_projection",
+        )
+        for _ in sorted(residue)
+    ]
+    findings.extend(
+        dict(
+            rule_id="MRC-014",
+            severity="warning",
+            affected_ref="markdown",
+            expected="current",
+            observed="stale_projection",
+            recommendation="rebuild_projection",
+        )
+        for _ in stale
+    )
+    available = max(0, 100 - len(report["issues"]))
+    report["issues"].extend(findings[:available])
+    report["omitted"] += len(findings) - min(len(findings), available)
+    if findings:
+        report["status"] = "issues"
+
+
 def inspect_local(action, *, expected=None, user_id="", archive_expired=True, rebuild_fts=False):
     try:
         return _inspect(action, expected, user_id, archive_expired, rebuild_fts)
@@ -184,6 +525,7 @@ def _inspect(action, expected, user_id, archive_expired, rebuild_fts):
             report = check((cfg.tenant_id, user_id), tuple(rows), deletions=frozenset(deleted), vector_hits=hits)
             report["deletion_checks"] = ["canonical"] + (["sqlite_vector"] if hits is not None else [])
             report["vector_store_present"] = bool(before[vectors])
+            _inspect_markdown(report, store, root, db, cfg.tenant_id, user_id, deleted)
         elif action == "audit":
             report = dict(trajectory=store.trajectory_summary(40), stats=store.stats(), mode=cfg.mode)
         elif action == "hygiene":
