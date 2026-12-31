@@ -8,6 +8,9 @@ import pytest
 
 from strata_memory.algorithms.recovery_inputs import affected_ids, checkpoint_gaps, stable_snapshot
 from strata_memory.application.host_checkpoint import _git_snapshot, _Journal, capture_point, recover_point
+from tests import test_host_bridge
+
+point_host = test_host_bridge.host
 
 SCOPE = ("tenant", "user", "project", "task", "host")
 SNAP = ("rev", "v1", "a" * 64, 1, 1)
