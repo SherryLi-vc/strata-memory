@@ -12,6 +12,7 @@ Flow:
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from ..config import Config
@@ -287,6 +288,9 @@ async def commit_memory(
             ),
         ) from exc
 
+    if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"]:
+        raise _index_source_error()
+
     try:
         from .scoring import estimate_emotional_salience
 
@@ -303,51 +307,80 @@ async def commit_memory(
 
     indexed = False
     index_error = ""
-    if not force_scratch and embed_provider is not None and chroma is not None and not assessment.is_negative_schema:
+    vector_candidate = bool(
+        not force_scratch
+        and embed_provider is not None
+        and chroma is not None
+        and not assessment.is_negative_schema
+        and row.get("status") == "active"
+        and row.get("valid_to") is None
+        and not row.get("is_negative_schema")
+        and not row.get("is_scratch")
+    )
+    if vector_candidate:
+        # Imported late so the no-vector transactional path has no index dependency.
+        from ..storage.episode_dependencies import visible
+        from ..storage.index_guard import SourceChanged, current_rows
+
         try:
             text_embed = f"[{user_id}/{room}] {claim[:2000]}"
             vec = await embed_provider.embed(e5.document(ident_provider=embed_provider, claim=claim, legacy=text_embed))
             ident = identity_for(config.embedding, embed_provider)
-            problem, needs_stamp = write_compatibility(chroma.persist_dir, ident, chroma.count)
-            if problem:
-                index_error = problem
-                raise RuntimeError(f"{problem}: {mismatch_message(problem, ident)} {mismatch_fix()}")
-            chroma.add(
-                documents=[text_embed],
-                metadatas=[_vector_metadata(row, tenant_id=tenant_id, session_id=session_id, provenance=prov)],
-                ids=[row["id"]],
-                embeddings=[vec],
-            )
-            indexed = True
-            if needs_stamp:
-                write_stamp(chroma.persist_dir, ident)
-            # Drop superseded vector companion if present
-            if resolved_supersedes_id:
-                try:
-                    chroma.delete_by_ids([resolved_supersedes_id])
-                except Exception:
-                    pass
-        except Exception as e:
+            # The source write lock starts only after the await and covers every
+            # synchronous vector publication step. A forget writer cannot slip in.
+            with current_rows(store, [row], visible=visible):
+                problem, needs_stamp = write_compatibility(chroma.persist_dir, ident, chroma.count)
+                if problem:
+                    index_error = problem
+                    raise RuntimeError(f"{problem}: {mismatch_message(problem, ident)} {mismatch_fix()}")
+                chroma.add(
+                    documents=[text_embed],
+                    metadatas=[_vector_metadata(row, tenant_id=tenant_id, session_id=session_id, provenance=prov)],
+                    ids=[row["id"]],
+                    embeddings=[vec],
+                )
+                indexed = True
+                if needs_stamp:
+                    write_stamp(chroma.persist_dir, ident)
+                # Drop superseded vector companion if present.
+                if resolved_supersedes_id:
+                    try:
+                        chroma.delete_by_ids([resolved_supersedes_id])
+                    except Exception:
+                        pass
+        except SourceChanged as exc:
+            raise _index_source_error() from exc
+        except Exception:
+            # Do not persist exception text: it can contain the claim or source data.
             store.audit(
                 "index_warning",
                 tenant_id=tenant_id,
                 user_id=user_id,
                 target=row["id"],
-                summary=f"Vector index failed (SoT intact): {e}",
+                summary="Vector index failed (SoT intact)",
             )
 
-    store.audit(
-        "commit_memory",
-        tenant_id=tenant_id,
-        user_id=user_id,
-        session_id=session_id,
-        target=row["id"],
-        summary=(
-            f"type={verdict.memory_type} layer={layer} "
-            f"scratch={force_scratch} supersedes={resolved_supersedes_id or '-'}"
-        ),
-        after=claim[:200],
+    commit_summary = (
+        f"type={verdict.memory_type} layer={layer} scratch={force_scratch} supersedes={resolved_supersedes_id or '-'}"
     )
+    try:
+        # This final synchronized check is required on success and vector-error
+        # paths alike. Non-indexed rows need identity, not active-row eligibility.
+        _final_source_check(
+            store,
+            row,
+            require_indexable=vector_candidate,
+            audit={
+                "action": "commit_memory",
+                "tenant_id": tenant_id,
+                "user_id": user_id,
+                "session_id": session_id,
+                "target": row["id"],
+                "summary": commit_summary,
+            },
+        )
+    except _IndexSourceChanged as exc:
+        raise _index_source_error() from exc
 
     msg = "Memory committed to Truth Store (SQLite)."
     if secrets_redacted:
@@ -387,6 +420,97 @@ async def commit_memory(
         },
         message=msg,
     )
+
+
+class _IndexSourceChanged(Exception):
+    """Internal stale-source signal for paths where the guard is not imported."""
+
+
+def _index_source_error() -> ToolError:
+    return ToolError(
+        "INDEX_SOURCE_CHANGED",
+        "Memory source changed before commit completed.",
+        fix="Re-read the source before attempting another explicitly authorized write.",
+        retry_safe=False,
+    )
+
+
+_INDEX_SOURCE_FIELDS = (
+    "id",
+    "tenant_id",
+    "user_id",
+    "content_hash",
+    "fact_claim",
+    "created_at",
+    "memory_type",
+    "session_id",
+    "room",
+    "layer",
+    "provenance",
+    "status",
+    "valid_to",
+    "expires_at",
+    "is_negative_schema",
+    "is_scratch",
+)
+
+
+def _currently_indexable(row: dict) -> bool:
+    if row["status"] != "active" or row["valid_to"] is not None:
+        return False
+    if row["is_negative_schema"] or row["is_scratch"]:
+        return False
+    expires_at = row["expires_at"]
+    if expires_at is None:
+        return True
+    try:
+        expiry = datetime.fromisoformat(expires_at)
+        return expiry.tzinfo is not None and expiry.utcoffset() is not None and expiry > datetime.now(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
+def _final_source_check(
+    store: TruthStore,
+    row: dict,
+    *,
+    require_indexable: bool,
+    audit: Optional[dict[str, str]] = None,
+) -> None:
+    """Recheck identity and optionally publish audit under one source write lock."""
+    with store._conn() as conn:
+        if not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")
+        found = conn.execute("SELECT * FROM memories WHERE id=?", (row["id"],)).fetchone()
+        if found is None:
+            raise _IndexSourceChanged()
+        fresh = dict(found)
+        if any(key not in row or key not in fresh or row[key] != fresh[key] for key in _INDEX_SOURCE_FIELDS):
+            raise _IndexSourceChanged()
+        if require_indexable:
+            from ..storage.episode_dependencies import visible
+
+            if not _currently_indexable(fresh) or not visible(conn, fresh):
+                raise _IndexSourceChanged()
+        if audit is not None:
+            conn.execute(
+                """INSERT INTO audit_log
+                   (action, agent_id, tenant_id, user_id, session_id,
+                    target, summary, before_snap, after_snap, created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    audit["action"],
+                    "strata-mcp",
+                    audit["tenant_id"] or "",
+                    audit["user_id"] or "",
+                    audit["session_id"] or "",
+                    audit["target"],
+                    audit["summary"],
+                    "",
+                    "",
+                    datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+                ),
+            )
 
 
 def _same_complete_pointers(existing: dict, pointer: dict[str, str]) -> bool:
@@ -564,38 +688,59 @@ async def promote_session(
     tenant_id = tenant_id or config.tenant_id or ""
     ids = store.promote_scratch(tenant_id, user_id, session_id)
 
-    indexed = 0
+    candidates: list[dict] = []
+    published: list[dict] = []
     if embed_provider and chroma:
         for mid in ids:
             row = store.get_by_id(mid)
             if not row or row.get("is_negative_schema"):
                 continue
+            # Imported late so promotion without an eligible vector row is unchanged.
+            from ..storage.episode_dependencies import visible
+            from ..storage.index_guard import SourceChanged, current_rows
+
             try:
+                candidates.append(row)
                 claim = row["fact_claim"]
                 text = f"[{user_id}/{row.get('room', 'general')}] {claim[:2000]}"
                 vec = await embed_provider.embed(e5.document(ident_provider=embed_provider, claim=claim, legacy=text))
                 ident = identity_for(config.embedding, embed_provider)
-                problem, needs_stamp = write_compatibility(chroma.persist_dir, ident, chroma.count)
-                if problem:
-                    continue
-                chroma.add(
-                    documents=[text],
-                    metadatas=[
-                        _vector_metadata(
-                            row,
-                            tenant_id=tenant_id,
-                            session_id=row.get("session_id") or "",
-                            provenance=row_provenance(row),
-                        )
-                    ],
-                    ids=[mid],
-                    embeddings=[vec],
-                )
-                if needs_stamp:
-                    write_stamp(chroma.persist_dir, ident)
-                indexed += 1
+                with current_rows(store, [row], visible=visible):
+                    problem, needs_stamp = write_compatibility(chroma.persist_dir, ident, chroma.count)
+                    if problem:
+                        continue
+                    chroma.add(
+                        documents=[text],
+                        metadatas=[
+                            _vector_metadata(
+                                row,
+                                tenant_id=tenant_id,
+                                session_id=row.get("session_id") or "",
+                                provenance=row_provenance(row),
+                            )
+                        ],
+                        ids=[mid],
+                        embeddings=[vec],
+                    )
+                    if needs_stamp:
+                        write_stamp(chroma.persist_dir, ident)
+                published.append(row)
+            except SourceChanged:
+                # A promotion remains valid, but a stale row is never an index success.
+                continue
             except Exception:
                 continue
+
+    # Later embedding awaits can overlap earlier source changes. Recheck every
+    # row that reached an await, including vector-error paths, before responding.
+    current_ids = set()
+    for row in candidates:
+        try:
+            _final_source_check(store, row, require_indexable=True)
+        except _IndexSourceChanged:
+            continue
+        current_ids.add(row["id"])
+    indexed = sum(row["id"] in current_ids for row in published)
 
     store.audit(
         "promote_session",

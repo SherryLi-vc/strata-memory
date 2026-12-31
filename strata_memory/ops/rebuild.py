@@ -13,8 +13,16 @@ from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
 
 # The vector store and embedding providers both accept lists; cap each request to keep
-# memory use bounded during large rebuilds.
+# memory use bounded during large rebuilds. This also equals the guard's row limit.
 REBUILD_BATCH_SIZE = 128
+
+
+def _index_guard():
+    """Late import of the source guard contract (storage.index_guard) and visibility."""
+    from ..storage.episode_dependencies import visible
+    from ..storage.index_guard import SourceChanged, current_rows
+
+    return current_rows, SourceChanged, visible
 
 
 def _rebuild_item(row: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
@@ -59,11 +67,37 @@ def _check_space(config, embed_provider, ident, vectors, expected):
         raise ValueError("EMBEDDER_MISMATCH")
 
 
-async def _write_row(row, embed_provider, chroma, config, ident) -> None:
-    text, metadata, row_id = _rebuild_item(row)
-    vec = await embed_provider.embed(e5.document(ident_provider=embed_provider, claim=row["fact_claim"], legacy=text))
-    _check_space(config, embed_provider, ident, [vec], 1)
-    chroma.add(documents=[text], metadatas=[metadata], ids=[row_id], embeddings=[vec])
+def _publish(row, item, vector, store, chroma, config, embed_provider, ident, guard) -> bool:
+    """Write one already embedded row. False when its SoT row is no longer current.
+
+    The guard holds the SoT write lock only around the synchronous vector add;
+    nothing is awaited and nothing is re-embedded here.
+    """
+    current_rows, SourceChanged, visible = guard
+    _check_space(config, embed_provider, ident, [vector], 1)
+    try:
+        with current_rows(store, [row], visible=visible):
+            chroma.add(documents=[item[0]], metadatas=[item[1]], ids=[item[2]], embeddings=[vector])
+    except SourceChanged:
+        return False
+    return True
+
+
+async def _write_row(row, store, embed_provider, chroma, config, ident, guard) -> bool:
+    """Re-embed one row individually. False when its SoT row is stale (never published)."""
+    current_rows, SourceChanged, visible = guard
+    try:
+        # Eligibility is checked under the guard and released before the await, so
+        # content of a deleted or changed claim is not resent to the embedder.
+        with current_rows(store, [row], visible=visible):
+            pass
+    except SourceChanged:
+        return False
+    item = _rebuild_item(row)
+    vector = await embed_provider.embed(
+        e5.document(ident_provider=embed_provider, claim=row["fact_claim"], legacy=item[0])
+    )
+    return _publish(row, item, vector, store, chroma, config, embed_provider, ident, guard)
 
 
 async def strata_rebuild_index(
@@ -85,6 +119,13 @@ async def strata_rebuild_index(
 
     Requires confirm=true as a confirmation gate (destructive to index only;
     SQLite SoT is never touched).
+
+    Every vector write happens under the index guard against the SoT row that
+    was embedded; a row deleted or changed meanwhile is never published and is
+    counted as ``stale``. Before the stamp is written the eligible SoT set is
+    compared once more under the SoT write lock; the audit and the stamp are
+    written inside that same transaction. Any change, or a failed stamp write,
+    yields ``REBUILD_INCOMPLETE`` without the stamp.
     """
     if not confirm:
         return {
@@ -155,7 +196,10 @@ async def strata_rebuild_index(
 
     ok = 0
     failed = 0
+    stale = 0
     errors: list[str] = []
+    guard = _index_guard()
+    current_rows, SourceChanged, visible = guard
 
     eligible_rows = [row for row in rows if not row.get("is_negative_schema")]
     for start in range(0, len(eligible_rows), REBUILD_BATCH_SIZE):
@@ -171,38 +215,54 @@ async def strata_rebuild_index(
             ]
             embeddings = await embed_provider.embed_batch(inputs)
             _check_space(config, embed_provider, ident, embeddings, len(texts))
-            chroma.add(
-                documents=texts,
-                metadatas=metadatas,
-                ids=ids,
-                embeddings=embeddings,
-            )
-            ok += len(chunk)
         except Exception:
             # Retry only the affected chunk individually so one bad record does
             # not prevent healthy records elsewhere from using the batch path.
             for row in chunk:
                 try:
-                    await _write_row(row, embed_provider, chroma, config, ident)
-                    ok += 1
+                    if await _write_row(row, store, embed_provider, chroma, config, ident, guard):
+                        ok += 1
+                    else:
+                        stale += 1
                 except Exception as e:
                     failed += 1
                     if len(errors) < 5:
-                        errors.append(f"{row['id']}: {e}")
+                        # Exception text may echo claim content; keep the type only.
+                        errors.append(f"{row['id']}: {type(e).__name__}")
+            continue
+        try:
+            # Batch fast path: every row of the chunk is rechecked under one guard.
+            # No await while the SoT write lock is held.
+            with current_rows(store, chunk, visible=visible):
+                chroma.add(
+                    documents=texts,
+                    metadatas=metadatas,
+                    ids=ids,
+                    embeddings=embeddings,
+                )
+            ok += len(chunk)
+            continue
+        except SourceChanged:
+            pass
+        except Exception:
+            pass
+        # The batch was not published as a whole: publish healthy rows one by one
+        # with the embeddings already computed. A stale row is never re-embedded.
+        for row, item, vector in zip(chunk, items, embeddings, strict=True):
+            try:
+                if _publish(row, item, vector, store, chroma, config, embed_provider, ident, guard):
+                    ok += 1
+                else:
+                    stale += 1
+            except Exception as e:
+                failed += 1
+                if len(errors) < 5:
+                    errors.append(f"{row['id']}: {type(e).__name__}")
 
-    store.audit(
-        "strata_rebuild_index",
-        tenant_id=requested_tenant,
-        summary=f"rebuilt scope={scope} ok={ok} failed={failed} source_rows={len(rows)}",
-    )
-    try:
-        vector_count = chroma.count()
-    except Exception:
-        vector_count = None
-
-    expected = sum(1 for row in rows if not row.get("is_negative_schema"))
+    expected = len(eligible_rows)
+    original = {(row["id"], row["content_hash"]) for row in eligible_rows}
+    # Others must be untouched; this tenant's vectors must equal its SoT rows.
     if scope == "tenant":
-        # Others must be untouched; this tenant's vectors must equal its SoT rows.
         expected_total = None if others_before is None else others_before + expected
     else:
         expected_total = expected
@@ -212,7 +272,42 @@ async def strata_rebuild_index(
         scope_info["escalation_reason"] = (
             "Vectors of other tenants were missing a matching embedder stamp, so all tenants were rebuilt."
         )
-    if failed or ok != expected or vector_count != expected_total:
+    summary = f"rebuilt scope={scope} ok={ok} failed={failed} stale={stale} source_rows={len(rows)}"
+
+    vector_count: int | None = None
+    source_changed = True
+    stamped = False
+    try:
+        # Final gate: under the SoT write lock (BEGIN IMMEDIATE), re-read the same
+        # active durable scope and compare its eligible identity/content set with
+        # the one that was embedded. Any delete, change or insert refuses the stamp.
+        # The audit and the success-only stamp are written inside this very
+        # transaction after every validation and count check, with no await, so
+        # no other writer can slip in between validation and publication.
+        with store.transaction():
+            current = {
+                (row["id"], row["content_hash"])
+                for row in store.iter_for_index(tenant_id=index_tenant)
+                if not row.get("is_negative_schema")
+            }
+            source_changed = current != original
+            vector_count = chroma.count()
+            store.audit("strata_rebuild_index", tenant_id=requested_tenant, summary=summary)
+            if not (failed or stale or source_changed or ok != expected or vector_count != expected_total):
+                write_stamp(persist, ident)
+                stamped = True
+    except Exception:
+        # Any gate failure, including a failed stamp write or commit, publishes
+        # nothing. A full rebuild owns its stamp, so drop one left behind.
+        source_changed = True
+        stamped = False
+        if scope != "tenant":
+            try:
+                stamp.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+    if not stamped:
         return {
             "status": "error",
             "error_code": "REBUILD_INCOMPLETE",
@@ -220,6 +315,7 @@ async def strata_rebuild_index(
             "source_rows": len(rows),
             "indexed": ok,
             "failed": failed,
+            "stale": stale,
             "errors_sample": errors,
             "vector_count": vector_count,
             "embedder": ident,
@@ -228,14 +324,13 @@ async def strata_rebuild_index(
             **scope_info,
         }
 
-    write_stamp(persist, ident)
-
     return {
         "status": "ok",
         "message": f"Vector index rebuilt from SQLite SoT: {ok} indexed, {failed} failed.",
         "source_rows": len(rows),
         "indexed": ok,
         "failed": failed,
+        "stale": stale,
         "errors_sample": errors,
         "vector_count": vector_count,
         "embedder": ident,
