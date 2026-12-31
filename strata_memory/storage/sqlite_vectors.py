@@ -99,6 +99,9 @@ class SqliteVectorStore:
         return len(self._ids_where(where))
 
     def delete_where(self, where: dict) -> int:
+        # None, {}, and non-dicts are not legacy "match all" deletes.
+        if not isinstance(where, dict) or not where:
+            return 0
         ids = self._ids_where(where)
         self.delete_by_ids(ids)
         return len(ids)
@@ -120,9 +123,50 @@ class SqliteVectorStore:
         self._db.close()
 
 
+# Clause dict depth counts the root as level 1. Visit budget counts every
+# entry, including repeated aliases, so shared nodes cannot expand without bound.
+_MAX_CLAUSE_DEPTH = 32
+_MAX_CLAUSE_NODES = 512
+
+
 def _matches(metadata: dict[str, Any], where: dict | None) -> bool:
-    if not where:
+    """Metadata filter. None and {} match everything; bad clauses match nothing."""
+    if where is None or where == {}:
         return True
-    if "$and" in where:
-        return all(_matches(metadata, clause) for clause in where["$and"])
-    return all(metadata.get(key) == value for key, value in where.items())
+    try:
+        return _clause_matches(metadata, where, 1, [0])
+    except Exception:
+        return False
+
+
+def _clause_matches(metadata: Any, clause: Any, depth: int, visits: list) -> bool:
+    if not isinstance(metadata, dict) or not isinstance(clause, dict):
+        return False
+    if depth > _MAX_CLAUSE_DEPTH:
+        return False
+    visits[0] += 1
+    if visits[0] > _MAX_CLAUSE_NODES:
+        return False
+    if not clause:
+        return False
+
+    nested = None
+    has_and = False
+    for key, expected in clause.items():
+        if not isinstance(key, str) or key[:1] == "$":
+            if key != "$and" or has_and:
+                return False
+            has_and = True
+            nested = expected
+            continue
+        if key not in metadata or metadata[key] != expected:
+            return False
+
+    if not has_and:
+        return True
+    if not isinstance(nested, list) or not nested:
+        return False
+    for child in nested:
+        if not _clause_matches(metadata, child, depth + 1, visits):
+            return False
+    return True

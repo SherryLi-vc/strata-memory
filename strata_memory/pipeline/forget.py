@@ -55,7 +55,8 @@ def forget_memories(
             "user_id is required.",
             fix="Pass the user_id that owns the memories.",
         )
-    user_id = str(user_id).strip()
+    # Blank principals are invalid, but valid principal identity is exact.
+    user_id = str(user_id)
     tenant_id = tenant_id or ""
 
     # Raw presence matters here: whitespace is a supplied but invalid selector,
@@ -65,7 +66,8 @@ def forget_memories(
     memory_id = (memory_id or "").strip()
     memory_type = (memory_type or "").strip()
     layer = (layer or "").strip()
-    session_id = (session_id or "").strip()
+    # Empty means no session filter; every nonempty value is an exact literal.
+    session_id = session_id or ""
     query = (query or "").strip()
 
     if memory_id_supplied and (not memory_id or filters_supplied):

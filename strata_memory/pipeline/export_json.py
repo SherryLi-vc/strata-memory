@@ -82,14 +82,23 @@ def export_memories(
             "user_id is required.",
             fix="Pass the user_id whose memories should be exported.",
         )
-    user_id = str(user_id).strip()
+    # Scope identity is exact from here to export_page, audit and the payload.
+    # 'alice' and ' alice ' are distinct principals: never strip one into the
+    # other, otherwise one principal's rows could be exported under the other's
+    # scope. Only a blank-only user_id is rejected above (MISSING_USER_ID).
+    user_id = str(user_id)
     tenant_id = tenant_id or ""
     page = max(1, min(int(limit or 500), 2000))
     start = max(0, int(offset or 0))
+    # Session: '' (the default) means "no session filter". Any other supplied
+    # literal, including a whitespace-only one such as ' ' or a padded ' a ',
+    # is an exact session id and must not be stripped into a different session
+    # or broadened to all sessions.
+    session_id = session_id or ""
     scope = {
         "user_id": user_id,
         "tenant_id": tenant_id,
-        "session_id": (session_id or "").strip(),
+        "session_id": session_id,
         "include_archived": include_archived,
     }
     total, rows = store.export_page(**scope, limit=page, offset=start)
@@ -97,10 +106,10 @@ def export_memories(
     remaining = max(0, total - start - len(memories))
     store.audit(
         "export_memories",
-        tenant_id=tenant_id,
-        user_id=user_id,
-        session_id=session_id or "",
-        target=user_id,
+        tenant_id=scope["tenant_id"],
+        user_id=scope["user_id"],
+        session_id=scope["session_id"],
+        target=scope["user_id"],
         summary=f"exported={len(memories)}",
     )
     return success_payload(
@@ -108,10 +117,10 @@ def export_memories(
             "format": EXPORT_FORMAT,
             "exported_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
             "scope": {
-                "tenant_id": tenant_id,
-                "user_id": user_id,
-                "session_id": session_id or "",
-                "include_archived": include_archived,
+                "tenant_id": scope["tenant_id"],
+                "user_id": scope["user_id"],
+                "session_id": scope["session_id"],
+                "include_archived": scope["include_archived"],
             },
             "count": len(memories),
             "total": total,
