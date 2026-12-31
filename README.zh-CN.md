@@ -79,6 +79,27 @@ STRATA_PALACE="$demo_palace" STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_
 
 ## 配置宿主
 
+### Claude Code 与 Codex 共用本地记忆
+
+安装完成后，在同一份源码目录下用 POSIX Shell 执行一次。以下命令新建一个私有临时目录，生成两份启动配置。试用期间需保留该目录。要长期使用，请在生成配置前改用持久磁盘上的空目录，权限设为仅当前用户可访问。
+
+```bash
+set -eu
+palace="$(mktemp -d)"
+palace="$(cd "$palace" && pwd -P)"
+cli=.venv/bin/strata-memory-mcp
+"$cli" setup --host codex --capabilities
+"$cli" setup --host claude-code --offline-hash --palace "$palace" --check
+"$cli" setup --host claude-code --offline-hash --palace "$palace"
+"$cli" setup --host codex --offline-hash --palace "$palace"
+```
+
+将 JSON 里的服务条目合并到 Claude Code 配置，将 TOML 条目合并到 Codex 配置。保留命令和数据目录的绝对路径，两端使用相同的 `user_id`。个人配置只适用于同一位受信任的操作者，没有独立的项目授权边界。首次启动会初始化记忆库。`--check` 只检查路径兼容性和配置生成，不会替你写入宿主设置。
+
+后续沿用同一目录。启动器会拒绝配置不匹配、符号链接或其他用户可访问的目录。请勿放宽检查或直接替换已有库。移动解释器后需重新生成配置。本地 hash 记忆服务无需下载模型或调用外部 API，无法拦截编辑器内部的每个动作。客户端自身仍可能使用在线服务。
+
+### 其他启动方式
+
 新库使用本地嵌入，默认目录为 `~/.strata/palace`。使用旧库前请核实配置，旧库可能指定了在线提供方。以下旧版 `setup --host` 命令生成的 Git 启动配置跟随仓库默认分支。要运行当前开发版，请将命令指定为本仓库 `.venv/bin/strata-memory-mcp` 的绝对路径，并使用专用数据目录。请只合并所需配置，保留宿主已有条目。
 
 ```bash

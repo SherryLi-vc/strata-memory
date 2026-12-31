@@ -79,6 +79,27 @@ STRATA_PALACE="$demo_palace" STRATA_EMBEDDING_PROVIDER=local STRATA_LOCAL_EMBED_
 
 ## Configure a host
 
+### Shared local memory for Claude Code and Codex
+
+After installation, run these commands once from the same checkout in a POSIX shell. They create one private directory and print two launch configurations. Keep that directory for the lifetime of this experiment. For durable use, choose an empty, owner-only directory on persistent storage before generating the configurations.
+
+```bash
+set -eu
+palace="$(mktemp -d)"
+palace="$(cd "$palace" && pwd -P)"
+cli=.venv/bin/strata-memory-mcp
+"$cli" setup --host codex --capabilities
+"$cli" setup --host claude-code --offline-hash --palace "$palace" --check
+"$cli" setup --host claude-code --offline-hash --palace "$palace"
+"$cli" setup --host codex --offline-hash --palace "$palace"
+```
+
+Merge the JSON server entry into Claude Code and the TOML server entry into Codex. Keep the absolute paths intact. Both clients must supply the same `user_id`. This profile is for one trusted operator. It has no project authorization boundary. The first launch initializes the store. `--check` validates the directory and rendering only. Configuration generation does not change host settings.
+
+Use the same directory on subsequent launches. An incompatible profile, a symbolic link or a directory accessible to others will be refused. Do not weaken these conditions or replace a store in place. Recreate the snippets if the interpreter moves. The hash profile uses no model downloads or API calls. It cannot intercept individual editor actions. The clients themselves may use online services.
+
+### Other launchers
+
 A new store defaults to local embeddings. The default directory is `~/.strata/palace`. An existing configuration may select a remote provider. Review it before sending data. The legacy `setup --host` commands below generate Git-based launchers that follow the repository default branch. To run this specific development build, use the absolute checkout path as shown below.
 
 ```bash

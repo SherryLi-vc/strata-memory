@@ -4,6 +4,8 @@ Usage:
     strata-memory-mcp                         # MCP server
     strata-memory-mcp setup --host cursor
     strata-memory-mcp setup --host codex --session /absolute/grant.json --check
+    strata-memory-mcp setup --host codex --offline-hash --palace /absolute/private --check
+    strata-memory-mcp setup --host codex --capabilities
     strata-memory-mcp context --session /absolute/grant.json
     strata-memory-mcp export --user USER [--out FILE] [--offset N] [--limit N]
     python -m strata_memory.cli init
@@ -350,6 +352,8 @@ def cmd_setup() -> None:
             "Usage: strata-memory-mcp setup --host cursor|claude-code|claude-desktop\n"
             "       strata-memory-mcp setup --host claude-code|codex --session ABS [--check | --verify-save]\n"
             "       strata-memory-mcp setup --host claude-code|codex --palace ABS --e5-dir ABS [--check]\n"
+            "       strata-memory-mcp setup --host claude-code|codex --offline-hash --palace ABS [--check]\n"
+            "       strata-memory-mcp setup --host claude-code|codex --capabilities\n"
             "       Budget (except --verify-save) --purpose KIND --total N --reserved R --o200k-file ABS",
             file=sys.stderr,
         )
@@ -357,12 +361,19 @@ def cmd_setup() -> None:
 
     budget = {"--total", "--reserved", "--purpose", "--o200k-file"}
     local = {"--palace", "--e5-dir"}
+    # SM-015 personal-hash/1: valueless flags for the installed, no-download entry.
+    hash_flags = {"--offline-hash", "--capabilities"}
     flags = {}
     args = iter(sys.argv[2:])
     for flag in args:
-        if flag in flags or flag not in budget | local | {"--check", "--host", "--session", "--verify-save"}:
+        if flag in flags or flag not in budget | local | hash_flags | {
+            "--check",
+            "--host",
+            "--session",
+            "--verify-save",
+        }:
             usage()
-        if flag in ("--check", "--verify-save"):
+        if flag in ("--check", "--verify-save", "--offline-hash", "--capabilities"):
             flags[flag] = True
         else:
             value = next(args, "")
@@ -370,6 +381,44 @@ def cmd_setup() -> None:
                 usage()
             flags[flag] = value
     host = flags.get("--host", "cursor")
+    if hash_flags.intersection(flags):
+        # Explicit host only; no combination with the session, E5 or budget paths.
+        if "--capabilities" in flags:
+            # Describes this profile only: no palace is read, validated or rendered.
+            if set(flags) != {"--host", "--capabilities"} or host not in ("claude-code", "codex"):
+                usage()
+            try:
+                from .ops.host_profile import capabilities
+
+                print(json.dumps(capabilities(host)))
+            except Exception:
+                print("HASH_HOST_UNAVAILABLE", file=sys.stderr)
+                raise SystemExit(1) from None
+            return
+        if (
+            host not in ("claude-code", "codex")
+            or "--palace" not in flags
+            or flags.keys() - {"--host", "--offline-hash", "--palace", "--check"}
+        ):
+            usage()
+        # Late imports only: the other setup paths never load these modules.
+        try:
+            from .ops.hash_host import validate_palace
+            from .ops.host_profile import render_hash
+
+            # Validation is read-only; rendering never launches a process.
+            palace = validate_palace(str(flags["--palace"]))
+            text = render_hash(host, executable=sys.executable, palace=palace)
+            if "--check" in flags:
+                from .ops.host_profile import capabilities
+
+                print(json.dumps(dict(status="ready", **capabilities(host))))
+            else:
+                print(text, end="")
+        except Exception:
+            print("HASH_HOST_UNAVAILABLE", file=sys.stderr)
+            raise SystemExit(1) from None
+        return
     if local.intersection(flags):
         from .ops.local_host import render
 
