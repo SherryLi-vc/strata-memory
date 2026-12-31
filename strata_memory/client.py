@@ -305,6 +305,51 @@ def _rest_finite(value):
         return False
 
 
+_REST_DEPTH_LIMIT = 128
+
+
+def _rest_body(arguments):
+    """Bound the actual wire representation before allocating an HTTP client.
+
+    A shared Python container can expand into many separate JSON values.
+    Count the emitted bytes and delimiters in one pass, including those from
+    custom iterators. Brackets in strings do not open containers.
+    """
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False)
+    body = bytearray()
+    depth = 0
+    quoted = escaped = False
+    for chunk in encoder.iterencode(arguments):
+        remaining = _REST_BODY_LIMIT - len(body)
+        if len(chunk) > remaining:
+            raise ValueError
+        data = chunk.encode("utf-8")
+        if len(data) > remaining:
+            raise ValueError
+        for char in chunk:
+            if escaped:
+                escaped = False
+            elif quoted and char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = not quoted
+            elif not quoted:
+                if char in "[{":
+                    depth += 1
+                    if depth > _REST_DEPTH_LIMIT:
+                        raise ValueError
+                elif char in "]}":
+                    depth -= 1
+                    if depth < 0:
+                        raise ValueError
+        body.extend(data)
+    # Some list subclasses report a nonzero length but yield no items.
+    # On older encoders this can emit a closing bracket without its opener.
+    if depth or quoted or escaped:
+        raise ValueError
+    return bytes(body)
+
+
 def _rest_json(text):
     """Strict JSON: duplicate keys, non-finite constants and float overflow fail closed."""
 
@@ -429,9 +474,8 @@ async def local_rest(origin, token, operation, arguments=None, *, timeout=10):
         # cannot change what the reply is compared against.
         requested = arguments.get("memory_id") if operation == "get" else None
         try:
-            # RecursionError covers a request nested deeper than the encoder allows.
-            body = json.dumps(arguments, ensure_ascii=False, allow_nan=False).encode("utf-8")
-        except (TypeError, ValueError, RecursionError):
+            body = _rest_body(arguments)
+        except Exception:  # Container subclasses may raise errors containing private input.
             raise _InvalidRestArgument("INVALID_ARGUMENT") from None
         method, url = "POST", "/v1/" + operation
     else:

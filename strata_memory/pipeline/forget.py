@@ -15,6 +15,12 @@ from ..ops.projection_state import cleanup_projections
 from ..storage.sqlite_vectors import SqliteVectorStore
 from ..storage.truth_store import TruthStore
 
+_CONFLICTING_SELECTORS_REASON = "Use exactly one deletion selector mode; blank supplied selectors are invalid."
+_CONFLICTING_SELECTORS_FIX = (
+    "Retry with a nonblank memory_id and no filters, or omit memory_id and pass "
+    "memory_type, layer, session_id, query, or match_all=true."
+)
+
 
 def _scope_tenant(row_tenant: str, tenant_id: str) -> bool:
     return (row_tenant or "") == (tenant_id or "")
@@ -51,11 +57,24 @@ def forget_memories(
         )
     user_id = str(user_id).strip()
     tenant_id = tenant_id or ""
+
+    # Raw presence matters here: whitespace is a supplied but invalid selector,
+    # not an omitted ID and not confirmation to use the accompanying filters.
+    memory_id_supplied = bool(memory_id)
+    filters_supplied = any(bool(value) for value in (memory_type, layer, session_id, query)) or match_all
     memory_id = (memory_id or "").strip()
     memory_type = (memory_type or "").strip()
     layer = (layer or "").strip()
     session_id = (session_id or "").strip()
     query = (query or "").strip()
+
+    if memory_id_supplied and (not memory_id or filters_supplied):
+        raise ToolError(
+            "CONFLICTING_SELECTORS",
+            _CONFLICTING_SELECTORS_REASON,
+            fix=_CONFLICTING_SELECTORS_FIX,
+            retry_safe=False,
+        )
 
     if memory_id:
         row = store.get_by_id(memory_id)
