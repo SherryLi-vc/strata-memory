@@ -16,7 +16,7 @@ def test_rejects_too_short():
 
 
 def test_accepts_full_key():
-    full = "sk-tqzvhjtrtpyjzhhnlhwromdvxxptvkpuuwxealnetdnlwxiu"
+    full = "sk-" + "unit" * 12
     assert is_usable_api_key(full)
     assert api_key_status(full)["usable"] is True
     assert api_key_status(full)["length"] == len(full)
