@@ -8,9 +8,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-15]
         python-version: ["3.11", "3.12"]
 
     steps:
@@ -29,11 +31,20 @@ jobs:
 
       - name: Run tests
         run: |
-          # Control-store fixtures must reject group-writable files and ancestors.
+          # The control store refuses group-writable files and ancestors.
           umask 022
           TMPDIR="$(mktemp -d /tmp/strata-ci.XXXXXXXX)"
           export TMPDIR
-          uv run --locked --python ${{ matrix.python-version }} pytest -q --tb=short --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
+          test_cmd=(uv run --locked --python "${{ matrix.python-version }}" pytest -q --tb=short)
+          # All storage activation tests require a real Darwin APFS/HFS volume.
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            "${test_cmd[@]}" tests/control
+          else
+            "${test_cmd[@]}" tests/control/test_s1_snapshot.py::test_canonical_utc_year_is_four_digits
+            "${test_cmd[@]}" --ignore=tests/control \
+              --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic \
+              --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
+          fi
 
       - name: Lint
         run: |

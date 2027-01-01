@@ -72,7 +72,7 @@ def test_two_clients(args, monkeypatch):
     assert calls == ["claude", "codex"]
 
 
-@pytest.mark.parametrize("content", [b"#" * 262145, b"\xff"])
+@pytest.mark.parametrize("content", [b"#" * 262145, b"\xff"], ids=["too-large", "invalid-utf8"])
 def test_invalid_input_before_grant(args, content):
     target = Path(args[2]) / "main.py"
     target.write_bytes(content)
