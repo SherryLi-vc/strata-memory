@@ -28,7 +28,12 @@ jobs:
         run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
 
       - name: Run tests
-        run: uv run --locked --python ${{ matrix.python-version }} pytest -v --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
+        run: |
+          # Control-store fixtures must reject group-writable files and ancestors.
+          umask 022
+          TMPDIR="$(mktemp -d /tmp/strata-ci.XXXXXXXX)"
+          export TMPDIR
+          uv run --locked --python ${{ matrix.python-version }} pytest -q --tb=short --deselect=tests/test_fusion_eval.py::test_held_out_fusion_eval_is_deterministic --deselect=tests/test_fusion_eval.py::test_generate_held_out_summary
 
       - name: Lint
         run: |

@@ -401,7 +401,8 @@ def _json_value(value, depth=0):
         _text(value)
         return value
     if type(value) is Instant:
-        return {"kind": "instant", "value": value.value.strftime("%Y-%m-%dT%H:%M:%S.%fZ")}
+        # libc strftime may omit the leading zeros for years below 1000.
+        return {"kind": "instant", "value": value.value.isoformat(timespec="microseconds").removesuffix("+00:00") + "Z"}
     if type(value) is NotApplicable:
         return {"kind": "not_applicable"}
     if type(value) in _VALUE_TYPES:
@@ -457,9 +458,7 @@ def _bounded_json_size(value, budget=65536, depth=0):
             if size > budget:
                 _reject()
     elif type(value) is Instant:
-        return _bounded_json_size(
-            {"kind": "instant", "value": value.value.strftime("%Y-%m-%dT%H:%M:%S.%fZ")}, budget, depth + 1
-        )
+        return _bounded_json_size(_json_value(value), budget, depth + 1)
     elif type(value) is NotApplicable:
         return _bounded_json_size({"kind": "not_applicable"}, budget, depth + 1)
     elif type(value) in _VALUE_TYPES or type(value) is dict:
